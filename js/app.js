@@ -78,14 +78,54 @@ const f=(x,n=4)=>Number(x).toFixed(n);
 const dName=d=>d.replace("_E"," East").replace("_W"," West");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
+function setActivePage(route, targetHash){
+  const isCol = route === "column";
+  const seismicPage = $("page-seismic");
+  const columnPage = $("page-column");
+  if(seismicPage) seismicPage.hidden = isCol;
+  if(columnPage) columnPage.hidden = !isCol;
+
+  const seismicBtn = $("seismicMenuBtn");
+  const columnBtn = $("columnMenuBtn");
+  const homeBtn = $("navHome");
+  if(seismicBtn) seismicBtn.classList.toggle("active", !isCol);
+  if(columnBtn) columnBtn.classList.toggle("active", isCol);
+  if(homeBtn) homeBtn.classList.toggle("active", false);
+
+  if(targetHash && targetHash.startsWith("#")){
+    const el = document.querySelector(targetHash);
+    if(el){
+      requestAnimationFrame(()=>el.scrollIntoView({behavior:"smooth", block:"start"}));
+    } else {
+      window.scrollTo({top:0, behavior:"smooth"});
+    }
+  }
+}
+
 function setupMenu(){
-  const panel=$("seismicDropdown");
-  if(!panel) return;
-  panel.querySelectorAll("a").forEach(a=>{
-    a.addEventListener("click",()=>{
+  document.querySelectorAll("[data-route]").forEach(link=>{
+    link.addEventListener("click",e=>{
+      const route = link.getAttribute("data-route");
+      const href = link.getAttribute("href") || "";
+      if(route){
+        setActivePage(route, href);
+        if(href === "#home" || href === "#column"){
+          e.preventDefault();
+          history.replaceState(null, "", href);
+          window.scrollTo({top:0, behavior:"smooth"});
+        }
+      }
       if(document.activeElement instanceof HTMLElement) document.activeElement.blur();
     });
   });
+
+  const applyFromHash = ()=>{
+    const h = window.location.hash || "";
+    const isCol = h === "#column" || h.startsWith("#col-");
+    setActivePage(isCol ? "column" : "seismic", h);
+  };
+  window.addEventListener("hashchange", applyFromHash);
+  applyFromHash();
 }
 
 function init(){

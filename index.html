@@ -3,291 +3,620 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Structural Tools — NBC 105:2025 Seismic Calculator</title>
-<meta name="description" content="Structural Tools: NBC 105:2025 Base Shear Coefficient, Storey Drift, Displacement Calculator, and exportable engineering report for Nepal.">
+<title>Structural Tools — NBC &amp; IS Structural Calculators</title>
+<meta name="description" content="Structural Tools: NBC 105:2025 Seismic Base Shear Calculator and NBC / IS RC Column Design &amp; Dimensional Limit Calculator.">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <header class="nav" id="topNav">
   <div class="container nav-in">
-    <a class="brand" href="#home">Structural Tools</a>
+    <a class="brand" href="#home" data-route="seismic">Structural Tools</a>
     <nav aria-label="Main">
-      <a href="#home">Home</a>
+      <a href="#home" id="navHome" data-route="seismic">Home</a>
       <div class="nav-dropdown" id="seismicMenu">
-        <a class="nav-link active" id="seismicMenuBtn" href="#calculator">Seismic Calculator</a>
+        <a class="nav-link active" id="seismicMenuBtn" href="#calculator" data-route="seismic">Seismic Calculator</a>
         <div class="dropdown-panel" id="seismicDropdown" role="menu">
-          <a href="#calculator" role="menuitem">NBC 105:2025 Base Shear</a>
-          <a href="#drift-display" role="menuitem">Max Storey Drift &amp; Displacement</a>
-          <a href="#report-summary" role="menuitem">Report Summary</a>
-          <a href="#calc-sheet" role="menuitem">Full Summary</a>
-          <a href="#spectrum-section" role="menuitem">Design Spectrum</a>
+          <a href="#calculator" data-route="seismic" role="menuitem">NBC 105:2025 Base Shear</a>
+          <a href="#drift-display" data-route="seismic" role="menuitem">Max Storey Drift &amp; Displacement</a>
+          <a href="#report-summary" data-route="seismic" role="menuitem">Report Summary</a>
+          <a href="#calc-sheet" data-route="seismic" role="menuitem">Full Summary</a>
+          <a href="#spectrum-section" data-route="seismic" role="menuitem">Design Spectrum</a>
+        </div>
+      </div>
+      <div class="nav-dropdown" id="columnMenu">
+        <a class="nav-link" id="columnMenuBtn" href="#column" data-route="column">Column</a>
+        <div class="dropdown-panel" id="columnDropdown" role="menu">
+          <a href="#col-calculator" data-route="column" role="menuitem">Dimensional Limits &amp; Rebar</a>
+          <a href="#col-checks" data-route="column" role="menuitem">Code &amp; Anchorage Checks</a>
+          <a href="#col-schedule" data-route="column" role="menuitem">Floor &amp; Column Schedule</a>
+          <a href="#col-report-summary" data-route="column" role="menuitem">Report Summary</a>
+          <a href="#col-full-summary" data-route="column" role="menuitem">Full Summary</a>
         </div>
       </div>
     </nav>
   </div>
 </header>
 
-<section class="hero" id="home">
-  <img
-    class="hero-bg"
-    src="/src/assets/images/structural_frame_hero_1796045458216.jpg"
-    alt="Reinforced concrete and braced structural steel frame building in a mountain valley"
-    referrerpolicy="no-referrer"
-    onerror="this.style.display='none'"
-  >
-  <div class="hero-scrim" aria-hidden="true"></div>
-  <div class="container hero-in">
-    <p class="eyebrow">Seismic Calculator · NBC 105:2025 · Nepal</p>
-    <h1>NBC 105:2025 Base Shear Coefficient Calculator</h1>
-    <p class="lead">Determine horizontal base shear coefficients, maximum inter-storey drift, and top displacement limits for ultimate and serviceability limit states using the Equivalent Static Method.</p>
-    <div class="cta">
-      <a class="btn" href="#calculator">Open Seismic Calculator</a>
-      <a class="btn ghost hero-ghost" href="#report-summary">View Report Summary</a>
-    </div>
-    <ul class="facts">
-      <li><b>753</b> local units (Annex C)</li>
-      <li><b>21</b> structural systems (Table 5-2)</li>
-      <li><b>ULS + SLS</b> shear, drift &amp; displacement</li>
-    </ul>
-  </div>
-</section>
-
-<section class="section" id="calculator">
-  <div class="container">
-    <div class="sec-head">
-      <div>
-        <p class="sec-kicker">Seismic Calculator · Equivalent Static Method</p>
-        <h2 class="sec-title">NBC 105:2025 Structural Parameters &amp; Results</h2>
-        <p class="sec-sub">Configure site hazard, importance, and structural system parameters. Base shear, storey drift, displacement limits, and the exportable report update live.</p>
+<div id="page-seismic" class="page-view">
+  <section class="hero" id="home">
+    <img
+      class="hero-bg"
+      src="/src/assets/images/structural_frame_hero_1796045458216.jpg"
+      alt="Reinforced concrete and braced structural steel frame building in a mountain valley"
+      referrerpolicy="no-referrer"
+      onerror="this.style.display='none'"
+    >
+    <div class="hero-scrim" aria-hidden="true"></div>
+    <div class="container hero-in">
+      <p class="eyebrow">Seismic Calculator · NBC 105:2025 · Nepal</p>
+      <h1>NBC 105:2025 Base Shear Coefficient Calculator</h1>
+      <p class="lead">Determine horizontal base shear coefficients, maximum inter-storey drift, and top displacement limits for ultimate and serviceability limit states using the Equivalent Static Method.</p>
+      <div class="cta">
+        <a class="btn" href="#calculator">Open Seismic Calculator</a>
+        <a class="btn ghost hero-ghost" href="#report-summary">View Report Summary</a>
       </div>
+      <ul class="facts">
+        <li><b>753</b> local units (Annex C)</li>
+        <li><b>21</b> structural systems (Table 5-2)</li>
+        <li><b>ULS + SLS</b> shear, drift &amp; displacement</li>
+      </ul>
     </div>
+  </section>
 
-    <div class="grid">
-    <aside>
-      <section class="panel" aria-labelledby="h-site">
-        <h2 id="h-site">Site and occupancy</h2>
-        <div class="field">
-          <label for="projectTitle">Project / structure label (for report)</label>
-          <input type="text" id="projectTitle" placeholder="e.g. Proposed 4-Storey RC Building">
+  <section class="section" id="calculator">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <p class="sec-kicker">Seismic Calculator · Equivalent Static Method</p>
+          <h2 class="sec-title">NBC 105:2025 Structural Parameters &amp; Results</h2>
+          <p class="sec-sub">Configure site hazard, importance, and structural system parameters. Base shear, storey drift, displacement limits, and the exportable report update live.</p>
         </div>
-        <div class="field">
-          <label for="district">District</label>
-          <select id="district"></select>
-        </div>
-        <div class="field">
-          <label for="muni">Local unit (Annex C)</label>
-          <select id="muni"></select>
-        </div>
-        <label class="check" for="zManualOn"><input type="checkbox" id="zManualOn"> Enter Z manually (site not listed, or read from Figure 4-3)</label>
-        <div class="field" id="zManualField" hidden>
-          <label for="zManual">Zone factor Z</label>
-          <input type="number" id="zManual" step="0.01" min="0.1" max="0.6" value="0.35">
-        </div>
-        <div class="zbox"><span>Zone factor Z (Cl. 4.1.4)</span><b id="zShow">–</b></div>
-        <div class="field">
-          <label for="occ">Occupancy / importance</label>
-          <select id="occ"></select>
-          <p class="hint" id="occHint"></p>
-        </div>
-        <label class="check" for="shelter"><input type="checkbox" id="shelter"> Class II facility used as a disaster shelter (I = 1.5, Table 4-4 note)</label>
-        <div class="field">
-          <label for="soil">Soil type (Cl. 4.1.3)</label>
-          <select id="soil">
-            <option value="A">A: Rock, Vs,30 &gt; 800 m/s</option>
-            <option value="B">B: Very dense sand, gravel or very stiff clay, 350–800 m/s</option>
-            <option value="C">C: Dense or medium dense sand, gravel or stiff clay, 150–350 m/s</option>
-            <option value="D" selected>D: Loose to medium soil, soft to firm clay, &lt; 150 m/s</option>
-          </select>
-          <p class="note" id="soilNote"></p>
-        </div>
-      </section>
+      </div>
 
-      <section class="panel" aria-labelledby="h-str">
-        <h2 id="h-str">Structure</h2>
-        <div class="field">
-          <label for="sys">Structural system (Table 5-2)</label>
-          <select id="sys"></select>
-        </div>
-        <div class="row2">
+      <div class="grid">
+      <aside>
+        <section class="panel" aria-labelledby="h-site">
+          <h2 id="h-site">Site and occupancy</h2>
           <div class="field">
-            <label for="H">Height H (m)</label>
-            <input type="number" id="H" step="0.001" min="0.5" value="11.379">
+            <label for="projectTitle">Project / structure label (for report)</label>
+            <input type="text" id="projectTitle" placeholder="e.g. Proposed 4-Storey RC Building">
           </div>
           <div class="field">
-            <label for="Wt">Seismic weight W (kN), optional</label>
-            <input type="number" id="Wt" step="any" min="0" placeholder="e.g. 12000">
+            <label for="district">District</label>
+            <select id="district"></select>
           </div>
-        </div>
-        <div class="field">
-          <label for="kt">Period coefficient k<sub>t</sub> (Cl. 5.1.2)</label>
-          <select id="kt">
-            <option value="0.075">0.075: Moment resisting concrete frame</option>
-            <option value="0.085">0.085: Moment resisting structural steel frame</option>
-            <option value="0.075b">0.075: Eccentrically braced steel frame</option>
-            <option value="0.05">0.05: All other structural systems</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="Tray">Period from Rayleigh analysis (s), optional</label>
-          <input type="number" id="Tray" step="any" min="0" placeholder="Leave empty to use the empirical period">
-          <p class="hint">Cl. 5.1: the lesser of the empirical period and the Rayleigh period is adopted.</p>
-        </div>
-      </section>
-    </aside>
-
-    <main class="results" aria-live="polite">
-      <div class="resbox">
-        <div>
-          <div class="k">Ultimate Limit State · C<sub>d</sub>(T<sub>1</sub>)</div>
-          <div class="v u" id="cdU">–</div>
-          <div class="f" id="cdUf">Clause 6.1.1</div>
-        </div>
-        <div>
-          <div class="k">Serviceability Limit State · C<sub>d</sub>(T<sub>1</sub>)</div>
-          <div class="v s" id="cdS">–</div>
-          <div class="f" id="cdSf">Clause 6.1.2</div>
-        </div>
-      </div>
-
-      <div class="vbox" id="vbox" hidden>
-        <div>Base Shear V<sub>ULS</sub> <b id="vU"></b></div>
-        <div>Base Shear V<sub>SLS</sub> <b id="vS"></b></div>
-      </div>
-
-      <section class="panel drift-panel" id="drift-display" aria-labelledby="h-drift">
-        <div class="panel-head-row">
-          <h2 id="h-drift">Maximum Storey Drift &amp; Displacement (NBC 105:2025)</h2>
-          <span class="ref-tag">Cl. 5.5.1 &amp; Cl. 5.5.3</span>
-        </div>
-        <div class="drift-grid">
-          <div class="metric-cell">
-            <div class="mc-label">Max. Inter-Storey Drift (ULS)</div>
-            <div class="mc-val u" id="driftUShow">–</div>
-            <div class="mc-sub" id="driftUSub">Clause 5.5.3</div>
+          <div class="field">
+            <label for="muni">Local unit (Annex C)</label>
+            <select id="muni"></select>
           </div>
-          <div class="metric-cell">
-            <div class="mc-label">Max. Inter-Storey Drift (SLS)</div>
-            <div class="mc-val s" id="driftSShow">–</div>
-            <div class="mc-sub" id="driftSSub">Clause 5.5.3</div>
+          <label class="check" for="zManualOn"><input type="checkbox" id="zManualOn"> Enter Z manually (site not listed, or read from Figure 4-3)</label>
+          <div class="field" id="zManualField" hidden>
+            <label for="zManual">Zone factor Z</label>
+            <input type="number" id="zManual" step="0.01" min="0.1" max="0.6" value="0.35">
           </div>
-          <div class="metric-cell">
-            <div class="mc-label">Max. Displacement (ULS)</div>
-            <div class="mc-val u" id="dispUShow">–</div>
-            <div class="mc-sub" id="dispUSub">Clause 5.5.1</div>
+          <div class="zbox"><span>Zone factor Z (Cl. 4.1.4)</span><b id="zShow">–</b></div>
+          <div class="field">
+            <label for="occ">Occupancy / importance</label>
+            <select id="occ"></select>
+            <p class="hint" id="occHint"></p>
           </div>
-          <div class="metric-cell">
-            <div class="mc-label">Max. Displacement (SLS)</div>
-            <div class="mc-val s" id="dispSShow">–</div>
-            <div class="mc-sub" id="dispSSub">Clause 5.5.1</div>
+          <label class="check" for="shelter"><input type="checkbox" id="shelter"> Class II facility used as a disaster shelter (I = 1.5, Table 4-4 note)</label>
+          <div class="field">
+            <label for="soil">Soil type (Cl. 4.1.3)</label>
+            <select id="soil">
+              <option value="A">A: Rock, Vs,30 &gt; 800 m/s</option>
+              <option value="B">B: Very dense sand, gravel or very stiff clay, 350–800 m/s</option>
+              <option value="C">C: Dense or medium dense sand, gravel or stiff clay, 150–350 m/s</option>
+              <option value="D" selected>D: Loose to medium soil, soft to firm clay, &lt; 150 m/s</option>
+            </select>
+            <p class="note" id="soilNote"></p>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <p class="warn" id="warn"></p>
+        <section class="panel" aria-labelledby="h-str">
+          <h2 id="h-str">Structure</h2>
+          <div class="field">
+            <label for="sys">Structural system (Table 5-2)</label>
+            <select id="sys"></select>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="H">Height H (m)</label>
+              <input type="number" id="H" step="0.001" min="0.5" value="11.379">
+            </div>
+            <div class="field">
+              <label for="Wt">Seismic weight W (kN), optional</label>
+              <input type="number" id="Wt" step="any" min="0" placeholder="e.g. 12000">
+            </div>
+          </div>
+          <div class="field">
+            <label for="kt">Period coefficient k<sub>t</sub> (Cl. 5.1.2)</label>
+            <select id="kt">
+              <option value="0.075">0.075: Moment resisting concrete frame</option>
+              <option value="0.085">0.085: Moment resisting structural steel frame</option>
+              <option value="0.075b">0.075: Eccentrically braced steel frame</option>
+              <option value="0.05">0.05: All other structural systems</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="Tray">Period from Rayleigh analysis (s), optional</label>
+            <input type="number" id="Tray" step="any" min="0" placeholder="Leave empty to use the empirical period">
+            <p class="hint">Cl. 5.1: the lesser of the empirical period and the Rayleigh period is adopted.</p>
+          </div>
+        </section>
+      </aside>
 
-      <section class="panel report-panel" id="report-summary" aria-labelledby="h-report">
-        <div class="panel-head-row">
+      <main class="results" aria-live="polite">
+        <div class="resbox">
           <div>
-            <h2 id="h-report">Report Summary</h2>
-            <p class="hint">Concise key findings ready to save as a PNG image and insert directly into your structural calculation report.</p>
+            <div class="k">Ultimate Limit State · C<sub>d</sub>(T<sub>1</sub>)</div>
+            <div class="v u" id="cdU">–</div>
+            <div class="f" id="cdUf">Clause 6.1.1</div>
           </div>
-          <div class="actions report-actions">
-            <button class="btn" id="saveReportImg" type="button">Save Report Image (PNG)</button>
-            <button class="btn ghost" id="copyReportImg" type="button">Copy Image</button>
-            <button class="btn ghost" id="copy" type="button">Copy Text</button>
+          <div>
+            <div class="k">Serviceability Limit State · C<sub>d</sub>(T<sub>1</sub>)</div>
+            <div class="v s" id="cdS">–</div>
+            <div class="f" id="cdSf">Clause 6.1.2</div>
           </div>
         </div>
-        <span class="toast" id="toast" role="status"></span>
 
-        <article class="report-sheet" id="reportCard">
-          <div class="doc-frame">
-            <div class="doc-header">
-              <div class="doc-title">Base Shear Calculation</div>
-              <div class="doc-subtitle" id="repTitle">Seismic Design: NBC 105:2025</div>
-              <div class="doc-project" id="repProject" hidden></div>
+        <div class="vbox" id="vbox" hidden>
+          <div>Base Shear V<sub>ULS</sub> <b id="vU"></b></div>
+          <div>Base Shear V<sub>SLS</sub> <b id="vS"></b></div>
+        </div>
+
+        <section class="panel drift-panel" id="drift-display" aria-labelledby="h-drift">
+          <div class="panel-head-row">
+            <h2 id="h-drift">Maximum Storey Drift &amp; Displacement (NBC 105:2025)</h2>
+            <span class="ref-tag">Cl. 5.5.1 &amp; Cl. 5.5.3</span>
+          </div>
+          <div class="drift-grid">
+            <div class="metric-cell">
+              <div class="mc-label">Max. Inter-Storey Drift (ULS)</div>
+              <div class="mc-val u" id="driftUShow">–</div>
+              <div class="mc-sub" id="driftUSub">Clause 5.5.3</div>
             </div>
+            <div class="metric-cell">
+              <div class="mc-label">Max. Inter-Storey Drift (SLS)</div>
+              <div class="mc-val s" id="driftSShow">–</div>
+              <div class="mc-sub" id="driftSSub">Clause 5.5.3</div>
+            </div>
+            <div class="metric-cell">
+              <div class="mc-label">Max. Displacement (ULS)</div>
+              <div class="mc-val u" id="dispUShow">–</div>
+              <div class="mc-sub" id="dispUSub">Clause 5.5.1</div>
+            </div>
+            <div class="metric-cell">
+              <div class="mc-label">Max. Displacement (SLS)</div>
+              <div class="mc-val s" id="dispSShow">–</div>
+              <div class="mc-sub" id="dispSSub">Clause 5.5.1</div>
+            </div>
+          </div>
+        </section>
 
-            <div class="doc-rows" id="repTopRows"></div>
+        <p class="warn" id="warn"></p>
 
-            <div class="doc-formula-block">
-              <div class="doc-sec-heading">Spectral Shape Factor C<sub>h</sub>(T)</div>
-              <div class="formula-box">
-                <div class="formula-eq">
-                  <span class="eq-lhs">C<sub>h</sub>(T) =</span>
-                  <span class="eq-brace" aria-hidden="true">{</span>
-                  <div class="eq-cases">
-                    <div>1 + (α − 1) × (T / T<sub>a</sub>) &nbsp;<i>if T &lt; T<sub>a</sub></i></div>
-                    <div>α &nbsp;<i>if T<sub>a</sub> ≤ T ≤ T<sub>c</sub></i></div>
-                    <div>α [ K + (1 − K)(T<sub>c</sub> / T)<sup>2</sup> ] (T<sub>c</sub> / T)<sup>2</sup> &nbsp;<i>if T<sub>c</sub> ≤ T ≤ 6</i></div>
+        <section class="panel report-panel" id="report-summary" aria-labelledby="h-report">
+          <div class="panel-head-row">
+            <div>
+              <h2 id="h-report">Report Summary</h2>
+              <p class="hint">Concise key findings ready to save as a PNG image and insert directly into your structural calculation report.</p>
+            </div>
+            <div class="actions report-actions">
+              <button class="btn" id="saveReportImg" type="button">Save Report Image (PNG)</button>
+              <button class="btn ghost" id="copyReportImg" type="button">Copy Image</button>
+              <button class="btn ghost" id="copy" type="button">Copy Text</button>
+            </div>
+          </div>
+          <span class="toast" id="toast" role="status"></span>
+
+          <article class="report-sheet" id="reportCard">
+            <div class="doc-frame">
+              <div class="doc-header">
+                <div class="doc-title">Base Shear Calculation</div>
+                <div class="doc-subtitle" id="repTitle">Seismic Design: NBC 105:2025</div>
+                <div class="doc-project" id="repProject" hidden></div>
+              </div>
+
+              <div class="doc-rows" id="repTopRows"></div>
+
+              <div class="doc-formula-block">
+                <div class="doc-sec-heading">Spectral Shape Factor C<sub>h</sub>(T)</div>
+                <div class="formula-box">
+                  <div class="formula-eq">
+                    <span class="eq-lhs">C<sub>h</sub>(T) =</span>
+                    <span class="eq-brace" aria-hidden="true">{</span>
+                    <div class="eq-cases">
+                      <div>1 + (α − 1) × (T / T<sub>a</sub>) &nbsp;<i>if T &lt; T<sub>a</sub></i></div>
+                      <div>α &nbsp;<i>if T<sub>a</sub> ≤ T ≤ T<sub>c</sub></i></div>
+                      <div>α [ K + (1 − K)(T<sub>c</sub> / T)<sup>2</sup> ] (T<sub>c</sub> / T)<sup>2</sup> &nbsp;<i>if T<sub>c</sub> ≤ T ≤ 6</i></div>
+                    </div>
+                    <span class="eq-num">…4.1(2)</span>
                   </div>
-                  <span class="eq-num">…4.1(2)</span>
+                  <div class="formula-where">
+                    <div>Where,</div>
+                    <div>α – peak spectral acceleration normalized by PGA</div>
+                    <div>T<sub>a</sub> and T<sub>c</sub> – the lower and upper periods of the flat part of the spectrum</div>
+                    <div>K – coefficient that controls the descending branch of the spectrum</div>
+                  </div>
                 </div>
-                <div class="formula-where">
-                  <div>Where,</div>
-                  <div>α – peak spectral acceleration normalized by PGA</div>
-                  <div>T<sub>a</sub> and T<sub>c</sub> – the lower and upper periods of the flat part of the spectrum</div>
-                  <div>K – coefficient that controls the descending branch of the spectrum</div>
+
+                <div class="table41-wrap">
+                  <div class="table41-cap">Table 4-1 &nbsp;<i>T<sub>a</sub>, T<sub>c</sub>, α &amp; K</i></div>
+                  <table class="table41">
+                    <thead>
+                      <tr>
+                        <th>Parameters \ Soil Type</th>
+                        <th>Soil Type A</th>
+                        <th>Soil Type B</th>
+                        <th>Soil Type C</th>
+                        <th>Soil Type D</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>T<sub>a</sub></td><td>0.1<sup>1</sup></td><td>0.1<sup>1</sup></td><td>0.1<sup>1</sup></td><td>0.5<sup>1</sup></td></tr>
+                      <tr><td>T<sub>c</sub></td><td>0.5</td><td>0.7</td><td>1.0</td><td>2.0</td></tr>
+                      <tr><td>α</td><td>2.5</td><td>2.5</td><td>2.5</td><td>2.25</td></tr>
+                      <tr><td>K</td><td>1.8</td><td>1.8</td><td>1.8</td><td>0.8</td></tr>
+                    </tbody>
+                  </table>
+                  <div class="table41-note"><sup>1</sup> The value of T<sub>a</sub> shall correspond to zero for Equivalent Static Method.</div>
                 </div>
               </div>
 
-              <div class="table41-wrap">
-                <div class="table41-cap">Table 4-1 &nbsp;<i>T<sub>a</sub>, T<sub>c</sub>, α &amp; K</i></div>
-                <table class="table41">
-                  <thead>
-                    <tr>
-                      <th>Parameters \ Soil Type</th>
-                      <th>Soil Type A</th>
-                      <th>Soil Type B</th>
-                      <th>Soil Type C</th>
-                      <th>Soil Type D</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr><td>T<sub>a</sub></td><td>0.1<sup>1</sup></td><td>0.1<sup>1</sup></td><td>0.1<sup>1</sup></td><td>0.5<sup>1</sup></td></tr>
-                    <tr><td>T<sub>c</sub></td><td>0.5</td><td>0.7</td><td>1.0</td><td>2.0</td></tr>
-                    <tr><td>α</td><td>2.5</td><td>2.5</td><td>2.5</td><td>2.25</td></tr>
-                    <tr><td>K</td><td>1.8</td><td>1.8</td><td>1.8</td><td>0.8</td></tr>
-                  </tbody>
-                </table>
-                <div class="table41-note"><sup>1</sup> The value of T<sub>a</sub> shall correspond to zero for Equivalent Static Method.</div>
+              <div class="doc-rows" id="repBottomRows"></div>
+            </div>
+          </article>
+        </section>
+
+        <section class="panel" id="calc-sheet">
+          <h2>Full summary</h2>
+          <p class="hint" style="margin-bottom:12px">Complete parameter breakdown, formulas, calculated values, and NBC 105:2025 clause references.</p>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>Parameter</th><th>Formula / Basis</th><th style="text-align:right">Value</th><th>Reference</th></tr></thead>
+              <tbody id="sheet"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" id="spectrum-section">
+          <h2>Design spectrum for the selected site</h2>
+          <div class="chartbox" id="chart"></div>
+          <div class="legend">
+            <span><i style="border-color:var(--elastic)"></i>Elastic C(T)</span>
+            <span><i style="border-color:var(--uls)"></i>C<sub>d</sub>(T) ULS</span>
+            <span><i style="border-color:var(--sls)"></i>C<sub>d</sub>(T) SLS</span>
+          </div>
+        </section>
+      </main>
+    </div>
+    </div>
+  </section>
+</div>
+
+<div id="page-column" class="page-view" hidden>
+  <section class="hero hero-compact" id="column-top">
+    <img
+      class="hero-bg"
+      src="/src/assets/images/structural_frame_hero_1796045458216.jpg"
+      alt="Reinforced concrete and braced structural steel frame building in a mountain valley"
+      referrerpolicy="no-referrer"
+      onerror="this.style.display='none'"
+    >
+    <div class="hero-scrim" aria-hidden="true"></div>
+    <div class="container hero-in">
+      <p class="eyebrow">Column Design · NBC 105:2025 &amp; IS 456 / IS 13920:2016</p>
+      <h1>RC Column Dimensional Limit, Anchorage &amp; Rebar Schedule</h1>
+      <p class="lead">Check column dimensional limits, joint anchorage and development lengths, longitudinal steel percentage, and build a floor-wise and column-wise reinforcement schedule with stirrups.</p>
+    </div>
+  </section>
+
+  <section class="section" id="col-calculator">
+    <div class="container">
+      <div class="code-choice-bar" role="region" aria-label="Design code standard selection">
+        <div class="code-choice-info">
+          <div class="code-choice-title">Design Code Standard</div>
+          <div class="code-choice-desc" id="colCodeDesc">Evaluates both NBC 105:2025 and IS 456:2000 / IS 13920:2016 side-by-side and enforces the stricter governing limit.</div>
+        </div>
+        <div class="segmented" role="group" aria-label="Choose code standard">
+          <button type="button" class="seg-btn active" data-code="both">Both (NBC + IS)</button>
+          <button type="button" class="seg-btn" data-code="nbc">NBC 105:2025</button>
+          <button type="button" class="seg-btn" data-code="is">IS 456 &amp; IS 13920</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <aside>
+          <section class="panel" aria-labelledby="h-col-dim">
+            <h2 id="h-col-dim">Dimensional limits &amp; provided section</h2>
+            <div class="field">
+              <label for="colProjectTitle">Project / column label (for report)</label>
+              <input type="text" id="colProjectTitle" placeholder="e.g. Proposed 4-Storey Residential Building">
+            </div>
+            <div class="field">
+              <label for="colDb">Largest beam longitudinal bar diameter d<sub>b</sub> (mm)</label>
+              <input type="number" id="colDb" step="1" min="8" max="40" value="16">
+              <p class="hint">Used for 20·d<sub>b</sub> limit and beam-column joint anchorage.</p>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="colShape">Column shape</label>
+                <select id="colShape">
+                  <option value="rectangular">Rectangular / Square (min 8 bars)</option>
+                  <option value="circular">Circular (min 6 bars)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="colDimUnit">Dimension unit</label>
+                <select id="colDimUnit">
+                  <option value="mm">Millimeters (mm)</option>
+                  <option value="in">Inches (in)</option>
+                </select>
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field" id="colWidthField">
+                <label for="colWidth" id="colWidthLbl">Column width b (mm)</label>
+                <input type="number" id="colWidth" step="any" min="1" value="540">
+              </div>
+              <div class="field">
+                <label for="colDepth" id="colDepthLbl">Column depth D (mm)</label>
+                <input type="number" id="colDepth" step="any" min="1" value="540">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="colCover">Clear cover (mm)</label>
+                <input type="number" id="colCover" step="5" min="20" max="75" value="40">
+              </div>
+              <div class="field">
+                <label for="colTieDia">Stirrup / tie dia. (mm)</label>
+                <input type="number" id="colTieDia" step="2" min="6" max="16" value="8">
+              </div>
+            </div>
+            <div class="field">
+              <label for="colJointType">Joint anchorage condition (NBC 105:2025)</label>
+              <select id="colJointType">
+                <option value="exterior">Exterior joint (beam bar bent 90° into core)</option>
+                <option value="interior">Interior joint (beam bar continuous through joint)</option>
+              </select>
+            </div>
+            <div class="row2" style="margin-top:4px">
+              <div class="field">
+                <label for="colFck">Concrete f<sub>ck</sub> (N/mm²)</label>
+                <input type="number" id="colFck" step="5" min="15" max="60" value="25">
+              </div>
+              <div class="field">
+                <label for="colFy">Steel grade f<sub>y</sub> (N/mm²)</label>
+                <input type="number" id="colFy" step="5" min="250" max="600" value="500">
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="h-col-rebar">
+            <h2 id="h-col-rebar">Longitudinal rebar &amp; stirrups provided</h2>
+            <div class="rebar-table-wrap">
+              <table class="rebar-input-table">
+                <thead>
+                  <tr><th>Bar dia.</th><th>Numbers</th><th>Single area</th><th style="text-align:right">Total area</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>25 mm</td><td><input type="number" class="rebar-qty" data-dia="25" min="0" step="1" value="0"></td><td>490.87 mm²</td><td class="rebar-sub" id="rbArea25">0.00</td></tr>
+                  <tr><td>20 mm</td><td><input type="number" class="rebar-qty" data-dia="20" min="0" step="1" value="8"></td><td>314.16 mm²</td><td class="rebar-sub" id="rbArea20">2513.27</td></tr>
+                  <tr><td>16 mm</td><td><input type="number" class="rebar-qty" data-dia="16" min="0" step="1" value="4"></td><td>201.06 mm²</td><td class="rebar-sub" id="rbArea16">804.25</td></tr>
+                  <tr><td>12 mm</td><td><input type="number" class="rebar-qty" data-dia="12" min="0" step="1" value="4"></td><td>113.10 mm²</td><td class="rebar-sub" id="rbArea12">452.39</td></tr>
+                  <tr><td>10 mm</td><td><input type="number" class="rebar-qty" data-dia="10" min="0" step="1" value="0"></td><td>78.54 mm²</td><td class="rebar-sub" id="rbArea10">0.00</td></tr>
+                  <tr><td>8 mm</td><td><input type="number" class="rebar-qty" data-dia="8" min="0" step="1" value="0"></td><td>50.27 mm²</td><td class="rebar-sub" id="rbArea8">0.00</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="zbox" style="margin-top:10px">
+              <span>Total A<sub>s,provided</sub></span>
+              <b id="colAsProvShow">–</b>
+            </div>
+
+            <div class="field">
+              <label for="colStirrupConfig">Stirrup / tie arrangement</label>
+              <select id="colStirrupConfig">
+                <option value="2L + Ties">2-Legged + Internal Ties</option>
+                <option value="4L">4-Legged Closed Stirrups</option>
+                <option value="2L + Diamond">2-Legged + Diamond Tie</option>
+                <option value="2L">2-Legged Stirrups</option>
+              </select>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="colStirrupEnd">End zone spacing (mm c/c)</label>
+                <input type="number" id="colStirrupEnd" step="10" min="50" max="300" value="100">
+              </div>
+              <div class="field">
+                <label for="colStirrupMid">Mid-zone spacing (mm c/c)</label>
+                <input type="number" id="colStirrupMid" step="10" min="50" max="350" value="150">
+              </div>
+            </div>
+          </section>
+        </aside>
+
+        <main class="results" aria-live="polite">
+          <div class="resbox">
+            <div>
+              <div class="k">Provided Column Section &amp; Rebar</div>
+              <div class="v u" id="colSizeShow">–</div>
+              <div class="f" id="colRebarSummaryShow">–</div>
+            </div>
+            <div>
+              <div class="k">Dimensional &amp; Anchorage Status</div>
+              <div class="v s" id="colProvStatus">–</div>
+              <div class="f" id="colProvSub">NBC 105:2025 &amp; IS Check</div>
+            </div>
+          </div>
+
+          <section class="panel drift-panel" id="col-checks" aria-labelledby="h-col-checks">
+            <div class="panel-head-row">
+              <h2 id="h-col-checks">Code &amp; Anchorage Checks</h2>
+              <span class="ref-tag" id="colChecksRef">NBC 105:2025 &amp; IS 456 / IS 13920</span>
+            </div>
+            <div class="drift-grid">
+              <div class="metric-cell">
+                <div class="mc-label">Minimum Dimension (≥ 300 mm &amp; ≥ 20·d<sub>b</sub>)</div>
+                <div class="mc-val" id="chkMinDimVal">–</div>
+                <div class="mc-sub" id="chkMinDimSub">NBC 105:2025 Cl. 4.2.1</div>
+              </div>
+              <div class="metric-cell">
+                <div class="mc-label">Width-to-Depth Ratio (b / D)</div>
+                <div class="mc-val" id="chkRatioVal">–</div>
+                <div class="mc-sub" id="chkRatioSub">NBC &gt; 0.45 / IS ≥ 0.40</div>
+              </div>
+              <div class="metric-cell">
+                <div class="mc-label">Minimum Number of Bars (≥ 8 Rect. / ≥ 6 Circ.)</div>
+                <div class="mc-val" id="chkMinBarsVal">–</div>
+                <div class="mc-sub" id="chkMinBarsSub">NBC 105:2025 Cl. 4.2</div>
+              </div>
+              <div class="metric-cell">
+                <div class="mc-label">Provided Steel Ratio (p%)</div>
+                <div class="mc-val" id="chkSteelVal">–</div>
+                <div class="mc-sub" id="chkSteelSub">0.8% – 4.0% (IS 456 Cl. 26.5.3.1)</div>
+              </div>
+              <div class="metric-cell">
+                <div class="mc-label">Beam Bar Anchorage at Joint (NBC 105:2025)</div>
+                <div class="mc-val" id="chkAncBeamVal">–</div>
+                <div class="mc-sub" id="chkAncBeamSub">NBC 105:2025 Cl. 4.4.2 &amp; Cl. 4.2.1(a)</div>
+              </div>
+              <div class="metric-cell">
+                <div class="mc-label">Column Bar Anchorage &amp; Lap (L<sub>d</sub>)</div>
+                <div class="mc-val" id="chkAncColVal">–</div>
+                <div class="mc-sub" id="chkAncColSub">NBC 105:2025 Cl. 4.2 / IS 456 Cl. 26.2.1</div>
+              </div>
+              <div class="metric-cell">
+                <div class="mc-label">Confining Stirrup Spacing (NBC 105:2025)</div>
+                <div class="mc-val" id="chkStirrupVal">–</div>
+                <div class="mc-sub" id="chkStirrupSub">NBC 105:2025 Cl. 4.2.2</div>
+              </div>
+              <div class="metric-cell">
+                <div class="mc-label">Overall Code &amp; Detailing Check</div>
+                <div class="mc-val" id="chkOverallVal">–</div>
+                <div class="mc-sub" id="chkOverallSub">Dimensions, Bars, Anchorage &amp; Stirrups</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel drift-panel" id="col-schedule" aria-labelledby="h-col-schedule">
+            <div class="panel-head-row">
+              <div>
+                <h2 id="h-col-schedule">Floor-wise &amp; Column-wise Reinforcement Schedule (with Stirrups)</h2>
+                <p class="hint">Assign your current column size, longitudinal rebar, and stirrups to any Column × Floor slot, or click any cell to load/edit.</p>
               </div>
             </div>
 
-            <div class="doc-rows" id="repBottomRows"></div>
-          </div>
-        </article>
-      </section>
+            <div class="sched-toolbar">
+              <div class="sched-selects">
+                <div class="field">
+                  <label for="schedTargetCol">Target Column</label>
+                  <select id="schedTargetCol"></select>
+                </div>
+                <div class="field">
+                  <label for="schedTargetFloor">Target Floor Level</label>
+                  <select id="schedTargetFloor"></select>
+                </div>
+              </div>
+              <div class="actions" style="margin-top:0">
+                <button class="btn" id="schedAssignBtn" type="button">Assign Rebar &amp; Stirrups to Slot</button>
+                <button class="btn ghost" id="schedAddColBtn" type="button">+ Add Column</button>
+                <button class="btn ghost" id="schedAddFloorBtn" type="button">+ Add Floor</button>
+              </div>
+            </div>
 
-      <section class="panel" id="calc-sheet">
-        <h2>Full summary</h2>
-        <p class="hint" style="margin-bottom:12px">Complete parameter breakdown, formulas, calculated values, and NBC 105:2025 clause references.</p>
-        <div class="tablewrap">
-          <table>
-            <thead><tr><th>Parameter</th><th>Formula / Basis</th><th style="text-align:right">Value</th><th>Reference</th></tr></thead>
-            <tbody id="sheet"></tbody>
-          </table>
-        </div>
-      </section>
+            <div class="sched-manage-row">
+              <div class="sched-inline-edit">
+                <input type="text" id="schedNewColName" placeholder="New column name (e.g. C3)">
+                <input type="text" id="schedNewFloorName" placeholder="New floor name (e.g. 3rd Floor)">
+              </div>
+              <div class="actions" style="margin-top:0">
+                <button class="btn ghost btn-sm" id="schedDelColBtn" type="button">Remove Selected Col</button>
+                <button class="btn ghost btn-sm" id="schedDelFloorBtn" type="button">Remove Selected Floor</button>
+              </div>
+            </div>
 
-      <section class="panel" id="spectrum-section">
-        <h2>Design spectrum for the selected site</h2>
-        <div class="chartbox" id="chart"></div>
-        <div class="legend">
-          <span><i style="border-color:var(--elastic)"></i>Elastic C(T)</span>
-          <span><i style="border-color:var(--uls)"></i>C<sub>d</sub>(T) ULS</span>
-          <span><i style="border-color:var(--sls)"></i>C<sub>d</sub>(T) SLS</span>
-        </div>
-      </section>
-    </main>
-  </div>
-  </div>
-</section>
+            <div class="tablewrap sched-wrap">
+              <table class="sched-table" id="colSchedTable">
+                <thead id="colSchedHead"></thead>
+                <tbody id="colSchedBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <p class="warn" id="colWarn"></p>
+
+          <section class="panel report-panel" id="col-report-summary" aria-labelledby="h-col-report">
+            <div class="panel-head-row">
+              <div>
+                <h2 id="h-col-report">Report Summary</h2>
+                <p class="hint">Column dimensional limit, anchorage check, and floor-wise reinforcement &amp; stirrup schedule ready to save as PNG.</p>
+              </div>
+              <div class="actions report-actions">
+                <button class="btn" id="colSaveReportImg" type="button">Save Report Image (PNG)</button>
+                <button class="btn ghost" id="colCopyReportImg" type="button">Copy Image</button>
+                <button class="btn ghost" id="colCopyText" type="button">Copy Text</button>
+              </div>
+            </div>
+            <span class="toast" id="colToast" role="status"></span>
+
+            <article class="report-sheet" id="colReportCard">
+              <div class="doc-frame">
+                <div class="doc-header">
+                  <div class="doc-title">Column Dimensional Limit, Anchorage &amp; Rebar Schedule</div>
+                  <div class="doc-subtitle" id="colRepSubtitle">NBC 105:2025 &amp; IS 456:2000 / IS 13920:2016</div>
+                  <div class="doc-project" id="colRepProject" hidden></div>
+                </div>
+
+                <div class="doc-rows" id="colRepDimRows"></div>
+
+                <div class="doc-formula-block">
+                  <div class="doc-sec-heading">Active Column Longitudinal Reinforcement Summary</div>
+                  <table class="table41" style="max-width:560px">
+                    <thead>
+                      <tr><th>Bar Dia.</th><th>Numbers</th><th>Unit Area (mm²)</th><th>Total Area (mm²)</th></tr>
+                    </thead>
+                    <tbody id="colRepRebarBody"></tbody>
+                  </table>
+                </div>
+
+                <div class="doc-rows" id="colRepDesignRows"></div>
+
+                <div class="doc-formula-block" style="margin-top:16px">
+                  <div class="doc-sec-heading">Floor-wise &amp; Column-wise Reinforcement Schedule (with Stirrups)</div>
+                  <table class="table41 sched-rep-table">
+                    <thead id="colRepSchedHead"></thead>
+                    <tbody id="colRepSchedBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <section class="panel" id="col-full-summary">
+            <h2>Full summary</h2>
+            <p class="hint" style="margin-bottom:12px">Complete dimensional limits, NBC 105:2025 anchorage &amp; development length formulas, confining stirrup limits, and reinforcement checks.</p>
+            <div class="tablewrap">
+              <table>
+                <thead><tr><th>Parameter</th><th>Formula / Basis</th><th style="text-align:right">Value</th><th>Reference</th></tr></thead>
+                <tbody id="colSheet"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </section>
+</div>
 
 <footer class="footer">
-  <div class="container">Structural Tools · NBC 105:2025 Seismic Calculator · For engineering design aid only</div>
+  <div class="container">Structural Tools · NBC &amp; IS Structural Calculators · For engineering design aid only</div>
 </footer>
 
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
+<script src="js/column.js"></script>
 </body>
 </html>
