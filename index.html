@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Structural Tools — NBC 105:2025 Seismic Calculator</title>
 <meta name="description" content="Structural Tools: NBC 105:2025 Base Shear Coefficient, Storey Drift, Displacement Calculator, and exportable engineering report for Nepal.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -17,24 +14,16 @@
     <nav aria-label="Main">
       <a href="#home">Home</a>
       <div class="nav-dropdown" id="seismicMenu">
-        <button class="nav-link active" id="seismicMenuBtn" type="button" aria-expanded="false" aria-haspopup="true">
-          Seismic Calculator
-          <svg class="chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-        <div class="dropdown-panel" id="seismicDropdown" role="menu" hidden>
+        <a class="nav-link active" id="seismicMenuBtn" href="#calculator">Seismic Calculator</a>
+        <div class="dropdown-panel" id="seismicDropdown" role="menu">
           <a href="#calculator" role="menuitem">NBC 105:2025 Base Shear</a>
           <a href="#drift-display" role="menuitem">Max Storey Drift &amp; Displacement</a>
           <a href="#report-summary" role="menuitem">Report Summary</a>
+          <a href="#calc-sheet" role="menuitem">Full Summary</a>
           <a href="#spectrum-section" role="menuitem">Design Spectrum</a>
         </div>
       </div>
-      <a href="#method">Method</a>
-      <a href="#notes">Notes</a>
-      <a href="#about">About</a>
     </nav>
-    <div class="nav-actions">
-      <button class="btn nav-cta" id="navSaveReport" type="button">Save Report</button>
-    </div>
   </div>
 </header>
 
@@ -49,7 +38,7 @@
   <div class="hero-scrim" aria-hidden="true"></div>
   <div class="container hero-in">
     <p class="eyebrow">Seismic Calculator · NBC 105:2025 · Nepal</p>
-    <h1>NBC 105:2025 Base Shear &amp; Drift Calculator</h1>
+    <h1>NBC 105:2025 Base Shear Coefficient Calculator</h1>
     <p class="lead">Determine horizontal base shear coefficients, maximum inter-storey drift, and top displacement limits for ultimate and serviceability limit states using the Equivalent Static Method.</p>
     <div class="cta">
       <a class="btn" href="#calculator">Open Seismic Calculator</a>
@@ -149,20 +138,20 @@
     <main class="results" aria-live="polite">
       <div class="resbox">
         <div>
-          <div class="k">Ultimate limit state · C<sub>d</sub>(T<sub>1</sub>)</div>
+          <div class="k">Ultimate Limit State · C<sub>d</sub>(T<sub>1</sub>)</div>
           <div class="v u" id="cdU">–</div>
-          <div class="f" id="cdUf"></div>
+          <div class="f" id="cdUf">Clause 6.1.1</div>
         </div>
         <div>
-          <div class="k">Serviceability limit state · C<sub>d</sub>(T<sub>1</sub>)</div>
+          <div class="k">Serviceability Limit State · C<sub>d</sub>(T<sub>1</sub>)</div>
           <div class="v s" id="cdS">–</div>
-          <div class="f" id="cdSf"></div>
+          <div class="f" id="cdSf">Clause 6.1.2</div>
         </div>
       </div>
 
       <div class="vbox" id="vbox" hidden>
-        <div>Base Shear V<sub>ULS</sub> = C<sub>d</sub>·W <b id="vU"></b></div>
-        <div>Base Shear V<sub>SLS</sub> = C<sub>d</sub>·W <b id="vS"></b></div>
+        <div>Base Shear V<sub>ULS</sub> <b id="vU"></b></div>
+        <div>Base Shear V<sub>SLS</sub> <b id="vS"></b></div>
       </div>
 
       <section class="panel drift-panel" id="drift-display" aria-labelledby="h-drift">
@@ -174,22 +163,22 @@
           <div class="metric-cell">
             <div class="mc-label">Max. Inter-Storey Drift (ULS)</div>
             <div class="mc-val u" id="driftUShow">–</div>
-            <div class="mc-sub" id="driftUSub">0.025 / R<sub>μ</sub> · Cl. 5.5.3</div>
+            <div class="mc-sub" id="driftUSub">Clause 5.5.3</div>
           </div>
           <div class="metric-cell">
             <div class="mc-label">Max. Inter-Storey Drift (SLS)</div>
             <div class="mc-val s" id="driftSShow">–</div>
-            <div class="mc-sub" id="driftSSub">0.006 · Cl. 5.5.3</div>
+            <div class="mc-sub" id="driftSSub">Clause 5.5.3</div>
           </div>
           <div class="metric-cell">
             <div class="mc-label">Max. Displacement (ULS)</div>
             <div class="mc-val u" id="dispUShow">–</div>
-            <div class="mc-sub" id="dispUSub">0.025·H / R<sub>μ</sub> · Cl. 5.5.1</div>
+            <div class="mc-sub" id="dispUSub">Clause 5.5.1</div>
           </div>
           <div class="metric-cell">
             <div class="mc-label">Max. Displacement (SLS)</div>
             <div class="mc-val s" id="dispSShow">–</div>
-            <div class="mc-sub" id="dispSSub">0.006·H / R<sub>s</sub> · Cl. 5.5.1</div>
+            <div class="mc-sub" id="dispSSub">Clause 5.5.1</div>
           </div>
         </div>
       </section>
@@ -211,71 +200,70 @@
         <span class="toast" id="toast" role="status"></span>
 
         <article class="report-sheet" id="reportCard">
-          <div class="rs-header">
-            <div>
-              <div class="rs-brand">Structural Tools · Seismic Design Summary</div>
-              <h3 class="rs-title" id="repTitle">NBC 105:2025 Equivalent Static Analysis</h3>
+          <div class="doc-frame">
+            <div class="doc-header">
+              <div class="doc-title">Base Shear Calculation</div>
+              <div class="doc-subtitle" id="repTitle">Seismic Design: NBC 105:2025</div>
+              <div class="doc-project" id="repProject" hidden></div>
             </div>
-            <div class="rs-meta">
-              <div id="repDate"></div>
-              <div>Ref: NBC 105:2025</div>
-            </div>
-          </div>
 
-          <div class="rs-highlights">
-            <div class="rs-kpi">
-              <span>C<sub>d</sub>(T<sub>1</sub>) ULS</span>
-              <strong class="u" id="repCdU">–</strong>
-              <small id="repVU">Cl. 6.1.1</small>
-            </div>
-            <div class="rs-kpi">
-              <span>C<sub>d</sub>(T<sub>1</sub>) SLS</span>
-              <strong class="s" id="repCdS">–</strong>
-              <small id="repVS">Cl. 6.1.2</small>
-            </div>
-            <div class="rs-kpi">
-              <span>Max Storey Drift</span>
-              <strong id="repDrift">–</strong>
-              <small id="repDriftSub">ULS / SLS (Cl. 5.5.3)</small>
-            </div>
-            <div class="rs-kpi">
-              <span>Max Displacement</span>
-              <strong id="repDisp">–</strong>
-              <small id="repDispSub">ULS / SLS (Cl. 5.5.1)</small>
-            </div>
-          </div>
+            <div class="doc-rows" id="repTopRows"></div>
 
-          <div class="rs-cols">
-            <div class="rs-block">
-              <h4>1. Site Hazard &amp; Occupancy</h4>
-              <dl id="repSiteList"></dl>
-            </div>
-            <div class="rs-block">
-              <h4>2. Structural System &amp; Period</h4>
-              <dl id="repSysList"></dl>
-            </div>
-            <div class="rs-block">
-              <h4>3. Spectrum &amp; Base Shear</h4>
-              <dl id="repSpecList"></dl>
-            </div>
-            <div class="rs-block">
-              <h4>4. Max Storey Drift &amp; Displacement (NBC 105:2025)</h4>
-              <dl id="repDriftList"></dl>
-            </div>
-          </div>
+            <div class="doc-formula-block">
+              <div class="doc-sec-heading">Spectral Shape Factor C<sub>h</sub>(T)</div>
+              <div class="formula-box">
+                <div class="formula-eq">
+                  <span class="eq-lhs">C<sub>h</sub>(T) =</span>
+                  <span class="eq-brace" aria-hidden="true">{</span>
+                  <div class="eq-cases">
+                    <div>1 + (α − 1) × (T / T<sub>a</sub>) &nbsp;<i>if T &lt; T<sub>a</sub></i></div>
+                    <div>α &nbsp;<i>if T<sub>a</sub> ≤ T ≤ T<sub>c</sub></i></div>
+                    <div>α [ K + (1 − K)(T<sub>c</sub> / T)<sup>2</sup> ] (T<sub>c</sub> / T)<sup>2</sup> &nbsp;<i>if T<sub>c</sub> ≤ T ≤ 6</i></div>
+                  </div>
+                  <span class="eq-num">…4.1(2)</span>
+                </div>
+                <div class="formula-where">
+                  <div>Where,</div>
+                  <div>α – peak spectral acceleration normalized by PGA</div>
+                  <div>T<sub>a</sub> and T<sub>c</sub> – the lower and upper periods of the flat part of the spectrum</div>
+                  <div>K – coefficient that controls the descending branch of the spectrum</div>
+                </div>
+              </div>
 
-          <div class="rs-footer">
-            <span>Accidental Eccentricity: ±0.05b (Cl. 5.6)</span>
-            <span>Height Distribution Exponent k: <b id="repK">–</b> (Cl. 6.3)</span>
+              <div class="table41-wrap">
+                <div class="table41-cap">Table 4-1 &nbsp;<i>T<sub>a</sub>, T<sub>c</sub>, α &amp; K</i></div>
+                <table class="table41">
+                  <thead>
+                    <tr>
+                      <th>Parameters \ Soil Type</th>
+                      <th>Soil Type A</th>
+                      <th>Soil Type B</th>
+                      <th>Soil Type C</th>
+                      <th>Soil Type D</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>T<sub>a</sub></td><td>0.1<sup>1</sup></td><td>0.1<sup>1</sup></td><td>0.1<sup>1</sup></td><td>0.5<sup>1</sup></td></tr>
+                    <tr><td>T<sub>c</sub></td><td>0.5</td><td>0.7</td><td>1.0</td><td>2.0</td></tr>
+                    <tr><td>α</td><td>2.5</td><td>2.5</td><td>2.5</td><td>2.25</td></tr>
+                    <tr><td>K</td><td>1.8</td><td>1.8</td><td>1.8</td><td>0.8</td></tr>
+                  </tbody>
+                </table>
+                <div class="table41-note"><sup>1</sup> The value of T<sub>a</sub> shall correspond to zero for Equivalent Static Method.</div>
+              </div>
+            </div>
+
+            <div class="doc-rows" id="repBottomRows"></div>
           </div>
         </article>
       </section>
 
       <section class="panel" id="calc-sheet">
-        <h2>Full calculation sheet</h2>
+        <h2>Full summary</h2>
+        <p class="hint" style="margin-bottom:12px">Complete parameter breakdown, formulas, calculated values, and NBC 105:2025 clause references.</p>
         <div class="tablewrap">
           <table>
-            <thead><tr><th>Parameter</th><th>Expression</th><th style="text-align:right">Value</th><th>Clause</th></tr></thead>
+            <thead><tr><th>Parameter</th><th>Formula / Basis</th><th style="text-align:right">Value</th><th>Reference</th></tr></thead>
             <tbody id="sheet"></tbody>
           </table>
         </div>
@@ -292,40 +280,6 @@
       </section>
     </main>
   </div>
-  </div>
-</section>
-
-<section class="section alt" id="method">
-  <div class="container">
-    <h2 class="sec-title">How it is calculated</h2>
-    <p class="sec-sub">Four steps, following Clauses 4, 5 and 6 of NBC 105:2025.</p>
-    <div class="cards">
-      <article class="card"><h3>1. Hazard</h3><p>Zone factor <b>Z</b> from Annex C for your local unit, importance factor <b>I</b> from Table 4-4 and soil type A to D from Cl. 4.1.3.</p></article>
-      <article class="card"><h3>2. Period</h3><p><code>T = 1.25 · kt · H^0.75</code>. If you have a Rayleigh period, the smaller of the two is used.</p></article>
-      <article class="card"><h3>3. Spectrum</h3><p><code>C(T) = Ch(T) · Z · I</code> and <code>Cs(T) = 0.2 · C(T)</code>. Ch(T) comes from the plateau and decay equations with the Table 4-1 parameters.</p></article>
-      <article class="card"><h3>4. Design, Drift &amp; Displacement</h3><p>ULS: <code>Cd = C(T) / (Rμ · Ωu)</code>, drift <code>0.025 / Rμ</code>. SLS: <code>Cd = Cs(T) / Ωs</code>, drift <code>0.006</code> (Cl. 5.5.1 &amp; 5.5.3).</p></article>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="notes">
-  <div class="container narrow">
-    <h2 class="sec-title">Notes on the code edition</h2>
-    <p class="sec-sub">This tool follows NBC 105:2025 for seismic base shear, inter-storey drift, and top displacement limits.</p>
-    <ul class="list">
-      <li>Zone factors come from Annex C of NBC 105:2025, which lists all 753 local units.</li>
-      <li>Allowable inter-storey drift limits follow Cl. 5.5.3: <code>0.025 / Rμ</code> for ULS and <code>0.006</code> for SLS. Allowable story displacement limits follow Cl. 5.5.1: <code>0.025·H / Rμ</code> for ULS and <code>0.006·H / Rs</code> for SLS.</li>
-      <li>Accidental eccentricity is ±0.05b (Cl. 5.6).</li>
-      <li>Importance classes follow Table 4-4 of the 2025 code, including stadiums, airport terminals and air traffic control.</li>
-      <li>The K values (1.8, 1.8, 1.8, 0.8) and the Ch(T) equation apply the descending branch up to 6 s. Verify results against the printed code before final design use.</li>
-    </ul>
-  </div>
-</section>
-
-<section class="section alt" id="about">
-  <div class="container narrow">
-    <h2 class="sec-title">About Structural Tools</h2>
-    <p>Structural Tools provides calculation aids for civil and structural engineers working with Nepal Building Code standards. Results were verified against reference spreadsheets on six test cases across soil types, heights, structural systems, and importance classes to 1e-9. Always verify outputs against the official printed code before final structural design.</p>
   </div>
 </section>
 

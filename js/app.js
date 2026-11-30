@@ -79,24 +79,12 @@ const dName=d=>d.replace("_E"," East").replace("_W"," West");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 function setupMenu(){
-  const btn=$("seismicMenuBtn"), panel=$("seismicDropdown"), wrap=$("seismicMenu");
-  if(!btn||!panel) return;
-  const setOpen=open=>{
-    btn.setAttribute("aria-expanded", String(open));
-    panel.hidden=!open;
-  };
-  btn.addEventListener("click",e=>{
-    e.stopPropagation();
-    setOpen(panel.hidden);
-  });
+  const panel=$("seismicDropdown");
+  if(!panel) return;
   panel.querySelectorAll("a").forEach(a=>{
-    a.addEventListener("click",()=>setOpen(false));
-  });
-  document.addEventListener("click",e=>{
-    if(!wrap.contains(e.target)) setOpen(false);
-  });
-  document.addEventListener("keydown",e=>{
-    if(e.key==="Escape") setOpen(false);
+    a.addEventListener("click",()=>{
+      if(document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    });
   });
 }
 
@@ -120,11 +108,6 @@ function init(){
   $("copy").addEventListener("click",copySummary);
   $("saveReportImg").addEventListener("click",downloadReportImage);
   $("copyReportImg").addEventListener("click",copyReportImage);
-  $("navSaveReport").addEventListener("click",()=>{
-    const el=$("report-summary");
-    if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
-    downloadReportImage();
-  });
   update();
 }
 function fillMunis(){
@@ -141,11 +124,15 @@ function readParams(){
   if(shelterOn && gi===1) I=1.5;
   const s=SYSFLAT[+$("sys").value];
   const man=$("zManualOn").checked;
-  const Z = man ? +$("zManual").value : MUNIS[+$("muni").value][2];
+  const muniRow = MUNIS[+$("muni").value];
+  const Z = man ? +$("zManual").value : muniRow[2];
   const projectTitle = ($("projectTitle")?.value || "").trim();
+  const districtName = man ? "Manual entry" : dName(muniRow[0]);
+  const muniName = man ? "Manual entry" : muniRow[1];
   return {Z,I,soil:$("soil").value,H:+$("H").value,kt:parseFloat($("kt").value),
     Ru:s[1],Ou:s[2],Os:s[3],sysName:s[0],Tray:+$("Tray").value,W:+$("Wt").value,
-    place: man?"Manual entry":`${MUNIS[+$("muni").value][1]}, ${dName(MUNIS[+$("muni").value][0])}`,
+    districtName, muniName,
+    place: man?"Manual entry":`${muniName}, ${districtName}`,
     occName:$("occ").selectedOptions[0].textContent, gi, shelterOn, projectTitle};
 }
 let last=null;
@@ -168,8 +155,8 @@ function update(){
   const r=compute(p); last={p,r};
   $("cdU").textContent=f(r.CdU,4);
   $("cdS").textContent=f(r.CdS,4);
-  $("cdUf").textContent=`C(T) / (Rμ·Ωu) = ${f(r.C,4)} / (${p.Ru}×${p.Ou})`;
-  $("cdSf").textContent=`Cs(T) / Ωs = ${f(r.Cs,4)} / ${p.Os}`;
+  $("cdUf").textContent="Clause 6.1.1";
+  $("cdSf").textContent="Clause 6.1.2";
   $("warn").textContent = r.T>6 ? "T is above 6 s. The spectrum equation is only applied to 6 s, so use a modal analysis." : "";
   $("vbox").hidden=!(p.W>0);
   if(p.W>0){ $("vU").textContent=f(r.CdU*p.W,1)+" kN"; $("vS").textContent=f(r.CdS*p.W,1)+" kN"; }
@@ -177,100 +164,120 @@ function update(){
   // Update Maximum Storey Drift & Displacement Display (NBC 105:2025 Cl. 5.5.1 & 5.5.3)
   $("driftUShow").textContent = `${f(r.driftU,5)} (${f(r.driftU*100,3)}%)`;
   $("driftSShow").textContent = `${f(r.driftS,5)} (${f(r.driftS*100,3)}%)`;
-  $("driftUSub").textContent = `0.025 / Rμ = 0.025 / ${p.Ru} · Cl. 5.5.3`;
-  $("driftSSub").textContent = `0.006 limit · Cl. 5.5.3`;
+  $("driftUSub").textContent = "Clause 5.5.3";
+  $("driftSSub").textContent = "Clause 5.5.3";
   $("dispUShow").textContent = `${f(r.dispU,2)} mm`;
   $("dispSShow").textContent = `${f(r.dispS,2)} mm`;
-  $("dispUSub").textContent = `0.025·H / Rμ (H = ${f(p.H,2)} m) · Cl. 5.5.1`;
-  $("dispSSub").textContent = `0.006·H / Rs (Rs = 1.0) · Cl. 5.5.1`;
+  $("dispUSub").textContent = "Clause 5.5.1";
+  $("dispSSub").textContent = "Clause 5.5.1";
 
   renderReport(p,r);
   renderSheet(p,r);
   renderChart(p,r);
 }
 
-function dlRows(items){
-  return items.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+function getReportData(p,r){
+  const tRaw = p.kt * Math.pow(p.H, 0.75);
+  const top = [
+    {lbl:"Type of Seismic Analysis Performed", eq:"", val:"Equivalent Static Method", note:"Ultimate Limit State (ULS) & SLS", bold:true, under:true},
+    {lbl:"Height of Building (H)", eq:"=", val:`${f(p.H,2)} m`, note:"", spacer:true},
+    {lbl:"District", eq:"=", val:p.districtName, note:"", bold:true},
+    {lbl:"Rural/Municipality", eq:"=", val:p.muniName, note:"", bold:true},
+    {lbl:"Seismic Zoning Factor (Z)", eq:"=", val:f(p.Z,2), note:""},
+    {lbl:"Type of Building", eq:"=", val:p.occName, note:"", bold:true},
+    {lbl:"Importance Factor (I)", eq:"=", val:f(p.I,2), note:""},
+    {lbl:"Approx. Fundamental Period (T)", eq:"=", val:`${f(tRaw,3)} s`, note:"kt · H^0.75"},
+    {lbl:"Kt", eq:"=", val:f(p.kt,3), note:p.sysName, under:true},
+    {lbl:"Amplification Factor", eq:"=", val:"1.25", note:"Clause 5.1.3", spacer:true},
+    {lbl:"Fundamental Period of Vibration (T1)", eq:"=", val:`${f(r.T,3)} s`, note:r.useRay?"Rayleigh period adopted (Cl. 5.1)":"1.25 × T (Cl. 5.1)"},
+    {lbl:"Soil Type", eq:"=", val:p.soil, note:"", bold:true}
+  ];
+  const bottom = [
+    {lbl:"For above soil type", eq:"=", val:p.soil, note:"", bold:true},
+    {lbl:"Ta", eq:"=", val:"0", note:""},
+    {lbl:"Tc", eq:"=", val:String(r.Tc), note:""},
+    {lbl:"Alpha (α)", eq:"=", val:String(r.alpha), note:""},
+    {lbl:"K", eq:"=", val:String(r.K), note:""},
+    {lbl:"Hence, Spectral Shape Factor Ch(T)", eq:"=", val:f(r.Ch,4), note:"", bold:true},
+    {lbl:"Elastic Site Spectra C(T)", eq:"=", val:f(r.C,4), note:"Clause 4.1.1", bold:true},
+    {lbl:"Elastic Site Spectra (SLS) Cs(T)", eq:"=", val:f(r.Cs,4), note:"Clause 4.2"},
+    {lbl:"Ductility Factor Rμ", eq:"=", val:String(p.Ru), note:"Clause 5.3"},
+    {lbl:"Overstrength Factor Ωu (ULS) / Ωs (SLS)", eq:"=", val:`${p.Ou} / ${p.Os}`, note:"Clause 5.4"},
+    {lbl:"Horizontal Base Shear Coefficient Cd(T1) ULS", eq:"=", val:f(r.CdU,4), note:"Clause 6.1.1", bold:true, highlight:true},
+    {lbl:"Horizontal Base Shear Coefficient Cd(T1) SLS", eq:"=", val:f(r.CdS,4), note:"Clause 6.1.2", bold:true, highlight:true},
+    ...(p.W>0 ? [{lbl:"Design Base Shear V_ULS / V_SLS", eq:"=", val:`${f(r.CdU*p.W,1)} / ${f(r.CdS*p.W,1)} kN`, note:"V = Cd · W", bold:true}] : []),
+    {lbl:"Exponent Related to the Structural Period, k", eq:"=", val:f(r.k,4), note:"Clause 6.3", bold:true},
+    {lbl:"Max. Inter-Storey Drift Ratio (ULS)", eq:"=", val:`${f(r.driftU,5)} (${f(r.driftU*100,3)}%)`, note:"Clause 5.5.3", bold:true, spacer:true},
+    {lbl:"Max. Inter-Storey Drift Ratio (SLS)", eq:"=", val:`${f(r.driftS,5)} (${f(r.driftS*100,3)}%)`, note:"Clause 5.5.3", bold:true},
+    {lbl:"Max. Storey / Top Displacement (ULS)", eq:"=", val:`${f(r.dispU,2)} mm`, note:"Clause 5.5.1", bold:true},
+    {lbl:"Max. Storey / Top Displacement (SLS)", eq:"=", val:`${f(r.dispS,2)} mm`, note:"Clause 5.5.1", bold:true},
+    {lbl:"Accidental Eccentricity", eq:"=", val:"±0.05 b", note:"Clause 5.6"}
+  ];
+  return {top, bottom};
+}
+
+function renderDocRows(rows){
+  return rows.map(row=>{
+    const cls = ["doc-row", row.bold?"bold":"", row.under?"under":"", row.highlight?"highlight":"", row.spacer?"spacer":""].filter(Boolean).join(" ");
+    return `<div class="${cls}"><span class="doc-lbl">${esc(row.lbl)}</span><span class="doc-eq">${esc(row.eq)}</span><span class="doc-val">${esc(row.val)}</span><span class="doc-note">${esc(row.note)}</span></div>`;
+  }).join("");
 }
 
 function renderReport(p,r){
-  const title = p.projectTitle || "NBC 105:2025 Equivalent Static Analysis";
-  $("repTitle").textContent = title;
-  $("repDate").textContent = new Date().toISOString().slice(0,10);
-  $("repCdU").textContent = f(r.CdU,5);
-  $("repCdS").textContent = f(r.CdS,5);
-  $("repVU").textContent = p.W>0 ? `V_ULS = ${f(r.CdU*p.W,1)} kN` : "Cl. 6.1.1";
-  $("repVS").textContent = p.W>0 ? `V_SLS = ${f(r.CdS*p.W,1)} kN` : "Cl. 6.1.2";
-  $("repDrift").textContent = `${f(r.driftU,5)} / ${f(r.driftS,3)}`;
-  $("repDriftSub").textContent = `ULS (${f(r.driftU*100,2)}%) / SLS (${f(r.driftS*100,2)}%) · Cl. 5.5.3`;
-  $("repDisp").textContent = `${f(r.dispU,1)} / ${f(r.dispS,1)} mm`;
-  $("repDispSub").textContent = `ULS / SLS Top Disp. · Cl. 5.5.1`;
-  $("repK").textContent = f(r.k,4);
-
-  $("repSiteList").innerHTML = dlRows([
-    ["Location", p.place],
-    ["Zone Factor Z (Cl. 4.1.4)", f(p.Z,2)],
-    ["Soil Type (Cl. 4.1.3)", `Type ${p.soil} (Tc = ${f(r.Tc,2)} s)`],
-    ["Importance I (Table 4-4)", `${f(p.I,2)} (${p.occName})`]
-  ]);
-  $("repSysList").innerHTML = dlRows([
-    ["System (Table 5-2)", p.sysName],
-    ["Building Height H", `${f(p.H,3)} m`],
-    ["Seismic Weight W", p.W>0 ? `${f(p.W,1)} kN` : "Not specified"],
-    ["Rμ / Ωu / Ωs", `${p.Ru} / ${p.Ou} / ${p.Os}`],
-    ["Adopted Period T (Cl. 5.1)", `${f(r.T,4)} s (${r.useRay?"Rayleigh":"Empirical"})`]
-  ]);
-  $("repSpecList").innerHTML = dlRows([
-    ["Spectral Shape Ch(T)", f(r.Ch,4)],
-    ["Elastic C(T) / Cs(T)", `${f(r.C,4)} / ${f(r.Cs,4)}`],
-    ["Design Cd(T1) ULS", f(r.CdU,5)],
-    ["Design Cd(T1) SLS", f(r.CdS,5)],
-    ...(p.W>0 ? [["Base Shear V_ULS / V_SLS", `${f(r.CdU*p.W,1)} / ${f(r.CdS*p.W,1)} kN`]] : [])
-  ]);
-  $("repDriftList").innerHTML = dlRows([
-    ["Max Drift ULS (Cl. 5.5.3)", `${f(r.driftU,5)} (${f(r.driftU*100,3)}%)`],
-    ["Max Drift SLS (Cl. 5.5.3)", `${f(r.driftS,5)} (${f(r.driftS*100,3)}%)`],
-    ["Max Disp. ULS (Cl. 5.5.1)", `${f(r.dispU,2)} mm`],
-    ["Max Disp. SLS (Cl. 5.5.1)", `${f(r.dispS,2)} mm`]
-  ]);
+  const proj = $("repProject");
+  if(p.projectTitle){
+    proj.textContent = p.projectTitle;
+    proj.hidden = false;
+  } else {
+    proj.textContent = "";
+    proj.hidden = true;
+  }
+  const {top, bottom} = getReportData(p, r);
+  $("repTopRows").innerHTML = renderDocRows(top);
+  $("repBottomRows").innerHTML = renderDocRows(bottom);
 }
 
 function renderSheet(p,r){
   const rows=[
-    ["g","Seismic hazard"],
-    ["Z","Zone factor",p.place,f(p.Z,2),"4.1.4 / Annex C"],
-    ["I","Importance factor",p.shelterOn&&p.gi===1?"Class II used as shelter":`Class ${["I","II","III"][p.gi]}`,f(p.I,2),"4.1.5, Table 4-4"],
-    ["","Soil type","",p.soil,SOIL[p.soil].clause],
-    ["g","Period of vibration"],
-    ["kt","Period coefficient","",f(p.kt,3),"5.1.2"],
-    ["Tₐₚₚ","Empirical period","1.25 · kt · H^0.75 = 1.25×"+f(p.kt,3)+"×"+f(p.H,3)+"^0.75",f(r.Tapprox,4)+" s","5.1.2, 5.1.3"],
-    ...(p.Tray>0?[["","Adopted period",r.useRay?"Rayleigh value is lower":"Empirical value is lower",f(r.T,4)+" s","5.1"]]:[["","Adopted period","",f(r.T,4)+" s","5.1"]]),
-    ["g","Spectral shape factor"],
-    ["Ta","Lower plateau limit","taken as 0 for the Equivalent Static Method","0","Table 4-1"],
-    ["Tc","Upper plateau limit","",f(r.Tc,2)+" s","Table 4-1"],
-    ["α","Peak spectral acceleration / PGA","",f(r.alpha,2),"Table 4-1"],
-    ["K","Descending branch parameter","",f(r.K,1),"Table 4-1"],
-    ["Ch(T)","Spectral shape factor", r.T<=r.Tc?"T ≤ Tc, so Ch = α":"α·[K+(1−K)(Tc/T)²]·(Tc/T)²",f(r.Ch,4),"4.1.2"],
-    ["C(T)","Elastic site spectrum","Ch(T)·Z·I = "+f(r.Ch,4)+"×"+f(p.Z,2)+"×"+f(p.I,2),f(r.C,4),"4.1.1"],
-    ["Cs(T)","Elastic spectrum, SLS","0.2·C(T)",f(r.Cs,4),"4.2"],
-    ["g","Ductility and overstrength"],
-    ["Rμ","Ductility factor (ULS)",p.sysName,f(p.Ru,1),"Table 5-2"],
-    ["Ωu","Overstrength factor (ULS)","",f(p.Ou,2),"Table 5-2"],
-    ["Ωs","Overstrength factor (SLS)","Rs = 1",f(p.Os,2),"Table 5-2"],
-    ["g","Horizontal base shear coefficient"],
-    ["k","Cd(T1), ULS","C(T) / (Rμ·Ωu)",f(r.CdU,5),"6.1.1","key"],
-    ["k","Cd(T1), SLS","Cs(T) / Ωs",f(r.CdS,5),"6.1.2","key"],
-    ["g","Distribution, maximum storey drift and displacement (NBC 105:2025)"],
-    ["k","Height exponent","T ≤ 0.5 s: 1; T ≥ 2.5 s: 2; linear between",f(r.k,4),"6.3"],
-    ["e","Accidental eccentricity","","±0.05 b","5.6"],
-    ["δ/h","Maximum inter-storey drift, ULS","0.025 / Rμ",`${f(r.driftU,5)} (${f(r.driftU*100,3)}%)`,"5.5.3"],
-    ["δ/h","Maximum inter-storey drift, SLS","0.006",`${f(r.driftS,5)} (${f(r.driftS*100,3)}%)`,"5.5.3"],
-    ["Δ","Maximum story displacement, ULS","0.025·H / Rμ",f(r.dispU,2)+" mm","5.5.1"],
-    ["Δ","Maximum story displacement, SLS","0.006·H / Rs",f(r.dispS,2)+" mm","5.5.1"]
+    ["g","1. Site Seismic Hazard & Importance"],
+    ["Z","Seismic Zone Factor",`Selected location: ${p.place}`,f(p.Z,2),"Cl. 4.1.4 / Annex C"],
+    ["I","Importance Factor",p.shelterOn&&p.gi===1?"Class II facility used as shelter":`Occupancy Class ${["I","II","III"][p.gi]} (${p.occName})`,f(p.I,2),"Cl. 4.1.5, Table 4-4"],
+    ["","Subsoil Classification","Site soil category (A to D)",`Soil Type ${p.soil}`,`Cl. ${SOIL[p.soil].clause}`],
+    ["g","2. Fundamental Period of Vibration"],
+    ["H","Building Height","Total height above base",`${f(p.H,3)} m`,"Cl. 5.1.2"],
+    ["kt","Period Coefficient","Depends on structural framing system",f(p.kt,3),"Cl. 5.1.2"],
+    ["Tₐₚₚ","Empirical Period (with 1.25 factor)",`Tₐₚₚ = 1.25 · kt · H^0.75 = 1.25 × ${f(p.kt,3)} × ${f(p.H,3)}^0.75`,`${f(r.Tapprox,4)} s`,"Cl. 5.1.2, 5.1.3"],
+    ...(p.Tray>0?[["T₁","Adopted Fundamental Period",r.useRay?`min(Tₐₚₚ, T_Rayleigh) = ${f(p.Tray,4)} s (Rayleigh governs)`:`min(Tₐₚₚ, T_Rayleigh) = ${f(r.Tapprox,4)} s (Empirical governs)`,`${f(r.T,4)} s`,"Cl. 5.1"]]:[["T₁","Adopted Fundamental Period","T₁ = Tₐₚₚ (no Rayleigh period entered)",`${f(r.T,4)} s`,"Cl. 5.1"]]),
+    ["g","3. Spectral Shape Factor & Elastic Site Spectra"],
+    ["Ta","Lower Plateau Period","Taken as 0 for Equivalent Static Method","0 s","Table 4-1"],
+    ["Tc","Upper Plateau Period",`From Table 4-1 for Soil Type ${p.soil}`,`${f(r.Tc,2)} s`,"Table 4-1"],
+    ["α","Peak Spectral Acceleration / PGA",`From Table 4-1 for Soil Type ${p.soil}`,f(r.alpha,2),"Table 4-1"],
+    ["K","Descending Branch Coefficient",`From Table 4-1 for Soil Type ${p.soil}`,f(r.K,1),"Table 4-1"],
+    ["Ch(T)","Spectral Shape Factor", r.T<=r.Tc?"Since T₁ ≤ Tc, Ch(T) = α":`α · [K + (1 − K)(Tc / T₁)²] · (Tc / T₁)²`,f(r.Ch,4),"Cl. 4.1.2"],
+    ["C(T)","Elastic Site Spectrum (ULS)",`C(T) = Ch(T) · Z · I = ${f(r.Ch,4)} × ${f(p.Z,2)} × ${f(p.I,2)}`,f(r.C,4),"Cl. 4.1.1"],
+    ["Cs(T)","Elastic Site Spectrum (SLS)",`Cs(T) = 0.2 · C(T) = 0.2 × ${f(r.C,4)}`,f(r.Cs,4),"Cl. 4.2"],
+    ["g","4. Structural Ductility & Overstrength Factors"],
+    ["Rμ","Ductility Factor (ULS)",p.sysName,f(p.Ru,1),"Table 5-2"],
+    ["Ωu","Overstrength Factor (ULS)","Ultimate limit state overstrength",f(p.Ou,2),"Table 5-2"],
+    ["Ωs","Overstrength Factor (SLS)","Serviceability limit state (Rs = 1.0)",f(p.Os,2),"Table 5-2"],
+    ["g","5. Horizontal Base Shear Coefficient & Design Base Shear"],
+    ["Cd(T₁)","Design Base Shear Coefficient (ULS)",`Cd,ULS = C(T) / (Rμ · Ωu) = ${f(r.C,4)} / (${p.Ru} × ${p.Ou})`,f(r.CdU,5),"Cl. 6.1.1","key"],
+    ["Cd(T₁)","Design Base Shear Coefficient (SLS)",`Cd,SLS = Cs(T) / Ωs = ${f(r.Cs,4)} / ${p.Os}`,f(r.CdS,5),"Cl. 6.1.2","key"],
+    ...(p.W>0 ? [
+      ["V_ULS","Design Base Shear Force (ULS)",`V_ULS = Cd,ULS · W = ${f(r.CdU,5)} × ${f(p.W,1)} kN`,`${f(r.CdU*p.W,1)} kN`,"Cl. 6.1","key"],
+      ["V_SLS","Design Base Shear Force (SLS)",`V_SLS = Cd,SLS · W = ${f(r.CdS,5)} × ${f(p.W,1)} kN`,`${f(r.CdS*p.W,1)} kN`,"Cl. 6.1","key"]
+    ] : []),
+    ["g","6. Vertical Distribution, Storey Drift & Displacement Limits (NBC 105:2025)"],
+    ["k","Vertical Force Distribution Exponent","k = 1.0 (T ≤ 0.5 s), 2.0 (T ≥ 2.5 s), linear interpolation between",f(r.k,4),"Cl. 6.3"],
+    ["e","Accidental Eccentricity","Applied perpendicular to loading direction","±0.05 b","Cl. 5.6"],
+    ["δ/h","Maximum Inter-Storey Drift Ratio (ULS)",`δ/h = 0.025 / Rμ = 0.025 / ${p.Ru}`,`${f(r.driftU,5)} (${f(r.driftU*100,3)}%)`,"Cl. 5.5.3"],
+    ["δ/h","Maximum Inter-Storey Drift Ratio (SLS)","Fixed serviceability limit = 0.006",`${f(r.driftS,5)} (${f(r.driftS*100,3)}%)`,"Cl. 5.5.3"],
+    ["Δ_ULS","Maximum Storey / Top Displacement (ULS)",`Δ_ULS = 0.025 · H / Rμ = 0.025 × ${f(p.H,3)} m / ${p.Ru}`,`${f(r.dispU,2)} mm`,"Cl. 5.5.1"],
+    ["Δ_SLS","Maximum Storey / Top Displacement (SLS)",`Δ_SLS = 0.006 · H / Rs = 0.006 × ${f(p.H,3)} m / 1.0`,`${f(r.dispS,2)} mm`,"Cl. 5.5.1"]
   ];
   $("sheet").innerHTML=rows.map(x=>x[0]==="g"
     ?`<tr class="grp"><td colspan="4">${x[1]}</td></tr>`
-    :`<tr class="${x[5]||""}"><td><span class="sym" style="color:var(--accent);margin-right:6px">${(x[0]==="k"&&x[1].startsWith("Cd"))?"":x[0]}</span>${x[1]}</td><td class="ex">${x[2]||""}</td><td class="val">${x[3]}</td><td class="cl">${x[4]}</td></tr>`).join("");
+    :`<tr class="${x[5]||""}"><td><span class="sym" style="color:var(--accent);margin-right:6px">${x[0]}</span>${x[1]}</td><td class="ex">${x[2]||""}</td><td class="val">${x[3]}</td><td class="cl">${x[4]}</td></tr>`).join("");
 }
 
 function renderChart(p,r){
@@ -312,245 +319,172 @@ function fitText(ctx, text, maxWidth){
 function buildReportCanvas(){
   if(!last) return null;
   const {p, r} = last;
+  const {top, bottom} = getReportData(p, r);
   const scale = 2;
-  const W = 1280, H = 980;
+  const W = 900;
+  const lineH = 24;
+  const extraTop = p.projectTitle ? 22 : 0;
+  const H = 68 + extraTop + top.length * lineH + 345 + bottom.length * lineH + 54;
+
   const canvas = document.createElement("canvas");
   canvas.width = W * scale;
   canvas.height = H * scale;
   const ctx = canvas.getContext("2d");
   ctx.scale(scale, scale);
 
-  const fontSans = '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
-  const fontMono = '"JetBrains Mono", ui-monospace, monospace';
+  const fontSans = 'Arial, Helvetica, "Segoe UI", sans-serif';
+  const fontMono = 'Arial, Helvetica, "Segoe UI", sans-serif';
 
-  // Background
+  // White paper background
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, W, H);
 
-  // Outer border
-  ctx.strokeStyle = "#cbd5e1";
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(24, 24, W - 48, H - 48);
-
-  const pad = 52;
-  let y = 62;
-
-  // Header
-  ctx.fillStyle = "#1d4ed8";
-  ctx.font = `600 13px ${fontMono}`;
-  ctx.fillText("STRUCTURAL TOOLS · SEISMIC DESIGN SUMMARY REPORT", pad, y);
-
-  ctx.fillStyle = "#475569";
-  ctx.textAlign = "right";
-  ctx.fillText(`Ref: NBC 105:2025  |  Date: ${new Date().toISOString().slice(0,10)}`, W - pad, y);
-  ctx.textAlign = "left";
-
-  y += 28;
-  ctx.fillStyle = "#0f172a";
-  ctx.font = `700 24px ${fontSans}`;
-  const heading = p.projectTitle ? p.projectTitle : "NBC 105:2025 Equivalent Static Method Summary";
-  ctx.fillText(fitText(ctx, heading, W - pad * 2), pad, y);
-
-  y += 16;
-  ctx.strokeStyle = "#0f172a";
+  // Outer blue engineering frame (matching reference report)
+  const margin = 20;
+  ctx.strokeStyle = "#1d4ed8";
   ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(pad, y);
-  ctx.lineTo(W - pad, y);
-  ctx.stroke();
+  ctx.strokeRect(margin, margin, W - margin * 2, H - margin * 2);
 
-  // 4 Highlight KPI Boxes
-  y += 22;
-  const kpis = [
-    {lbl:"DESIGN Cd(T1) ULS", val:f(r.CdU,5), sub:p.W>0?`V_ULS = ${f(r.CdU*p.W,1)} kN`:"Cl. 6.1.1", col:"#1d4ed8"},
-    {lbl:"DESIGN Cd(T1) SLS", val:f(r.CdS,5), sub:p.W>0?`V_SLS = ${f(r.CdS*p.W,1)} kN`:"Cl. 6.1.2", col:"#c2410c"},
-    {lbl:"MAX STOREY DRIFT (ULS / SLS)", val:`${f(r.driftU,5)} / ${f(r.driftS,3)}`, sub:`${f(r.driftU*100,2)}% / ${f(r.driftS*100,2)}% (Cl. 5.5.3)`, col:"#0f172a"},
-    {lbl:"MAX DISPLACEMENT (ULS / SLS)", val:`${f(r.dispU,1)} / ${f(r.dispS,1)} mm`, sub:`H = ${f(p.H,2)} m (Cl. 5.5.1)`, col:"#0f172a"}
-  ];
-  const gap = 14;
-  const boxW = (W - pad * 2 - gap * 3) / 4;
-  kpis.forEach((k, i)=>{
-    const bx = pad + i * (boxW + gap);
-    ctx.fillStyle = "#f8fafc";
-    ctx.fillRect(bx, y, boxW, 88);
-    ctx.strokeStyle = "#e2e8f0";
-    ctx.lineWidth = 1;
-    ctx.strokeRect(bx, y, boxW, 88);
+  const padL = 44;
+  const colEqX = 395;
+  const colValX = 415;
+  const colNoteX = 635;
+  let y = 52;
 
-    ctx.fillStyle = "#475569";
-    ctx.font = `600 11px ${fontMono}`;
-    ctx.fillText(k.lbl, bx + 14, y + 22);
+  // Centered Header
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#0f172a";
+  ctx.font = `700 20px ${fontSans}`;
+  ctx.fillText("Base Shear Calculation", W / 2, y);
+  y += 24;
+  ctx.font = `700 18px ${fontSans}`;
+  ctx.fillText("Seismic Design: NBC 105:2025", W / 2, y);
+  if(p.projectTitle){
+    y += 20;
+    ctx.fillStyle = "#1d4ed8";
+    ctx.font = `600 13.5px ${fontSans}`;
+    ctx.fillText(fitText(ctx, p.projectTitle, W - padL * 2), W / 2, y);
+  }
+  ctx.textAlign = "left";
+  y += 26;
 
-    ctx.fillStyle = k.col;
-    ctx.font = `700 20px ${fontMono}`;
-    ctx.fillText(k.val, bx + 14, y + 52);
+  const drawRowList = rows=>{
+    rows.forEach(row=>{
+      if(row.spacer) y += 6;
+      if(row.highlight){
+        ctx.fillStyle = "#eff6ff";
+        ctx.fillRect(padL - 6, y - 15, W - padL * 2 + 12, 22);
+      }
+      ctx.fillStyle = "#111827";
+      ctx.font = `${row.bold ? 700 : 400} 13.5px ${fontSans}`;
+      ctx.fillText(fitText(ctx, row.lbl, colEqX - padL - 8), padL, y);
 
-    ctx.fillStyle = "#64748b";
-    ctx.font = `400 11.5px ${fontMono}`;
-    ctx.fillText(k.sub, bx + 14, y + 73);
-  });
+      if(row.eq){
+        ctx.font = `500 13.5px ${fontSans}`;
+        ctx.fillText(row.eq, colEqX, y);
+      }
 
-  // 2x2 Summary Blocks
-  y += 108;
-  const colW = (W - pad * 2 - 20) / 2;
-  const drawBlock = (bx, by, bw, bh, title, rows)=>{
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(bx, by, bw, bh);
-    ctx.strokeStyle = "#cbd5e1";
-    ctx.lineWidth = 1;
-    ctx.strokeRect(bx, by, bw, bh);
+      ctx.font = `${row.bold ? 700 : 500} 13px ${row.eq === "=" ? fontMono : fontSans}`;
+      ctx.fillText(fitText(ctx, row.val, colNoteX - colValX - 10), colValX, y);
+      if(row.under){
+        const vw = Math.min(ctx.measureText(row.val).width, colNoteX - colValX - 10);
+        ctx.strokeStyle = "#111827";
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(colValX, y + 3); ctx.lineTo(colValX + vw, y + 3); ctx.stroke();
+      }
 
-    ctx.fillStyle = "#0f172a";
-    ctx.font = `700 14px ${fontSans}`;
-    ctx.fillText(title, bx + 16, by + 26);
-
-    ctx.strokeStyle = "#e2e8f0";
-    ctx.beginPath();
-    ctx.moveTo(bx + 16, by + 36);
-    ctx.lineTo(bx + bw - 16, by + 36);
-    ctx.stroke();
-
-    let ry = by + 58;
-    rows.forEach(([k, v])=>{
-      ctx.fillStyle = "#475569";
-      ctx.font = `500 12.5px ${fontSans}`;
-      ctx.textAlign = "left";
-      ctx.fillText(k, bx + 16, ry);
-
-      ctx.fillStyle = "#0f172a";
-      ctx.font = `600 12.5px ${fontMono}`;
-      ctx.textAlign = "right";
-      ctx.fillText(fitText(ctx, v, bw * 0.56), bx + bw - 16, ry);
-      ctx.textAlign = "left";
-      ry += 25;
+      if(row.note){
+        ctx.font = `600 12.5px ${fontSans}`;
+        ctx.fillText(fitText(ctx, row.note, W - padL - colNoteX), colNoteX, y);
+        if(row.under){
+          const nw = Math.min(ctx.measureText(row.note).width, W - padL - colNoteX);
+          ctx.strokeStyle = "#111827";
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(colNoteX, y + 3); ctx.lineTo(colNoteX + nw, y + 3); ctx.stroke();
+        }
+      }
+      y += lineH;
     });
   };
 
-  drawBlock(pad, y, colW, 168, "1. Site Hazard & Occupancy", [
-    ["Location", p.place],
-    ["Zone Factor Z (Cl. 4.1.4)", f(p.Z,2)],
-    ["Soil Type (Cl. 4.1.3)", `Type ${p.soil} (Tc = ${f(r.Tc,2)} s)`],
-    ["Importance Factor I (Table 4-4)", `${f(p.I,2)} (${p.occName})`]
-  ]);
-  drawBlock(pad + colW + 20, y, colW, 168, "2. Structural System & Period", [
-    ["Structural System (Table 5-2)", p.sysName],
-    ["Height H / Weight W", `${f(p.H,3)} m / ${p.W>0?f(p.W,1)+" kN":"N/A"}`],
-    ["Ductility & Overstrength", `Rμ=${p.Ru}, Ωu=${p.Ou}, Ωs=${p.Os}`],
-    ["Adopted Period T (Cl. 5.1)", `${f(r.T,4)} s (${r.useRay?"Rayleigh":"Empirical"})`]
-  ]);
+  drawRowList(top);
 
-  y += 184;
-  drawBlock(pad, y, colW, 168, "3. Spectral & Base Shear Results", [
-    ["Spectral Shape Ch(T) (Cl. 4.1.2)", f(r.Ch,4)],
-    ["Elastic Spectrum C(T) / Cs(T)", `${f(r.C,4)} / ${f(r.Cs,4)}`],
-    ["Base Shear Coeff. Cd(T1) ULS", f(r.CdU,5)],
-    ["Base Shear Coeff. Cd(T1) SLS", f(r.CdS,5)]
-  ]);
-  drawBlock(pad + colW + 20, y, colW, 168, "4. Max Storey Drift & Displacement (NBC 105:2025)", [
-    ["Max Inter-Storey Drift ULS (Cl. 5.5.3)", `${f(r.driftU,5)} (${f(r.driftU*100,3)}%)`],
-    ["Max Inter-Storey Drift SLS (Cl. 5.5.3)", `${f(r.driftS,5)} (${f(r.driftS*100,3)}%)`],
-    ["Max Top Displacement ULS (Cl. 5.5.1)", `${f(r.dispU,2)} mm`],
-    ["Max Top Displacement SLS (Cl. 5.5.1)", `${f(r.dispS,2)} mm`]
-  ]);
-
-  // Embedded Design Spectrum Graph
-  y += 186;
-  const chX = pad, chY = y, chW = W - pad * 2, chH = 220;
-  ctx.fillStyle = "#f8fafc";
-  ctx.fillRect(chX, chY, chW, chH);
-  ctx.strokeStyle = "#cbd5e1";
-  ctx.strokeRect(chX, chY, chW, chH);
-
+  // Spectral Shape Factor Ch(T) Formula & Table 4-1
+  y += 12;
   ctx.fillStyle = "#0f172a";
-  ctx.font = `700 13px ${fontSans}`;
-  ctx.fillText("Design Response Spectrum — Selected Site (NBC 105:2025)", chX + 16, chY + 24);
+  ctx.font = `700 13.5px ${fontSans}`;
+  ctx.fillText("Spectral Shape Factor Ch(T)", padL, y);
 
-  // Legend
-  const legs = [
-    {lbl:"Elastic C(T)", col:"#64748b", x:chX + chW - 360},
-    {lbl:"Cd(T) ULS", col:"#1d4ed8", x:chX + chW - 220},
-    {lbl:"Cd(T) SLS", col:"#c2410c", x:chX + chW - 105}
+  y += 28;
+  ctx.font = `italic 600 13.5px Georgia, serif`;
+  ctx.fillText("Ch(T) =", 185, y + 20);
+  ctx.font = `300 54px Georgia, serif`;
+  ctx.fillText("{", 242, y + 34);
+
+  ctx.font = `italic 12.5px Georgia, serif`;
+  ctx.fillText("1 + (α − 1) × (T / Ta)   if T < Ta", 268, y + 2);
+  ctx.fillText("α   if Ta ≤ T ≤ Tc", 268, y + 22);
+  ctx.fillText("α [ K + (1 − K)(Tc / T)² ] (Tc / T)²   if Tc ≤ T ≤ 6", 268, y + 42);
+  ctx.font = `400 12px ${fontMono}`;
+  ctx.fillText("...4.1(2)", 635, y + 22);
+
+  y += 66;
+  ctx.fillStyle = "#1e293b";
+  ctx.font = `400 11.5px ${fontSans}`;
+  ctx.fillText("Where,", 205, y);
+  ctx.fillText("α – peak spectral acceleration normalized by PGA", 205, y + 16);
+  ctx.fillText("Ta and Tc – the lower and upper periods of the flat part of the spectrum", 205, y + 32);
+  ctx.fillText("K – coefficient that controls the descending branch of the spectrum", 205, y + 48);
+
+  // Table 4-1
+  y += 72;
+  ctx.fillStyle = "#0f172a";
+  ctx.textAlign = "center";
+  ctx.font = `italic 600 12.5px ${fontSans}`;
+  ctx.fillText("Table 4-1   Ta, Tc, α & K", W / 2, y);
+  ctx.textAlign = "left";
+
+  y += 8;
+  const tx = 140, tw = 620;
+  const colWidths = [180, 110, 110, 110, 110];
+  const tRows = [
+    ["Parameters \\ Soil Type", "Soil Type A", "Soil Type B", "Soil Type C", "Soil Type D"],
+    ["Ta", "0.1¹", "0.1¹", "0.1¹", "0.5¹"],
+    ["Tc", "0.5", "0.7", "1.0", "2.0"],
+    ["α", "2.5", "2.5", "2.5", "2.25"],
+    ["K", "1.8", "1.8", "1.8", "0.8"]
   ];
-  legs.forEach(lg=>{
-    ctx.strokeStyle = lg.col;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(lg.x, chY + 20);
-    ctx.lineTo(lg.x + 18, chY + 20);
-    ctx.stroke();
-    ctx.fillStyle = "#334155";
-    ctx.font = `500 11.5px ${fontMono}`;
-    ctx.fillText(lg.lbl, lg.x + 24, chY + 24);
+  const rowH = 22;
+  tRows.forEach((tr, ri)=>{
+    let cx = tx;
+    tr.forEach((cell, ci)=>{
+      if(ri === 0){
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(cx, y, colWidths[ci], rowH);
+      }
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(cx, y, colWidths[ci], rowH);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = `${(ri === 0 || ci === 0) ? 600 : 400} 11.5px ${fontSans}`;
+      ctx.fillText(cell, cx + 8, y + 15);
+      cx += colWidths[ci];
+    });
+    y += rowH;
   });
 
-  const m = {l:68, r:28, t:42, b:36};
-  const pw = chW - m.l - m.r, ph = chH - m.t - m.b;
-  const Tmax = Math.max(4, Math.ceil(r.T * 1.3));
-  const yTop = r.alpha * p.Z * p.I;
-  const step = [0.05,0.1,0.2,0.25,0.5,1].find(s=>yTop/s<=5) || 1;
-  const ymax = Math.ceil(yTop / step) * step;
-  const X = t => chX + m.l + (t / Tmax) * pw;
-  const Y = v => chY + m.t + ph - (v / ymax) * ph;
-  const Cf = t => chT(Math.max(t, 1e-6), p.soil) * p.Z * p.I;
+  y += 14;
+  ctx.fillStyle = "#334155";
+  ctx.font = `400 11px ${fontSans}`;
+  ctx.fillText("¹ The value of Ta shall correspond to zero for Equivalent Static Method.", tx, y);
 
-  ctx.strokeStyle = "#e2e8f0";
-  ctx.lineWidth = 1;
-  ctx.font = `400 10.5px ${fontMono}`;
-  for(let v=0; v<=ymax+1e-9; v+=step){
-    const py = Y(v);
-    ctx.beginPath(); ctx.moveTo(chX+m.l, py); ctx.lineTo(chX+chW-m.r, py); ctx.stroke();
-    ctx.fillStyle = "#64748b";
-    ctx.textAlign = "right";
-    ctx.fillText(v.toFixed(2), chX + m.l - 8, py + 3);
-  }
-  for(let t=0; t<=Tmax; t++){
-    const px = X(t);
-    ctx.beginPath(); ctx.moveTo(px, chY+m.t); ctx.lineTo(px, chY+m.t+ph); ctx.stroke();
-    ctx.fillStyle = "#64748b";
-    ctx.textAlign = "center";
-    ctx.fillText(String(t), px, chY + m.t + ph + 16);
-  }
-  ctx.textAlign = "left";
+  y += 28;
+  drawRowList(bottom);
 
-  const drawCurve = (fn, col, lw)=>{
-    ctx.strokeStyle = col;
-    ctx.lineWidth = lw;
-    ctx.beginPath();
-    const limit = Math.min(Tmax, 6);
-    for(let i=0; i<=200; i++){
-      const t = (i / 200) * limit;
-      const px = X(t), py = Y(fn(t));
-      if(i===0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-    }
-    ctx.stroke();
-  };
-  drawCurve(Cf, "#64748b", 2);
-  drawCurve(t=>Cf(t)/(p.Ru*p.Ou), "#1d4ed8", 2.5);
-  drawCurve(t=>0.2*Cf(t)/p.Os, "#c2410c", 2.5);
-
-  const tx = X(Math.min(r.T, Tmax));
-  ctx.save();
-  ctx.setLineDash([4,4]);
-  ctx.strokeStyle = "#0f172a";
-  ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.moveTo(tx, chY+m.t); ctx.lineTo(tx, chY+m.t+ph); ctx.stroke();
-  ctx.restore();
-
-  [[r.C,"#64748b"],[r.CdU,"#1d4ed8"],[r.CdS,"#c2410c"]].forEach(([val,col])=>{
-    ctx.fillStyle = col;
-    ctx.beginPath(); ctx.arc(tx, Y(val), 4.5, 0, Math.PI*2); ctx.fill();
-  });
-  ctx.fillStyle = "#0f172a";
-  ctx.font = `600 11px ${fontMono}`;
-  ctx.fillText(`T = ${f(r.T,3)} s`, tx + 8, chY + m.t + 16);
-
-  // Footer
-  ctx.fillStyle = "#475569";
-  ctx.font = `500 12px ${fontMono}`;
-  ctx.fillText(`Accidental Eccentricity: ±0.05b (Cl. 5.6)   |   Height Exponent k = ${f(r.k,4)} (Cl. 6.3)`, pad, H - 46);
-  ctx.textAlign = "right";
-  ctx.fillText("Generated by Structural Tools", W - pad, H - 46);
-  ctx.textAlign = "left";
+  // Subtle bottom credit inside frame
+  ctx.fillStyle = "#64748b";
+  ctx.font = `400 11px ${fontMono}`;
+  ctx.fillText(`Generated by Structural Tools  |  Date: ${new Date().toISOString().slice(0,10)}`, padL, H - 30);
 
   return canvas;
 }
