@@ -7,7 +7,7 @@
   const STORAGE_KEY = "structural_tools_footing_projects_v3";
 
   const TYPE_DEFAULTS = {
-    roof:    { label: "Roof",    dl: 15, ll: 20, sl: 35, area: 144, shape: "square",   size: 28 },
+    roof:    { label: "Roof",    dl: 15, ll: 20, sl: 35, area: 144, shape: "circular", size: 30 },
     deck:    { label: "Deck",    dl: 10, ll: 40, sl: 25, area: 80,  shape: "circular", size: 24 },
     pergola: { label: "Pergola", dl: 7,  ll: 20, sl: 25, area: 100, shape: "circular", size: 20 }
   };
@@ -20,9 +20,9 @@
   function makeDemoRows(typeKey = "roof"){
     const d = TYPE_DEFAULTS[typeKey] || TYPE_DEFAULTS.roof;
     return [
-      { id: 1, name: "F1", gridId: "A-1", tribAreaExpr: "120", tribArea: 120, dl: d.dl, ll: d.ll, sl: d.sl, extraP: 0, shape: "square",   sizeIn: 24 },
-      { id: 2, name: "F2", gridId: "A-2", tribAreaExpr: "144", tribArea: 144, dl: d.dl, ll: d.ll, sl: d.sl, extraP: 0, shape: "square",   sizeIn: 28 },
-      { id: 3, name: "F3", gridId: "B-1", tribAreaExpr: "96",  tribArea: 96,  dl: d.dl, ll: d.ll, sl: d.sl, extraP: 0, shape: "circular", sizeIn: 24 }
+      { id: 1, name: "F1", gridId: "A-1", tribAreaExpr: "120", tribArea: 120, dl: d.dl, ll: d.ll, sl: d.sl, extraP: 0, shape: "circular", sizeIn: 28 },
+      { id: 2, name: "F2", gridId: "A-2", tribAreaExpr: "144", tribArea: 144, dl: d.dl, ll: d.ll, sl: d.sl, extraP: 0, shape: "circular", sizeIn: 30 },
+      { id: 3, name: "F3", gridId: "B-1", tribAreaExpr: "96",  tribArea: 96,  dl: d.dl, ll: d.ll, sl: d.sl, extraP: 0, shape: "circular", sizeIn: 26 }
     ];
   }
 
@@ -38,9 +38,9 @@
         fcPsi: 3000,
         savedAt: "2026-11-18",
         rows: [
-          { id: 101, name: "F1", gridId: "A-1", tribAreaExpr: "120", tribArea: 120, dl: 15, ll: 20, sl: 35, extraP: 0, shape: "square",   sizeIn: 24 },
-          { id: 102, name: "F2", gridId: "A-2", tribAreaExpr: "144", tribArea: 144, dl: 15, ll: 20, sl: 35, extraP: 0, shape: "square",   sizeIn: 28 },
-          { id: 103, name: "F3", gridId: "B-1", tribAreaExpr: "96",  tribArea: 96,  dl: 15, ll: 20, sl: 35, extraP: 0, shape: "circular", sizeIn: 24 }
+          { id: 101, name: "F1", gridId: "A-1", tribAreaExpr: "120", tribArea: 120, dl: 15, ll: 20, sl: 35, extraP: 0, shape: "circular", sizeIn: 28 },
+          { id: 102, name: "F2", gridId: "A-2", tribAreaExpr: "144", tribArea: 144, dl: 15, ll: 20, sl: 35, extraP: 0, shape: "circular", sizeIn: 30 },
+          { id: 103, name: "F3", gridId: "B-1", tribAreaExpr: "96",  tribArea: 96,  dl: 15, ll: 20, sl: 35, extraP: 0, shape: "circular", sizeIn: 26 }
         ]
       },
       {
@@ -548,7 +548,7 @@
           ll: +r.ll || 0,
           sl: +r.sl || 0,
           extraP: +r.extraP || 0,
-          shape: r.shape || "square",
+          shape: r.shape || "circular",
           sizeIn: +r.sizeIn || 24
         }));
         if(!rows.length) rows = makeDemoRows(sType);
