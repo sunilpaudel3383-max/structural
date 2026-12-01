@@ -5,6 +5,11 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
   const STORAGE_KEY = "structural_tools_footing_projects_v3";
+  const LEGACY_STORAGE_KEY = "structural_tools_us_footing_projects_v2";
+  const ACTIVE_KEY = "structural_tools_footing_active_v3";
+  const IDB_NAME = "structural_tools_footing_db";
+  const IDB_STORE = "kv";
+  const API_URL = "/api/footing-projects";
 
   const TYPE_DEFAULTS = {
     roof:    { label: "Roof",    dl: 15, ll: 20, sl: 35, area: 144, shape: "circular", size: 30 },
@@ -16,6 +21,8 @@
   let savedProjects = [];
   let activeSavedId = null;
   let lastState = null;
+  let localInitialized = false;
+  let userDirty = false;
 
   function makeDemoRows(typeKey = "roof"){
     const d = TYPE_DEFAULTS[typeKey] || TYPE_DEFAULTS.roof;
@@ -366,6 +373,7 @@
         });
 
         const applyChange = (commitExpr) => {
+          userDirty = true;
           const r = rows[idx];
           if(!r) return;
           if(field === "name"){
@@ -470,27 +478,241 @@
     + `</tr>`;
   }
 
-  function loadSavedProjects(){
+  function normalizeProject(proj, idx = 0){
+    if(!proj || typeof proj !== "object") return null;
+    const rawRows = Array.isArray(proj.rows) ? proj.rows : [];
+    const firstLegacyType = rawRows[0]?.type;
+    const sType = TYPE_DEFAULTS[proj.structureType]
+      ? proj.structureType
+      : (TYPE_DEFAULTS[firstLegacyType] ? firstLegacyType : "roof");
+    const qAllow = Math.max(100, +(proj.qAllow ?? rawRows[0]?.qAllow ?? 1500));
+    return {
+      id: String(proj.id || `proj-${Date.now()}-${idx}`),
+      jobNo: String(proj.jobNo || `J-${idx + 1}`).trim(),
+      projectTitle: String(proj.projectTitle || "Untitled Project").trim(),
+      structureType: sType,
+      qAllow,
+      frostIn: +(proj.frostIn ?? 36),
+      fcPsi: +(proj.fcPsi ?? 3000),
+      savedAt: String(proj.savedAt || new Date().toISOString().slice(0, 10)),
+      updatedAt: +(proj.updatedAt || 0),
+      rows: rawRows.map((r, i) => ({
+        id: r.id || (Date.now() + i),
+        name: r.name || `F${i + 1}`,
+        gridId: r.gridId || `A-${i + 1}`,
+        tribAreaExpr: String(r.tribAreaExpr !== undefined ? r.tribAreaExpr : (r.tribArea ?? 100)),
+        tribArea: evalAreaExpr(r.tribAreaExpr !== undefined ? r.tribAreaExpr : (r.tribArea ?? 100)),
+        dl: +r.dl || 0,
+        ll: +r.ll || 0,
+        sl: +r.sl || 0,
+        extraP: +r.extraP || 0,
+        shape: r.shape === "square" ? "square" : "circular",
+        sizeIn: +r.sizeIn || 24
+      }))
+    };
+  }
+
+  function applyProjectToEditor(proj){
+    if(!proj) return;
+    const sType = TYPE_DEFAULTS[proj.structureType] ? proj.structureType : "roof";
+    if($("footJobNo")) $("footJobNo").value = proj.jobNo || "";
+    if($("footProjectTitle")) $("footProjectTitle").value = proj.projectTitle || "";
+    if($("footStructureType")) $("footStructureType").value = sType;
+    if($("footQAllow")) $("footQAllow").value = proj.qAllow ?? 1500;
+    if($("footFrostDepth")) $("footFrostDepth").value = proj.frostIn ?? 36;
+    if($("footFckPsi")) $("footFckPsi").value = proj.fcPsi ?? 3000;
+    rows = (proj.rows || []).map((r, i) => ({
+      id: Date.now() + i,
+      name: r.name || `F${i + 1}`,
+      gridId: r.gridId || `A-${i + 1}`,
+      tribAreaExpr: String(r.tribAreaExpr !== undefined ? r.tribAreaExpr : (r.tribArea ?? 100)),
+      tribArea: evalAreaExpr(r.tribAreaExpr !== undefined ? r.tribAreaExpr : (r.tribArea ?? 100)),
+      dl: +r.dl || 0,
+      ll: +r.ll || 0,
+      sl: +r.sl || 0,
+      extraP: +r.extraP || 0,
+      shape: r.shape || "circular",
+      sizeIn: +r.sizeIn || 24
+    }));
+    if(!rows.length) rows = makeDemoRows(sType);
+  }
+
+  function openFootingDB(){
+    return new Promise((resolve, reject) => {
+      if(typeof indexedDB === "undefined"){ reject(new Error("no-idb")); return; }
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if(!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error("idb-open-failed"));
+    });
+  }
+
+  async function idbLoadState(){
     try{
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if(raw === null){
-        const seeded = seedDefaultSavedProjects();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
-        return seeded;
-      }
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
+      const db = await openFootingDB();
+      return await new Promise(resolve => {
+        const tx = db.transaction(IDB_STORE, "readonly");
+        const store = tx.objectStore(IDB_STORE);
+        const r = store.get("state");
+        r.onsuccess = () => resolve(r.result || null);
+        r.onerror = () => resolve(null);
+      });
     }catch{
-      return seedDefaultSavedProjects();
+      return null;
+    }
+  }
+
+  async function idbSaveState(payload){
+    try{
+      const db = await openFootingDB();
+      await new Promise(resolve => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(payload, "state");
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    }catch{
+      // ignore IndexedDB unavailability
+    }
+  }
+
+  function writeLocalStorageOnly(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedProjects));
+      if(activeSavedId) localStorage.setItem(ACTIVE_KEY, activeSavedId);
+      else localStorage.removeItem(ACTIVE_KEY);
+    }catch{
+      // ignore storage quota errors
+    }
+  }
+
+  async function pushToServer(){
+    try{
+      await fetch(API_URL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ projects: savedProjects, activeId: activeSavedId }),
+        keepalive: true
+      });
+    }catch{
+      // offline/static mode fallback already handled by localStorage + IndexedDB
     }
   }
 
   function persistSavedProjects(){
+    writeLocalStorageOnly();
+    idbSaveState({ projects: savedProjects, activeId: activeSavedId });
+    pushToServer();
+  }
+
+  function mergeUserProjects(baseList, extraList){
+    const map = new Map();
+    baseList.forEach((p, i) => {
+      const n = normalizeProject(p, i);
+      if(n) map.set(n.id, n);
+    });
+    extraList.forEach((p, i) => {
+      const n = normalizeProject(p, i);
+      if(!n) return;
+      const prev = map.get(n.id);
+      if(!prev){
+        if(!n.id.startsWith("demo-")) map.set(n.id, n);
+      } else if(n.updatedAt > prev.updatedAt){
+        map.set(n.id, n);
+      }
+    });
+    const list = Array.from(map.values());
+    // Keep non-demo user projects ahead of seeded demos while keeping user's newest first
+    const userProjs = list.filter(p => !p.id.startsWith("demo-"));
+    const demoProjs = list.filter(p => p.id.startsWith("demo-"));
+    return [...userProjs, ...demoProjs];
+  }
+
+  function loadLocalSavedProjects(){
+    let list = [];
+    localInitialized = false;
     try{
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedProjects));
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw !== null){
+        localInitialized = true;
+        const parsed = JSON.parse(raw);
+        if(Array.isArray(parsed)) list = parsed.map((p, i) => normalizeProject(p, i)).filter(Boolean);
+      }
+      const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if(legacyRaw){
+        const legacyParsed = JSON.parse(legacyRaw);
+        if(Array.isArray(legacyParsed)){
+          const legacyUser = legacyParsed
+            .filter(p => p && p.id && !String(p.id).startsWith("demo-"))
+            .map((p, i) => normalizeProject(p, i))
+            .filter(Boolean);
+          if(legacyUser.length){
+            localInitialized = true;
+            list = mergeUserProjects(list, legacyUser);
+          }
+        }
+      }
+      const savedActive = localStorage.getItem(ACTIVE_KEY);
+      if(savedActive) activeSavedId = savedActive;
     }catch{
-      // ignore storage quota errors
+      // ignore storage errors
     }
+    if(!localInitialized){
+      list = seedDefaultSavedProjects();
+      writeLocalStorageOnly();
+    }
+    return list;
+  }
+
+  async function hydrateFromDurableStores(){
+    const [idbData, serverData] = await Promise.all([
+      idbLoadState(),
+      fetch(API_URL, { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)
+    ]);
+
+    const idbList = (idbData && Array.isArray(idbData.projects))
+      ? idbData.projects.map((p, i) => normalizeProject(p, i)).filter(Boolean)
+      : [];
+    const srvInitialized = Boolean(serverData && serverData.initialized && Array.isArray(serverData.projects));
+    const srvList = srvInitialized
+      ? serverData.projects.map((p, i) => normalizeProject(p, i)).filter(Boolean)
+      : [];
+
+    let merged = savedProjects;
+    let shouldPushServer = false;
+
+    if(srvInitialized){
+      merged = mergeUserProjects(srvList, [...idbList, ...(localInitialized ? savedProjects : [])]);
+      if(merged.length !== srvList.length) shouldPushServer = true;
+    } else if(idbList.length || localInitialized){
+      merged = mergeUserProjects(idbList.length ? idbList : savedProjects, savedProjects);
+      shouldPushServer = true;
+    } else {
+      merged = seedDefaultSavedProjects();
+      shouldPushServer = true;
+    }
+
+    savedProjects = merged;
+
+    const candidateActive = activeSavedId || (serverData && serverData.activeId) || (idbData && idbData.activeId) || null;
+    if(candidateActive){
+      const found = savedProjects.find(p => p.id === candidateActive);
+      if(found){
+        activeSavedId = found.id;
+        if(!userDirty){
+          applyProjectToEditor(found);
+          renderTable();
+        }
+      }
+    }
+
+    writeLocalStorageOnly();
+    idbSaveState({ projects: savedProjects, activeId: activeSavedId });
+    if(shouldPushServer) pushToServer();
+    renderSavedProjects();
   }
 
   function renderSavedProjects(){
@@ -530,28 +752,10 @@
         const idx = +tr.getAttribute("data-saved-idx");
         const proj = savedProjects[idx];
         if(!proj) return;
+        userDirty = true;
         activeSavedId = proj.id;
-        const sType = TYPE_DEFAULTS[proj.structureType] ? proj.structureType : "roof";
-        if($("footJobNo")) $("footJobNo").value = proj.jobNo || "";
-        if($("footProjectTitle")) $("footProjectTitle").value = proj.projectTitle || "";
-        if($("footStructureType")) $("footStructureType").value = sType;
-        if($("footQAllow")) $("footQAllow").value = proj.qAllow ?? 1500;
-        if($("footFrostDepth")) $("footFrostDepth").value = proj.frostIn ?? 36;
-        if($("footFckPsi")) $("footFckPsi").value = proj.fcPsi ?? 3000;
-        rows = (proj.rows || []).map((r, i) => ({
-          id: Date.now() + i,
-          name: r.name || `F${i + 1}`,
-          gridId: r.gridId || `A-${i + 1}`,
-          tribAreaExpr: String(r.tribAreaExpr !== undefined ? r.tribAreaExpr : (r.tribArea ?? 100)),
-          tribArea: evalAreaExpr(r.tribAreaExpr !== undefined ? r.tribAreaExpr : (r.tribArea ?? 100)),
-          dl: +r.dl || 0,
-          ll: +r.ll || 0,
-          sl: +r.sl || 0,
-          extraP: +r.extraP || 0,
-          shape: r.shape || "circular",
-          sizeIn: +r.sizeIn || 24
-        }));
-        if(!rows.length) rows = makeDemoRows(sType);
+        applyProjectToEditor(proj);
+        persistSavedProjects();
         renderTable();
         renderSavedProjects();
         showFootToast(`Loaded "${proj.projectTitle || proj.jobNo}" into table & Report Summary.`);
@@ -562,6 +766,7 @@
     tbody.querySelectorAll("[data-del-proj]").forEach(btn => {
       btn.addEventListener("click", e => {
         e.stopPropagation();
+        userDirty = true;
         const idx = +btn.getAttribute("data-del-proj");
         const removed = savedProjects.splice(idx, 1)[0];
         if(removed && activeSavedId === removed.id) activeSavedId = null;
@@ -573,6 +778,7 @@
   }
 
   function saveCurrentProject(){
+    userDirty = true;
     const g = readGlobal();
     let jobNo = g.jobNo;
     if(!jobNo){
@@ -587,6 +793,7 @@
     const cleanRows = rows.map((r, i) => {
       const areaVal = evalAreaExpr(r.tribAreaExpr !== undefined ? r.tribAreaExpr : r.tribArea);
       return {
+        id: r.id || (Date.now() + i),
         name: (r.name || `F${i + 1}`).trim(),
         gridId: (r.gridId || `A-${i + 1}`).trim(),
         tribAreaExpr: formatCleanNum(areaVal),
@@ -601,6 +808,7 @@
     });
 
     const today = new Date().toISOString().slice(0, 10);
+    const nowTs = Date.now();
     const existingIdx = savedProjects.findIndex(p =>
       (p.jobNo || "").toLowerCase() === jobNo.toLowerCase() &&
       (p.projectTitle || "").toLowerCase() === title.toLowerCase()
@@ -615,11 +823,12 @@
         frostIn: g.frostIn,
         fcPsi: g.fcPsi,
         savedAt: today,
+        updatedAt: nowTs,
         rows: cleanRows
       };
       activeSavedId = savedProjects[existingIdx].id;
     } else {
-      const newId = `proj-${Date.now()}`;
+      const newId = `proj-${nowTs}`;
       savedProjects.unshift({
         id: newId,
         jobNo,
@@ -629,6 +838,7 @@
         frostIn: g.frostIn,
         fcPsi: g.fcPsi,
         savedAt: today,
+        updatedAt: nowTs,
         rows: cleanRows
       });
       activeSavedId = newId;
@@ -636,7 +846,7 @@
     persistSavedProjects();
     renderTable();
     renderSavedProjects();
-    showFootToast(`Saved "${title}" to Saved Projects below.`);
+    showFootToast(`Saved "${title}" to Saved Projects.`);
   }
 
   function fitText(ctx, text, maxWidth){
@@ -866,18 +1076,24 @@
 
     const initialType = $("footStructureType")?.value || "roof";
     rows = makeDemoRows(initialType);
-    savedProjects = loadSavedProjects();
+    savedProjects = loadLocalSavedProjects();
+    if(activeSavedId){
+      const activeProj = savedProjects.find(p => p.id === activeSavedId);
+      if(activeProj) applyProjectToEditor(activeProj);
+      else activeSavedId = null;
+    }
 
     ["footJobNo", "footProjectTitle", "footQAllow", "footFrostDepth", "footFckPsi"].forEach(id => {
       const el = $(id);
       if(el){
-        el.addEventListener("input", syncComputedCells);
-        el.addEventListener("change", syncComputedCells);
+        el.addEventListener("input", () => { userDirty = true; syncComputedCells(); });
+        el.addEventListener("change", () => { userDirty = true; syncComputedCells(); });
       }
     });
 
     if($("footStructureType")){
       $("footStructureType").addEventListener("change", e => {
+        userDirty = true;
         const key = e.target.value;
         const d = TYPE_DEFAULTS[key] || TYPE_DEFAULTS.roof;
         rows.forEach(r => {
@@ -891,6 +1107,7 @@
     }
 
     $("footAddRowBtn").addEventListener("click", () => {
+      userDirty = true;
       const nextIdx = rows.length + 1;
       const g = readGlobal();
       const d = TYPE_DEFAULTS[g.structureType] || TYPE_DEFAULTS.roof;
@@ -912,6 +1129,7 @@
     });
 
     $("footApplyAllRecBtn").addEventListener("click", () => {
+      userDirty = true;
       const g = readGlobal();
       rows = rows.map(r => {
         const c = calcRow(r, g);
@@ -924,6 +1142,7 @@
     $("footSaveProjectBtn").addEventListener("click", saveCurrentProject);
 
     $("footResetDemoBtn").addEventListener("click", () => {
+      userDirty = true;
       activeSavedId = null;
       if($("footJobNo")) $("footJobNo").value = "J-2026-01";
       if($("footProjectTitle")) $("footProjectTitle").value = "";
@@ -932,6 +1151,7 @@
       if($("footFrostDepth")) $("footFrostDepth").value = 36;
       if($("footFckPsi")) $("footFckPsi").value = 3000;
       rows = makeDemoRows("roof");
+      persistSavedProjects();
       renderTable();
       renderSavedProjects();
       showFootToast("Reset to default Roof footing calculation rows.");
@@ -943,6 +1163,7 @@
 
     renderTable();
     renderSavedProjects();
+    hydrateFromDurableStores();
   }
 
   initFooting();
