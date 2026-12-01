@@ -79,17 +79,21 @@ const dName=d=>d.replace("_E"," East").replace("_W"," West");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 function setActivePage(route, targetHash){
-  const isCol = route === "column";
+  const activeRoute = (route === "column" || route === "footing") ? route : "seismic";
   const seismicPage = $("page-seismic");
   const columnPage = $("page-column");
-  if(seismicPage) seismicPage.hidden = isCol;
-  if(columnPage) columnPage.hidden = !isCol;
+  const footingPage = $("page-footing");
+  if(seismicPage) seismicPage.hidden = activeRoute !== "seismic";
+  if(columnPage) columnPage.hidden = activeRoute !== "column";
+  if(footingPage) footingPage.hidden = activeRoute !== "footing";
 
   const seismicBtn = $("seismicMenuBtn");
   const columnBtn = $("columnMenuBtn");
+  const footingBtn = $("footingMenuBtn");
   const homeBtn = $("navHome");
-  if(seismicBtn) seismicBtn.classList.toggle("active", !isCol);
-  if(columnBtn) columnBtn.classList.toggle("active", isCol);
+  if(seismicBtn) seismicBtn.classList.toggle("active", activeRoute === "seismic");
+  if(columnBtn) columnBtn.classList.toggle("active", activeRoute === "column");
+  if(footingBtn) footingBtn.classList.toggle("active", activeRoute === "footing");
   if(homeBtn) homeBtn.classList.toggle("active", false);
 
   if(targetHash && targetHash.startsWith("#")){
@@ -109,7 +113,7 @@ function setupMenu(){
       const href = link.getAttribute("href") || "";
       if(route){
         setActivePage(route, href);
-        if(href === "#home" || href === "#column"){
+        if(href === "#home" || href === "#column" || href === "#footing"){
           e.preventDefault();
           history.replaceState(null, "", href);
           window.scrollTo({top:0, behavior:"smooth"});
@@ -121,8 +125,10 @@ function setupMenu(){
 
   const applyFromHash = ()=>{
     const h = window.location.hash || "";
-    const isCol = h === "#column" || h.startsWith("#col-");
-    setActivePage(isCol ? "column" : "seismic", h);
+    const route = (h === "#column" || h.startsWith("#col-"))
+      ? "column"
+      : ((h === "#footing" || h.startsWith("#foot-")) ? "footing" : "seismic");
+    setActivePage(route, h);
   };
   window.addEventListener("hashchange", applyFromHash);
   applyFromHash();

@@ -246,4 +246,130 @@ select:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible,su
   .sched-selects,.sched-inline-edit{grid-template-columns:1fr}
 }
 
+/* Excel-Style Footing Calculation Sheet (Header in color, standard body cells & Base Shear font size) */
+.foot-container{max-width:1380px}
+.excel-panel{padding:20px}
+.excel-params-wrap{overflow-x:auto;margin-bottom:14px}
+.excel-param-table{border-collapse:collapse;width:100%;min-width:780px;font-size:13.5px;background:#ffffff;color:#0f172a}
+.excel-param-table th{background:#1e3a8a;color:#ffffff;font-weight:700;text-align:left;padding:8px 12px;border:1px solid #1e40af;white-space:nowrap}
+.excel-param-table td{border:1px solid #cbd5e1;padding:0;vertical-align:middle;background:#ffffff}
+.excel-param-table td.xl-param-wide{min-width:220px}
+.excel-param-table td.xl-num{width:130px}
+.excel-param-table td.xl-select{min-width:140px}
+.excel-param-table input,.excel-param-table select{background:transparent;border:0;border-radius:0;padding:8px 11px;font-size:13.5px;color:#0f172a;width:100%;height:38px;outline:none;display:block}
+.excel-param-table td.xl-num input{text-align:right;font-variant-numeric:tabular-nums}
+
+.excel-table-wrap{border:1px solid #cbd5e1;border-radius:0;overflow-x:auto}
+.excel-table{border-collapse:collapse;width:100%;min-width:1140px;font-size:13.5px;background:#ffffff;color:#0f172a}
+.excel-table thead tr.xl-col-names th{background:#1e3a8a;color:#ffffff;font:700 13px/1.25 var(--body);text-transform:none;letter-spacing:0;text-align:left;padding:8px 8px;border:1px solid #1d4ed8;white-space:nowrap;vertical-align:middle}
+.excel-table thead tr.xl-col-names th .th-main{display:block;font-weight:700;font-size:13px;line-height:1.2;color:#ffffff}
+.excel-table thead tr.xl-col-names th .th-unit{display:block;font-weight:500;font-size:11px;line-height:1.2;color:#dbeafe;margin-top:2px}
+.excel-table thead tr.xl-col-names th.num{text-align:right}
+.excel-table thead tr.xl-col-names th.ctr{text-align:center}
+.excel-table th.xl-act-col,.excel-table td.xl-act-cell{width:32px;min-width:32px;text-align:center;padding:0;border:1px solid #cbd5e1}
+.excel-table thead th.xl-act-col{background:#1e3a8a;border-color:#1d4ed8}
+
+.excel-table tbody td{background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;padding:7px 8px;vertical-align:middle;white-space:nowrap;font-variant-numeric:tabular-nums;height:37px}
+.excel-table tbody td.num{text-align:right}
+.excel-table tbody td.ctr{text-align:center}
+.excel-table tbody td.xl-in{padding:0;background:#ffffff}
+.excel-table tbody td.xl-in:hover{background:#f8fafc}
+.excel-table tbody td.xl-in:focus-within,.excel-param-table td.xl-in:focus-within{box-shadow:inset 0 0 0 2px #1d4ed8;background:#ffffff}
+.excel-table tbody td.xl-in input,.excel-table tbody td.xl-in select{background:transparent;border:0;border-radius:0;padding:7px 8px;font-size:13.5px;color:#0f172a;width:100%;height:36px;outline:none;display:block}
+.excel-table tbody td.xl-in input.num{text-align:right;font-variant-numeric:tabular-nums}
+.excel-table tbody td.xl-in input.ctr{text-align:center;font-weight:600;min-width:48px}
+.excel-table tbody td.xl-in input[type=number]::-webkit-outer-spin-button,
+.excel-table tbody td.xl-in input[type=number]::-webkit-inner-spin-button,
+.excel-param-table input[type=number]::-webkit-outer-spin-button,
+.excel-param-table input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.excel-table tbody td.xl-in input[type=number],.excel-param-table input[type=number]{-moz-appearance:textfield}
+
+.excel-table tbody td.xl-calc{background:#ffffff;color:#0f172a}
+.excel-table tbody td.xl-key{background:#ffffff;color:#0f172a;font-weight:700}
+.excel-table tbody td.xl-ok{background:#ffffff;color:#15803d;font-weight:700;text-align:center}
+.excel-table tbody td.xl-fail{background:#ffffff;color:#b91c1c;font-weight:700;text-align:center}
+
+.excel-table tbody tr.xl-total-row td{background:#f8fafc;color:#0f172a;font-weight:700;border-top:2px solid #94a3b8}
+.excel-table tbody tr.xl-total-row td.xl-ok{background:#f8fafc;color:#15803d}
+.excel-table tbody tr.xl-total-row td.xl-fail{background:#f8fafc;color:#b91c1c}
+
+.foot-rep-rows{margin-bottom:8px}
+.foot-rep-table{width:100%;max-width:none;font-size:13px}
+.foot-rep-table th,.foot-rep-table td{font-size:13px;padding:6px 8px;vertical-align:middle;white-space:nowrap}
+.foot-rep-table th{background:#1e3a8a;color:#ffffff;border-color:#1d4ed8;font-weight:700}
+.foot-rep-table th.num,.foot-rep-table td.num{text-align:right}
+.foot-rep-table th.ctr,.foot-rep-table td.ctr{text-align:center}
+.foot-rep-table tr.foot-rep-total td{background:#f8fafc;font-weight:700;border-top:2px solid #64748b}
+
+.saved-proj-table{min-width:740px}
+.saved-proj-table tbody tr.saved-row{cursor:pointer;transition:background-color .12s ease}
+.saved-proj-table tbody tr.saved-row:hover td{background:#eff6ff}
+.saved-proj-table tbody tr.saved-row.active td{background:#eff6ff;font-weight:600}
+
+.abbr-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:980px){.abbr-grid{grid-template-columns:1fr}}
+.abbr-table{min-width:460px;font-size:13px}
+.abbr-table tbody td{white-space:normal;height:auto;line-height:1.45;padding:8px 10px}
+
+.ft-del-btn{background:transparent;border:0;color:#64748b;width:100%;height:36px;cursor:pointer;font-size:16px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}
+.ft-del-btn:hover{color:#b91c1c;background:#f8fafc}
+
+/* Dark theme support for standard Excel spreadsheet */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .excel-param-table{background:#111a2b;color:#e8eef8}
+  :root:not([data-theme="light"]) .excel-param-table th{background:#1e3a8a;color:#ffffff;border-color:#1e40af}
+  :root:not([data-theme="light"]) .excel-param-table td{background:#111a2b;border-color:#33466a}
+  :root:not([data-theme="light"]) .excel-param-table td.xl-in input,
+  :root:not([data-theme="light"]) .excel-param-table td.xl-in select{color:#e8eef8}
+  :root:not([data-theme="light"]) .excel-param-table td.xl-in option{background:#111a2b;color:#e8eef8}
+  :root:not([data-theme="light"]) .excel-table-wrap{border-color:#33466a}
+  :root:not([data-theme="light"]) .excel-table{background:#111a2b;color:#e8eef8}
+  :root:not([data-theme="light"]) .excel-table thead tr.xl-col-names th,
+  :root:not([data-theme="light"]) .excel-table thead th.xl-act-col{background:#1e3a8a;color:#ffffff;border-color:#1e40af}
+  :root:not([data-theme="light"]) .excel-table tbody td,
+  :root:not([data-theme="light"]) .excel-table tbody td.xl-in,
+  :root:not([data-theme="light"]) .excel-table tbody td.xl-calc,
+  :root:not([data-theme="light"]) .excel-table tbody td.xl-key{background:#111a2b;color:#e8eef8;border-color:#33466a}
+  :root:not([data-theme="light"]) .excel-table tbody td.xl-in:hover{background:#16213a}
+  :root:not([data-theme="light"]) .excel-table tbody td.xl-in:focus-within,
+  :root:not([data-theme="light"]) .excel-param-table td.xl-in:focus-within{background:#111a2b;box-shadow:inset 0 0 0 2px #6ea8fe}
+  :root:not([data-theme="light"]) .excel-table tbody td.xl-in input,
+  :root:not([data-theme="light"]) .excel-table tbody td.xl-in select{color:#e8eef8}
+  :root:not([data-theme="light"]) .excel-table tbody td.xl-in option{background:#111a2b;color:#e8eef8}
+  :root:not([data-theme="light"]) .excel-table tbody td.xl-ok{background:#111a2b;color:#4ade80}
+  :root:not([data-theme="light"]) .excel-table tbody td.xl-fail{background:#111a2b;color:#f87171}
+  :root:not([data-theme="light"]) .excel-table tbody tr.xl-total-row td{background:#16213a;color:#f1f5f9;border-top-color:#475569}
+  :root:not([data-theme="light"]) .excel-table tbody tr.xl-total-row td.xl-ok{background:#16213a;color:#4ade80}
+  :root:not([data-theme="light"]) .excel-table tbody tr.xl-total-row td.xl-fail{background:#16213a;color:#f87171}
+  :root:not([data-theme="light"]) .saved-proj-table tbody tr.saved-row:hover td,
+  :root:not([data-theme="light"]) .saved-proj-table tbody tr.saved-row.active td{background:#1a2c52}
+}
+:root[data-theme="dark"] .excel-param-table{background:#111a2b;color:#e8eef8}
+:root[data-theme="dark"] .excel-param-table th{background:#1e3a8a;color:#ffffff;border-color:#1e40af}
+:root[data-theme="dark"] .excel-param-table td{background:#111a2b;border-color:#33466a}
+:root[data-theme="dark"] .excel-param-table td.xl-in input,
+:root[data-theme="dark"] .excel-param-table td.xl-in select{color:#e8eef8}
+:root[data-theme="dark"] .excel-param-table td.xl-in option{background:#111a2b;color:#e8eef8}
+:root[data-theme="dark"] .excel-table-wrap{border-color:#33466a}
+:root[data-theme="dark"] .excel-table{background:#111a2b;color:#e8eef8}
+:root[data-theme="dark"] .excel-table thead tr.xl-col-names th,
+:root[data-theme="dark"] .excel-table thead th.xl-act-col{background:#1e3a8a;color:#ffffff;border-color:#1e40af}
+:root[data-theme="dark"] .excel-table tbody td,
+:root[data-theme="dark"] .excel-table tbody td.xl-in,
+:root[data-theme="dark"] .excel-table tbody td.xl-calc,
+:root[data-theme="dark"] .excel-table tbody td.xl-key{background:#111a2b;color:#e8eef8;border-color:#33466a}
+:root[data-theme="dark"] .excel-table tbody td.xl-in:hover{background:#16213a}
+:root[data-theme="dark"] .excel-table tbody td.xl-in:focus-within,
+:root[data-theme="dark"] .excel-param-table td.xl-in:focus-within{background:#111a2b;box-shadow:inset 0 0 0 2px #6ea8fe}
+:root[data-theme="dark"] .excel-table tbody td.xl-in input,
+:root[data-theme="dark"] .excel-table tbody td.xl-in select{color:#e8eef8}
+:root[data-theme="dark"] .excel-table tbody td.xl-in option{background:#111a2b;color:#e8eef8}
+:root[data-theme="dark"] .excel-table tbody td.xl-ok{background:#111a2b;color:#4ade80}
+:root[data-theme="dark"] .excel-table tbody td.xl-fail{background:#111a2b;color:#f87171}
+:root[data-theme="dark"] .excel-table tbody tr.xl-total-row td{background:#16213a;color:#f1f5f9;border-top-color:#475569}
+:root[data-theme="dark"] .excel-table tbody tr.xl-total-row td.xl-ok{background:#16213a;color:#4ade80}
+:root[data-theme="dark"] .excel-table tbody tr.xl-total-row td.xl-fail{background:#16213a;color:#f87171}
+:root[data-theme="dark"] .saved-proj-table tbody tr.saved-row:hover td,
+:root[data-theme="dark"] .saved-proj-table tbody tr.saved-row.active td{background:#1a2c52}
+
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

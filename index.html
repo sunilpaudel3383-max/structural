@@ -33,6 +33,15 @@
           <a href="#col-full-summary" data-route="column" role="menuitem">Full Summary</a>
         </div>
       </div>
+      <div class="nav-dropdown" id="footingMenu">
+        <a class="nav-link" id="footingMenuBtn" href="#footing" data-route="footing">Footing</a>
+        <div class="dropdown-panel" id="footingDropdown" role="menu">
+          <a href="#foot-calculator" data-route="footing" role="menuitem">Footing Calculation</a>
+          <a href="#foot-report-summary" data-route="footing" role="menuitem">Report Summary</a>
+          <a href="#foot-saved-projects" data-route="footing" role="menuitem">Saved Projects</a>
+          <a href="#foot-abbreviations" data-route="footing" role="menuitem">Terms &amp; Abbreviations</a>
+        </div>
+      </div>
     </nav>
   </div>
 </header>
@@ -611,12 +620,247 @@
   </section>
 </div>
 
+<div id="page-footing" class="page-view" hidden>
+  <section class="hero hero-compact" id="footing-top">
+    <img
+      class="hero-bg"
+      src="/src/assets/images/deck_patio_pergola_1796142694805.jpg"
+      alt="Residential cedar deck, covered patio roof, and wood pergola supported on concrete pier footings"
+      referrerpolicy="no-referrer"
+      onerror="this.style.display='none'"
+    >
+    <div class="hero-scrim" aria-hidden="true"></div>
+    <div class="container hero-in">
+      <p class="eyebrow">Footing</p>
+      <h1>Footing Size Calculation</h1>
+      <p class="lead">Footing calculation based on tributary area.</p>
+    </div>
+  </section>
+
+  <section class="section" id="foot-calculator">
+    <div class="container foot-container">
+      <section class="panel excel-panel" aria-labelledby="h-foot-table">
+        <div class="panel-head-row">
+          <div>
+            <h2 id="h-foot-table">Footing Size Calculation Table</h2>
+          </div>
+          <div class="actions" style="margin-top:0">
+            <button class="btn" id="footAddRowBtn" type="button">+ Add Row</button>
+            <button class="btn ghost" id="footApplyAllRecBtn" type="button">Apply Recommended Sizes</button>
+            <button class="btn ghost" id="footSaveProjectBtn" type="button">Save Project</button>
+            <button class="btn ghost" id="footResetDemoBtn" type="button">Reset Demo</button>
+          </div>
+        </div>
+
+        <div class="excel-params-wrap">
+          <table class="excel-param-table">
+            <tbody>
+              <tr>
+                <th scope="row">Job Number</th>
+                <td class="xl-in xl-num"><input type="text" id="footJobNo" placeholder="e.g. J-2026-01" value="J-2026-01"></td>
+                <th scope="row">Project Name</th>
+                <td class="xl-in xl-param-wide"><input type="text" id="footProjectTitle" placeholder="e.g. Residence Rear Deck &amp; Roof"></td>
+                <th scope="row">Structure Type</th>
+                <td class="xl-in xl-select">
+                  <select id="footStructureType" aria-label="Structure Type">
+                    <option value="roof" selected>Roof</option>
+                    <option value="deck">Deck</option>
+                    <option value="pergola">Pergola</option>
+                  </select>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Allowable Bearing (psf)</th>
+                <td class="xl-in xl-num"><input type="number" id="footQAllow" step="250" min="500" value="1500"></td>
+                <th scope="row">Frost Depth (in)</th>
+                <td class="xl-in xl-num"><input type="number" id="footFrostDepth" step="6" min="12" max="72" value="36"></td>
+                <th scope="row">Concrete Strength (psi)</th>
+                <td class="xl-in xl-num"><input type="number" id="footFckPsi" step="500" min="2500" max="6000" value="3000"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tablewrap excel-table-wrap">
+          <table class="excel-table" id="footCalcTable">
+            <colgroup>
+              <col style="width:54px">
+              <col style="width:58px">
+              <col style="width:82px">
+              <col style="width:62px">
+              <col style="width:62px">
+              <col style="width:62px">
+              <col style="width:68px">
+              <col style="width:84px">
+              <col style="width:84px">
+              <col style="width:88px">
+              <col style="width:94px">
+              <col style="width:74px">
+              <col style="width:118px">
+              <col style="width:78px">
+              <col style="width:64px">
+              <col style="width:32px">
+            </colgroup>
+            <thead>
+              <tr class="xl-col-names">
+                <th class="ctr"><span class="th-main">Ftg</span><span class="th-unit">Name</span></th>
+                <th class="ctr"><span class="th-main">Grid</span><span class="th-unit">ID</span></th>
+                <th class="num"><span class="th-main">Area</span><span class="th-unit">(sq ft)</span></th>
+                <th class="num"><span class="th-main">DL</span><span class="th-unit">(psf)</span></th>
+                <th class="num"><span class="th-main">LL</span><span class="th-unit">(psf)</span></th>
+                <th class="num"><span class="th-main">SL</span><span class="th-unit">(psf)</span></th>
+                <th class="num"><span class="th-main">P<sub>pt</sub></span><span class="th-unit">(lbs)</span></th>
+                <th class="num"><span class="th-main">DL + LL</span><span class="th-unit">(lbs)</span></th>
+                <th class="num"><span class="th-main">DL + SL</span><span class="th-unit">(lbs)</span></th>
+                <th class="num"><span class="th-main">P<sub>gov</sub></span><span class="th-unit">(lbs)</span></th>
+                <th><span class="th-main">Shape</span><span class="th-unit">Plan</span></th>
+                <th class="num"><span class="th-main">A<sub>req</sub></span><span class="th-unit">(sq ft)</span></th>
+                <th><span class="th-main">Rec. Size</span><span class="th-unit">Standard</span></th>
+                <th class="num"><span class="th-main">Prov. Size</span><span class="th-unit">(in)</span></th>
+                <th class="ctr"><span class="th-main">Status</span><span class="th-unit">Check</span></th>
+                <th class="xl-act-col" aria-label="Delete row"></th>
+              </tr>
+            </thead>
+            <tbody id="footTableBody"></tbody>
+          </table>
+        </div>
+        <p class="warn" id="footWarn"></p>
+      </section>
+
+      <section class="panel report-panel" id="foot-report-summary" aria-labelledby="h-foot-report">
+        <div class="panel-head-row">
+          <div>
+            <h2 id="h-foot-report">Report Summary</h2>
+          </div>
+          <div class="actions report-actions">
+            <button class="btn" id="footSaveReportImg" type="button">Save Report Image (PNG)</button>
+            <button class="btn ghost" id="footCopyReportImg" type="button">Copy Image</button>
+            <button class="btn ghost" id="footCopyText" type="button">Copy Text</button>
+          </div>
+        </div>
+        <span class="toast" id="footToast" role="status"></span>
+
+        <article class="report-sheet" id="footReportCard">
+          <div class="doc-frame">
+            <div class="doc-header">
+              <div class="doc-title">Footing Size Calculation Sheet</div>
+              <div class="doc-project" id="footRepProject" hidden></div>
+            </div>
+
+            <div class="doc-rows foot-rep-rows" id="footRepMeta"></div>
+
+            <div class="doc-formula-block" style="margin-top:14px;margin-bottom:6px">
+              <table class="table41 foot-rep-table">
+                <thead>
+                  <tr>
+                    <th>Ftg</th>
+                    <th>Grid</th>
+                    <th class="num">Area (sq ft)</th>
+                    <th class="num">DL + LL (lbs)</th>
+                    <th class="num">DL + SL (lbs)</th>
+                    <th class="num">P<sub>gov</sub> (lbs)</th>
+                    <th>Shape</th>
+                    <th class="num">A<sub>req</sub> (sq ft)</th>
+                    <th>Rec. Size</th>
+                    <th>Prov. Size</th>
+                    <th class="ctr">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="footRepTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel" id="foot-saved-projects" style="margin-top:16px" aria-labelledby="h-foot-saved">
+        <div class="panel-head-row">
+          <div>
+            <h2 id="h-foot-saved">Saved Projects</h2>
+            <p class="hint">Click any saved project below to restore its older data and display its Report Summary.</p>
+          </div>
+        </div>
+        <div class="tablewrap excel-table-wrap">
+          <table class="excel-table saved-proj-table">
+            <thead>
+              <tr class="xl-col-names">
+                <th>Job Number</th>
+                <th>Project Name</th>
+                <th>Structure Type</th>
+                <th class="num">Total P<sub>gov</sub> (lbs)</th>
+                <th class="num">Allowable Bearing / Frost Depth</th>
+                <th>Saved Date</th>
+                <th class="xl-act-col" aria-label="Delete project"></th>
+              </tr>
+            </thead>
+            <tbody id="footSavedList"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="foot-abbreviations" style="margin-top:16px" aria-labelledby="h-foot-abbr">
+        <div class="panel-head-row">
+          <div>
+            <h2 id="h-foot-abbr">Terms &amp; Abbreviations Used in Table</h2>
+            <p class="hint">Full forms and definitions for every short form shown in the Footing Size Calculation Table and Report Summary.</p>
+          </div>
+        </div>
+        <div class="abbr-grid">
+          <div class="tablewrap excel-table-wrap">
+            <table class="excel-table abbr-table">
+              <thead>
+                <tr class="xl-col-names">
+                  <th style="width:120px">Short Form</th>
+                  <th style="width:210px">Full Form</th>
+                  <th>Meaning / Calculation</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><b>Ftg</b></td><td>Footing Name</td><td>Footing identifier (e.g., F1, F2, F3)</td></tr>
+                <tr><td><b>Grid</b></td><td>Grid Identification</td><td>Plan grid intersection reference (e.g., A-1, A-2)</td></tr>
+                <tr><td><b>Area (sq ft)</b></td><td>Tributary Area</td><td>Supported floor or roof area in square feet (supports expressions like 50*10)</td></tr>
+                <tr><td><b>DL (psf)</b></td><td>Dead Load</td><td>Permanent gravity load in pounds per square foot</td></tr>
+                <tr><td><b>LL (psf)</b></td><td>Live Load</td><td>Occupancy live load in pounds per square foot</td></tr>
+                <tr><td><b>SL (psf)</b></td><td>Snow Load</td><td>Roof or structure snow load in pounds per square foot</td></tr>
+                <tr><td><b>P<sub>pt</sub> (lbs)</b></td><td>Point Load</td><td>Additional concentrated vertical load on footing in pounds</td></tr>
+                <tr><td><b>DL + LL (lbs)</b></td><td>Dead + Live Load</td><td>Total load under Dead and Live combination: (DL + LL) × Area + P<sub>pt</sub></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="tablewrap excel-table-wrap">
+            <table class="excel-table abbr-table">
+              <thead>
+                <tr class="xl-col-names">
+                  <th style="width:120px">Short Form</th>
+                  <th style="width:210px">Full Form</th>
+                  <th>Meaning / Calculation</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><b>DL + SL (lbs)</b></td><td>Dead + Snow Load</td><td>Total load under Dead and Snow combination: (DL + SL) × Area + P<sub>pt</sub></td></tr>
+                <tr><td><b>P<sub>gov</sub> (lbs)</b></td><td>Total Governing Load</td><td>Maximum of (DL + LL) and (DL + SL) used to size the footing</td></tr>
+                <tr><td><b>Shape</b></td><td>Footing Shape</td><td>Plan geometry of the footing (Circular pier or Square pad)</td></tr>
+                <tr><td><b>A<sub>req</sub> (sq ft)</b></td><td>Required Bearing Area</td><td>Minimum footing area required: P<sub>gov</sub> / Allowable Bearing Capacity</td></tr>
+                <tr><td><b>Rec. Size</b></td><td>Recommended Size</td><td>Standard footing diameter (Ø) or square width rounded up from A<sub>req</sub></td></tr>
+                <tr><td><b>Prov. Size (in)</b></td><td>Provided Size</td><td>Selected footing diameter or width in inches</td></tr>
+                <tr><td><b>Status</b></td><td>Design Status</td><td>OK if Provided Area ≥ A<sub>req</sub>, Prov. Size ≥ 12 in, and Frost Depth ≥ 12 in</td></tr>
+                <tr><td><b>psf / lbs / sq ft / in</b></td><td>Units</td><td>Pounds per square foot / Pounds / Square feet / Inches</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+</div>
+
 <footer class="footer">
-  <div class="container">Structural Tools · NBC &amp; IS Structural Calculators · For engineering design aid only</div>
+  <div class="container">Structural Tools · Seismic, Column &amp; Footing Calculators · For engineering design aid only</div>
 </footer>
 
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
 <script src="js/column.js"></script>
+<script src="js/footing.js"></script>
 </body>
 </html>
