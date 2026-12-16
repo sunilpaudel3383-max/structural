@@ -714,6 +714,11 @@
                 </select>
               </div>
             </div>
+            <div class="field">
+              <label for="slabMaxDiaShow">Max Bar Dia. Rule (&phi; &le; D/8, Cl. 26.5.2.2)</label>
+              <input type="text" id="slabMaxDiaShow" value="≤ 15.6 mm (D/8)" readonly tabindex="-1" class="fdn-locked-input">
+              <p class="hint">Reinforcing bar diameter shall not exceed 1/8th of total slab thickness.</p>
+            </div>
             <div class="fdn-legend-bar" style="margin-top:10px;margin-bottom:0">
               <span class="fdn-leg-item"><span class="fdn-swatch in"></span>User Input (Editable)</span>
               <span class="fdn-leg-item"><span class="fdn-swatch lock"></span>Calculated (Locked)</span>
@@ -722,7 +727,7 @@
 
           <section class="panel" aria-labelledby="h-slab-panel">
             <div class="panel-head-row">
-              <h2 id="h-slab-panel">Residential Slab Panel &amp; Loads</h2>
+              <h2 id="h-slab-panel">Span, Depth &amp; Load Calculation</h2>
               <button class="btn ghost btn-sm" id="slabAutoDepthBtn" type="button">Adopt Min D</button>
             </div>
             <div class="field">
@@ -740,62 +745,97 @@
               <label for="slabMark">Slab Panel Mark</label>
               <input type="text" id="slabMark" value="S1 — Living / Bedroom" placeholder="e.g. S1 — Living Room">
             </div>
+
+            <div class="fdn-subhead first">1. Center-to-Center Span &amp; Effective Length</div>
             <div class="row2">
               <div class="field">
-                <label for="slabLx">Clear Short Span L<sub>x</sub> (m)</label>
-                <input type="number" id="slabLx" step="0.1" min="0.6" value="3.60">
+                <label for="slabLxCC">c/c Short Span L<sub>x,c/c</sub> (m)</label>
+                <input type="number" id="slabLxCC" step="0.05" min="0.8" value="3.83">
               </div>
               <div class="field">
-                <label for="slabLy">Clear Long Span L<sub>y</sub> (m)</label>
-                <input type="number" id="slabLy" step="0.1" min="0.6" value="4.40">
+                <label for="slabLyCC">c/c Long Span L<sub>y,c/c</sub> (m)</label>
+                <input type="number" id="slabLyCC" step="0.05" min="0.8" value="4.63">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="slabClearShow">Clear Span (c/c − b<sub>w</sub>)</label>
+                <input type="text" id="slabClearShow" value="3.60 × 4.40 m" readonly tabindex="-1" class="fdn-locked-input">
+              </div>
+              <div class="field">
+                <label for="slabEffShow">Eff. Span l<sub>ex</sub> × l<sub>ey</sub> (min)</label>
+                <input type="text" id="slabEffShow" value="3.70 × 4.49 m" readonly tabindex="-1" class="fdn-locked-input">
               </div>
             </div>
             <div class="field">
-              <label for="slabEdgeCase">Support / Edge Condition (IS 456 Table 26 &amp; 27)</label>
+              <label for="slabEdgeCase">Support Condition (Cl. 24.1: SS=35, Cont=40 × 0.8)</label>
               <select id="slabEdgeCase">
-                <option value="case1" selected>Case 1: Interior Panel (4 edges continuous)</option>
-                <option value="case2">Case 2: One Short Edge Discontinuous</option>
-                <option value="case3">Case 3: One Long Edge Discontinuous</option>
-                <option value="case4">Case 4: Two Adjacent Edges Discontinuous</option>
-                <option value="case5">Case 5: Two Short Edges Discontinuous</option>
-                <option value="case6">Case 6: Two Long Edges Discontinuous</option>
-                <option value="case7">Case 7: Three Edges Discontinuous (1 Long Cont.)</option>
-                <option value="case8">Case 8: Three Edges Discontinuous (1 Short Cont.)</option>
-                <option value="case9">Case 9: Four Edges Discontinuous (Held Down)</option>
-                <option value="ss_unrestrained">Simply Supported Two-Way (Table 27)</option>
-                <option value="cantilever">Cantilever Slab (Balcony / Chajja)</option>
+                <option value="case1" selected>Case 1: Interior Panel (Continuous · 40×0.8)</option>
+                <option value="case2">Case 2: One Short Edge Discontinuous (40×0.8)</option>
+                <option value="case3">Case 3: One Long Edge Discontinuous (40×0.8)</option>
+                <option value="case4">Case 4: Two Adjacent Edges Discontinuous (40×0.8)</option>
+                <option value="case5">Case 5: Two Short Edges Discontinuous (40×0.8)</option>
+                <option value="case6">Case 6: Two Long Edges Discontinuous (40×0.8)</option>
+                <option value="case7">Case 7: Three Edges Discontinuous, 1 Long Cont. (40×0.8)</option>
+                <option value="case8">Case 8: Three Edges Discontinuous, 1 Short Cont. (40×0.8)</option>
+                <option value="case9">Case 9: Four Edges Discontinuous (SS · 35×0.8)</option>
+                <option value="ss_unrestrained">Simply Supported Two-Way (Table 27 · 35×0.8)</option>
+                <option value="cantilever">Cantilever Slab (Balcony / Chajja · L/d=7)</option>
               </select>
             </div>
+
+            <div class="fdn-subhead">2. Slab Depth Check (Cl. 24.1)</div>
             <div class="row2">
+              <div class="field">
+                <label for="slabMinEffDepth">Min Eff. Depth d<sub>min</sub> (mm)</label>
+                <input type="text" id="slabMinEffDepth" value="116 mm" readonly tabindex="-1" class="fdn-locked-input">
+              </div>
+              <div class="field">
+                <label for="slabMinDepth">Min Adopted D<sub>min</sub> (mm)</label>
+                <input type="text" id="slabMinDepth" value="145 mm" readonly tabindex="-1" class="fdn-locked-input">
+              </div>
+            </div>
+            <div class="field">
+              <label for="slabDepth">Adopted Slab Thickness D (mm)</label>
+              <input type="number" id="slabDepth" step="5" min="85" max="400" value="150">
+            </div>
+
+            <div class="fdn-subhead">3. Load Calculation (w × 1.5 = w<sub>u</sub>)</div>
+            <div class="row2">
+              <div class="field">
+                <label for="slabSelfWtShow">Self-Weight (25·D)</label>
+                <input type="text" id="slabSelfWtShow" value="3.13 kN/m²" readonly tabindex="-1" class="fdn-locked-input">
+              </div>
               <div class="field">
                 <label for="slabFF">Floor Finish (kN/m²)</label>
                 <input type="number" id="slabFF" step="0.1" min="0" value="1.0">
               </div>
-              <div class="field">
-                <label for="slabPart">Partition / Screed (kN/m²)</label>
-                <input type="number" id="slabPart" step="0.1" min="0" value="1.0">
-              </div>
             </div>
             <div class="row2">
+              <div class="field">
+                <label for="slabPart">Partition Wall Load (kN/m²)</label>
+                <input type="number" id="slabPart" step="0.1" min="0" value="1.0">
+              </div>
               <div class="field">
                 <label for="slabLL">Live Load LL (kN/m²)</label>
                 <input type="number" id="slabLL" step="0.5" min="0.5" value="2.0">
               </div>
-              <div class="field">
-                <label for="slabGamma">Load Factor &gamma;<sub>f</sub></label>
-                <input type="number" id="slabGamma" step="0.05" min="1.0" max="2.0" value="1.50">
-              </div>
             </div>
             <div class="row2">
               <div class="field">
-                <label for="slabMinDepth">Min Depth Req. D<sub>min</sub> (mm)</label>
-                <input type="text" id="slabMinDepth" value="110" readonly tabindex="-1" class="fdn-locked-input" aria-label="Calculated minimum slab thickness">
+                <label for="slabTotalLoadShow">Total Load w (kN/m²)</label>
+                <input type="text" id="slabTotalLoadShow" value="7.13 kN/m²" readonly tabindex="-1" class="fdn-locked-input">
               </div>
               <div class="field">
-                <label for="slabDepth">Adopted Thickness D (mm)</label>
-                <input type="number" id="slabDepth" step="5" min="85" max="400" value="125">
+                <label for="slabGamma">Load Factor (&gamma;<sub>f</sub> = 1.5)</label>
+                <input type="number" id="slabGamma" step="0.05" min="1.0" max="2.0" value="1.50">
               </div>
             </div>
+            <div class="field">
+              <label for="slabFactoredLoadShow">Factored Design Load w<sub>u</sub> (1.5 × w)</label>
+              <input type="text" id="slabFactoredLoadShow" value="10.69 kN/m²" readonly tabindex="-1" class="fdn-locked-input">
+            </div>
+
             <div class="actions">
               <button class="btn" id="slabAddBtn" type="button">+ Add Panel to Schedule</button>
               <button class="btn ghost btn-sm" id="slabUpdateBtn" type="button" hidden>Update Selected</button>
@@ -898,7 +938,7 @@
                     <thead>
                       <tr>
                         <th>Panel Mark</th>
-                        <th>Clear Span (m)</th>
+                        <th>Eff. Span l<sub>ex</sub> × l<sub>ey</sub></th>
                         <th>Action</th>
                         <th class="num">Thickness</th>
                         <th>Short Span Rebar</th>
@@ -930,7 +970,7 @@
         <div class="panel-head-row">
           <div>
             <h2 id="h-slab-sched">Residential Building Slab Panel Schedule</h2>
-            <p class="hint">Store all rooms (Living, Bedrooms, Kitchen, Toilets, Balcony) in one table. Edit yellow cells directly or click Load to adjust full edge conditions.</p>
+            <p class="hint">Store all rooms (Living, Bedrooms, Kitchen, Toilets, Balcony) in one table. Edit yellow c/c span &amp; load cells directly; grey cells are auto-calculated and locked.</p>
           </div>
           <div class="iso-sched-actions">
             <button class="btn ghost btn-sm" id="slabClearSchedBtn" type="button">Clear Schedule</button>
@@ -943,9 +983,10 @@
             <thead>
               <tr class="xl-col-names">
                 <th><span class="th-main">Panel Mark</span><span class="th-unit">Room</span></th>
-                <th class="num"><span class="th-main">L<sub>x</sub></span><span class="th-unit">(m · Input)</span></th>
-                <th class="num"><span class="th-main">L<sub>y</sub></span><span class="th-unit">(m · Input)</span></th>
+                <th class="num"><span class="th-main">L<sub>x,c/c</sub></span><span class="th-unit">(m · Input)</span></th>
+                <th class="num"><span class="th-main">L<sub>y,c/c</sub></span><span class="th-unit">(m · Input)</span></th>
                 <th class="num"><span class="th-main">Live Load</span><span class="th-unit">(kN/m² · Input)</span></th>
+                <th><span class="th-main">l<sub>ex</sub> × l<sub>ey</sub></span><span class="th-unit">(m · Locked)</span></th>
                 <th><span class="th-main">Action</span><span class="th-unit">(Locked)</span></th>
                 <th class="num"><span class="th-main">Min D<sub>min</sub></span><span class="th-unit">(mm · Locked)</span></th>
                 <th class="num"><span class="th-main">Adopted D</span><span class="th-unit">(mm · Input)</span></th>
