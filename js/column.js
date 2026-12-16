@@ -2,10 +2,12 @@
   const $ = id => document.getElementById(id);
   const f = (x, n=2) => Number(x).toFixed(n);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const REBAR_DIAS = [25, 20, 16, 12, 10, 8];
+  const REBAR_DIAS = [40, 36, 32, 28, 25, 20, 16, 12, 10, 8];
+  const SUGGEST_DIAS = [40, 36, 32, 28, 25, 20, 16, 12];
 
   let codeMode = "both"; // "both" | "nbc" | "is"
   let lastCol = null;
+  let lastSuggestions = [];
 
   const CODE_META = {
     both: {
@@ -128,6 +130,9 @@
     const rebarCounts = {};
     rebar.forEach(r => { rebarCounts[r.dia] = r.qty; });
 
+    const reqAsRaw = Math.max(0, +($("colReqAs")?.value || 0));
+    const reqAsUnit = $("colReqAsUnit")?.value || "mm2";
+
     return {
       codeMode,
       shape,
@@ -143,6 +148,8 @@
       jointType: $("colJointType")?.value || "exterior",
       fck: +$("colFck").value,
       fy: +$("colFy").value,
+      reqAsRaw,
+      reqAsUnit,
       rebar,
       rebarCounts,
       stirrupConfig: $("colStirrupConfig")?.value || "2L + Ties",
@@ -176,7 +183,16 @@
     const pProv = AgProv > 0 ? (AsProv / AgProv) * 100 : 0;
     const AsMin = 0.008 * AgProv;
     const AsMax = 0.04 * AgProv;
-    const steelPass = pProv >= 0.8 && pProv <= 4.0;
+
+    const hasEtabsReq = p.reqAsRaw > 0;
+    const AsReqEtabs = hasEtabsReq
+      ? (p.reqAsUnit === "%" ? (p.reqAsRaw / 100) * AgProv : p.reqAsRaw)
+      : 0;
+    const pReqEtabs = AgProv > 0 ? (AsReqEtabs / AgProv) * 100 : 0;
+    const targetAs = Math.max(AsReqEtabs, AsMin);
+    const etabsPass = !hasEtabsReq || (AsProv >= AsReqEtabs - 1e-6);
+
+    const steelPass = pProv >= 0.8 && pProv <= 4.0 && etabsPass;
     const rebarText = p.rebar.filter(x => x.qty > 0).map(x => `${x.qty}-Ø${x.dia}`).join(" + ") || "None";
 
     // NBC 105:2025 & IS 456 Anchorage & Development Length Checks
@@ -197,11 +213,12 @@
     const lapCol50 = LdColT;
     const lapColAll = 1.3 * LdColT;
 
-    // Confining Stirrup Spacing (NBC 105:2025 Cl. 4.2.2 / IS 13920 Cl. 7.4)
+    // Confining Stirrup Spacing & Tie Diameter (NBC 105:2025 Cl. 4.2.2 / IS 13920 Cl. 7.4 / IS 456 Cl. 26.5.3.2)
+    const minTieDia = maxColBar > 32 ? 10 : 8;
     const confZoneLen = Math.max(maxProv, 450);
     const maxConfSpacing = Math.max(50, Math.min(minProv / 4, 6 * minColBar, 100));
     const maxMidSpacing = Math.min(minProv, 16 * minColBar, 300);
-    const stirrupPass = p.stirrupEnd <= maxConfSpacing && p.stirrupMid <= maxMidSpacing;
+    const stirrupPass = p.tieDia >= minTieDia && p.stirrupEnd <= maxConfSpacing && p.stirrupMid <= maxMidSpacing;
 
     const overallPass = dimPass && ratioPass && barCountPass && steelPass && beamAncPass && stirrupPass;
 
@@ -209,9 +226,11 @@
       minFromDb, minCodeDim, reqMinDim, minProv, maxProv, ratio,
       dimPass, nbcRatioPass, isRatioPass, ratioPass,
       totalBars, minBarsReq, barCountPass,
-      AsProv, AgProv, pProv, AsMin, AsMax, steelPass, rebarText,
+      AsProv, AgProv, pProv, AsMin, AsMax,
+      hasEtabsReq, AsReqEtabs, pReqEtabs, targetAs, etabsPass,
+      steelPass, rebarText,
       tauPlain, tauDeformed, LdBeam, availHoriz, ancBeamReq, hookTailReq, horizEmbedMin, beamAncPass,
-      maxColBar, minColBar, LdColT, LdColC, lapCol50, lapColAll,
+      maxColBar, minColBar, minTieDia, LdColT, LdColC, lapCol50, lapColAll,
       confZoneLen, maxConfSpacing, maxMidSpacing, stirrupPass,
       overallPass
     };
@@ -247,10 +266,13 @@
 
     const designRows = [
       {lbl:`Minimum Number of Bars (${isCirc?"Circular":"Rectangular"})`, eq:"=", val:`${r.totalBars} bars (Min ${r.minBarsReq}) — ${r.barCountPass?"OK":"FAIL"}`, note:"NBC 105:2025 (8 Rect. / 6 Circ.)", bold:true, status:r.barCountPass?"ok":"fail"},
+      ...(r.hasEtabsReq ? [
+        {lbl:"ETABS Required Longitudinal Rebar (As,req)", eq:"=", val:`${f(r.AsReqEtabs,2)} mm² (${f(r.pReqEtabs,2)}%)`, note:r.etabsPass ? "Provided ≥ ETABS req (OK)" : "Provided < ETABS req (FAIL)", bold:true, status:r.etabsPass?"ok":"fail"}
+      ] : []),
       {lbl:"Provided Steel Area (As,prov) & Ratio", eq:"=", val:`${f(r.AsProv,2)} mm² (${f(r.pProv,2)}%)`, note:"Min 0.8% / Max 4.0%", bold:true, status:r.steelPass?"ok":"fail"},
       {lbl:"Beam Bar Anchorage at Joint (NBC 105:2025)", eq:"=", val:`${ancBeamText} (${r.beamAncPass?"OK":"FAIL"})`, note:"NBC Cl. 4.4.2 & 4.2.1(a)", bold:true, status:r.beamAncPass?"ok":"fail", spacer:true},
       {lbl:`Column Bar Dev. Length (Ø${r.maxColBar} mm)`, eq:"=", val:`Ld,t = ${f(r.LdColT,0)} mm | Ld,c = ${f(r.LdColC,0)} mm`, note:`Lap ≥ ${f(r.lapCol50,0)} mm (1.3Ld=${f(r.lapColAll,0)})`},
-      {lbl:"Confining Stirrups Provided", eq:"=", val:`${p.stirrupConfig}: Ø${p.tieDia} @ ${p.stirrupEnd}/${p.stirrupMid} mm c/c`, note:`Max end ≤ ${f(r.maxConfSpacing,0)} mm, Lo ≥ ${f(r.confZoneLen,0)} mm`, bold:true, status:r.stirrupPass?"ok":"fail"},
+      {lbl:"Confining Stirrups Provided", eq:"=", val:`${p.stirrupConfig}: Ø${p.tieDia} @ ${p.stirrupEnd}/${p.stirrupMid} mm c/c`, note:`Tie ≥ Ø${r.minTieDia}, End ≤ ${f(r.maxConfSpacing,0)} mm, Lo ≥ ${f(r.confZoneLen,0)} mm`, bold:true, status:r.stirrupPass?"ok":"fail"},
       {lbl:"Final Dimensional & Anchorage Check", eq:"=", val:r.overallPass ? "OK — PASS" : "CHECK / REVISE", note:meta.refShort, bold:true, status:r.overallPass?"ok":"fail"}
     ];
 
@@ -407,6 +429,9 @@
 
       ["g", "2. Provided Longitudinal Reinforcement"],
       ["n_bars", "Minimum Number of Longitudinal Bars", `Rectangular ≥ 8 bars; Circular ≥ 6 bars (${isCirc?"Circular":"Rectangular"} provided = ${r.totalBars})`, `${r.totalBars} bars (${r.barCountPass?"OK":"FAIL < "+r.minBarsReq})`, "NBC 105:2025 Cl. 4.2", r.barCountPass ? "" : "key"],
+      ...(r.hasEtabsReq ? [
+        ["As,req", "ETABS Required Longitudinal Steel", `Input = ${p.reqAsUnit === "%" ? `${f(p.reqAsRaw,2)}% of Ag` : `${f(p.reqAsRaw,1)} mm²`} (Target ≥ max(As,req, As,min))`, `${f(r.AsReqEtabs,2)} mm² (${f(r.pReqEtabs,2)}%)`, r.etabsPass ? "ETABS OK" : "FAIL (< As,req)", r.etabsPass ? "" : "key"]
+      ] : []),
       ["As,prov", "Total Provided Rebar Area", r.rebarText, `${f(r.AsProv,2)} mm²`, "Rebar schedule"],
       ["p%", "Provided Steel Percentage", `100 × As,prov / Ag where Ag = ${agFormula}`, `${f(r.pProv,2)}% (${r.steelPass?"OK":"Check"})`, "IS 456 Cl. 26.5.3.1"],
       ["As,min", "Minimum Longitudinal Steel (0.8%)", `0.008 × Ag = 0.008 × ${f(r.AgProv,0)}`, `${f(r.AsMin,1)} mm²`, "IS 456 Cl. 26.5.3.1"],
@@ -465,7 +490,16 @@
     const r = computeCol(p);
     lastCol = { p, r };
 
-    $("colAsProvShow").textContent = `${f(r.AsProv, 2)} mm² (${f(r.pProv, 2)}% · ${r.totalBars} bars)`;
+    const targetPct = r.AgProv > 0 ? (r.targetAs / r.AgProv) * 100 : 0;
+    if($("colTargetAsMeta")){
+      $("colTargetAsMeta").textContent = r.hasEtabsReq
+        ? `Target A_s: ${f(r.targetAs, 0)} mm² (${f(targetPct, 2)}% · ETABS ${r.AsReqEtabs >= r.AsMin ? "governs" : "< 0.8% min"})`
+        : `Target A_s: ${f(r.AsMin, 0)} mm² (0.80% min)`;
+    }
+
+    $("colAsProvShow").textContent = r.hasEtabsReq
+      ? `${f(r.AsProv, 2)} mm² (${f(r.pProv, 2)}%) · ${r.etabsPass ? "≥ ETABS OK" : "< ETABS FAIL"}`
+      : `${f(r.AsProv, 2)} mm² (${f(r.pProv, 2)}% · ${r.totalBars} bars)`;
     $("colSizeShow").textContent = isCirc
       ? (p.unit === "in" ? `Ø${p.dRaw}" Circ.` : `Ø${f(p.DMm, 0)} mm Circ.`)
       : (p.unit === "in" ? `${p.wRaw}" × ${p.dRaw}"` : `${f(p.bMm, 0)} × ${f(p.DMm, 0)} mm`);
@@ -496,7 +530,17 @@
     const steelEl = $("chkSteelVal");
     steelEl.textContent = `${f(r.pProv, 2)}% (${r.steelPass ? "OK" : "CHECK"})`;
     steelEl.className = `mc-val ${r.steelPass ? "ok" : "fail"}`;
-    $("chkSteelSub").textContent = r.pProv < 0.8 ? "Below 0.8% min (IS 456 Cl. 26.5.3.1)" : (r.pProv > 4.0 ? "Above 4.0% practical lap limit" : "Within 0.8% – 4.0% (IS 456 Cl. 26.5.3.1)");
+    if(r.hasEtabsReq && !r.etabsPass){
+      $("chkSteelSub").textContent = `Below ETABS req ${f(r.AsReqEtabs, 0)} mm² (${f(r.pReqEtabs, 2)}%)`;
+    } else if(r.pProv < 0.8){
+      $("chkSteelSub").textContent = "Below 0.8% min (IS 456 Cl. 26.5.3.1)";
+    } else if(r.pProv > 4.0){
+      $("chkSteelSub").textContent = "Above 4.0% practical lap limit";
+    } else if(r.hasEtabsReq){
+      $("chkSteelSub").textContent = `≥ ETABS ${f(r.AsReqEtabs, 0)} mm² (${f(r.pReqEtabs, 2)}%) · Within 0.8%–4.0%`;
+    } else {
+      $("chkSteelSub").textContent = "Within 0.8% – 4.0% (IS 456 Cl. 26.5.3.1)";
+    }
 
     const ancBeamEl = $("chkAncBeamVal");
     ancBeamEl.textContent = p.jointType === "exterior"
@@ -515,7 +559,7 @@
     const stirEl = $("chkStirrupVal");
     stirEl.textContent = `Ø${p.tieDia} @ ${p.stirrupEnd}/${p.stirrupMid} (${r.stirrupPass ? "OK" : "FAIL"})`;
     stirEl.className = `mc-val ${r.stirrupPass ? "ok" : "fail"}`;
-    $("chkStirrupSub").textContent = `End ≤ ${f(r.maxConfSpacing,0)} mm (Lo ≥ ${f(r.confZoneLen,0)} mm) · NBC 105:2025 Cl. 4.2.2`;
+    $("chkStirrupSub").textContent = `Tie ≥ Ø${r.minTieDia} · End ≤ ${f(r.maxConfSpacing,0)} mm (Lo ≥ ${f(r.confZoneLen,0)} mm) · NBC 105:2025 Cl. 4.2.2`;
 
     const ovEl = $("chkOverallVal");
     ovEl.textContent = r.overallPass ? "OK — PASS" : "CHECK / REVISE";
@@ -524,9 +568,330 @@
       ? "All dimensional, bar count, anchorage & stirrup checks pass"
       : "One or more code limits require revision";
 
+    renderRebarSuggestions(p, r);
+    renderPossibleStirrups(p, r);
     renderScheduleTables();
     renderColReport(p, r);
     renderColSheet(p, r);
+  }
+
+  function applyRebarArrangement(opt){
+    if(!opt || !opt.counts) return;
+    REBAR_DIAS.forEach(d => {
+      const inp = document.querySelector(`.rebar-qty[data-dia="${d}"]`);
+      if(inp) inp.value = String(opt.counts[d] || 0);
+    });
+    updateCol();
+    showColToast(`Applied ${opt.label} (${f(opt.as, 1)} mm², ${f(opt.pct, 2)}%).`);
+  }
+
+  function generateRebarArrangements(p, r){
+    const isCirc = p.shape === "circular";
+    const minBars = r.minBarsReq;
+    const targetAs = r.targetAs;
+    const asMax = r.AsMax;
+    const ag = r.AgProv;
+    if(!(targetAs > 0) || !(ag > 0) || targetAs > asMax + 1e-6) return [];
+
+    const candidates = new Map();
+    const areaOf = d => (Math.PI * d * d) / 4;
+
+    const addCandidate = (counts, maxDia, minClear, layoutHint, isUniform, totalBars) => {
+      if(totalBars < minBars || totalBars > 24) return;
+      if(minClear < Math.max(40, maxDia)) return;
+      let as = 0;
+      const parts = [];
+      REBAR_DIAS.forEach(d => {
+        const q = counts[d] || 0;
+        if(q > 0){
+          as += q * areaOf(d);
+          parts.push(`${q}-Ø${d}`);
+        }
+      });
+      if(as < targetAs - 1e-6 || as > asMax + 1e-6) return;
+      const key = REBAR_DIAS.map(d => counts[d] || 0).join(":");
+      const pct = (as / ag) * 100;
+      const excessPct = ((as - targetAs) / targetAs) * 100;
+      const score = excessPct
+        + (isUniform ? 0 : 1.8)
+        + Math.max(0, totalBars - 12) * 0.18
+        + (maxDia >= 36 ? 1.5 : 0);
+
+      const prev = candidates.get(key);
+      if(!prev || score < prev.score || (score === prev.score && minClear > prev.minClear)){
+        candidates.set(key, {
+          counts,
+          label: parts.join(" + "),
+          as,
+          pct,
+          totalBars,
+          maxDia,
+          minClear,
+          layoutHint,
+          isUniform,
+          excessPct,
+          score
+        });
+      }
+    };
+
+    if(isCirc){
+      const circCounts = [6, 8, 10, 12, 14, 16, 18, 20, 24];
+      const circClear = (n, d1, n2, d2) => {
+        const maxD = Math.max(d1, d2 || 0);
+        const dCore = p.DMm - 2 * p.cover - 2 * p.tieDia - maxD;
+        if(dCore < 80) return -1;
+        const avgD = n2 > 0 ? ((n - n2) * d1 + n2 * d2) / n : d1;
+        return (Math.PI * dCore) / n - avgD;
+      };
+
+      // Uniform circular bars
+      SUGGEST_DIAS.forEach(d => {
+        circCounts.forEach(n => {
+          const mc = circClear(n, d, 0, 0);
+          addCandidate({ [d]: n }, d, mc, `${n} bars around ring · gap ${Math.round(mc)} mm`, true, n);
+        });
+      });
+
+      // Symmetric alternating pairs
+      for(let i = 0; i < SUGGEST_DIAS.length; i++){
+        for(let j = i + 1; j < SUGGEST_DIAS.length; j++){
+          const d1 = SUGGEST_DIAS[i];
+          const d2 = SUGGEST_DIAS[j];
+          if(d1 / d2 > 1.75) continue;
+          const pairs = [
+            [4, 4], [6, 6], [8, 8], [10, 10], [12, 12],
+            [4, 8], [8, 4], [6, 12], [12, 6]
+          ];
+          pairs.forEach(([n1, n2]) => {
+            const n = n1 + n2;
+            const mc = circClear(n, d1, n2, d2);
+            addCandidate({ [d1]: n1, [d2]: n2 }, d1, mc, `Symmetric ring (${n} bars) · gap ${Math.round(mc)} mm`, false, n);
+          });
+        }
+      }
+    } else {
+      const isSquare = Math.abs(p.bMm - p.DMm) < 1;
+      const bLeD = p.bMm <= p.DMm;
+
+      const validFaceSplits = [];
+      for(let nx = 0; nx <= 5; nx++){
+        for(let ny = 0; ny <= 5; ny++){
+          const n = 4 + 2 * nx + 2 * ny;
+          if(n < minBars || n > 24) continue;
+          if(isSquare && nx !== ny) continue;
+          if(!isSquare){
+            if(bLeD && nx > ny) continue;
+            if(!bLeD && ny > nx) continue;
+          }
+          validFaceSplits.push({ nx, ny, n });
+        }
+      }
+
+      const rectClear = (nx, ny, dCorner, dSideX, dSideY) => {
+        const maxD = Math.max(dCorner, dSideX, dSideY);
+        const bCore = p.bMm - 2 * p.cover - 2 * p.tieDia - maxD;
+        const dCore = p.DMm - 2 * p.cover - 2 * p.tieDia - maxD;
+        if(bCore < 80 || dCore < 80) return -1;
+        const gapX = nx === 0 ? (bCore - dCorner) : (bCore / (nx + 1) - Math.max((dCorner + dSideX) / 2, dSideX));
+        const gapY = ny === 0 ? (dCore - dCorner) : (dCore / (ny + 1) - Math.max((dCorner + dSideY) / 2, dSideY));
+        return Math.min(gapX, gapY);
+      };
+
+      // Uniform rectangular bars (pick best nx/ny split per N)
+      SUGGEST_DIAS.forEach(d => {
+        const bestByN = new Map();
+        validFaceSplits.forEach(({ nx, ny, n }) => {
+          const mc = rectClear(nx, ny, d, d, d);
+          const cur = bestByN.get(n);
+          if(!cur || mc > cur.mc) bestByN.set(n, { nx, ny, mc });
+        });
+        bestByN.forEach(({ nx, ny, mc }, n) => {
+          const hint = nx === ny
+            ? `${nx + 2} bars/face · gap ${Math.round(mc)} mm`
+            : `${nx + 2}×${ny + 2} face grid · gap ${Math.round(mc)} mm`;
+          addCandidate({ [d]: n }, d, mc, hint, true, n);
+        });
+      });
+
+      // Symmetric 2-size mixes
+      for(let i = 0; i < SUGGEST_DIAS.length; i++){
+        for(let j = i + 1; j < SUGGEST_DIAS.length; j++){
+          const d1 = SUGGEST_DIAS[i];
+          const d2 = SUGGEST_DIAS[j];
+          if(d1 / d2 > 1.75) continue;
+
+          // Pattern A: 4 corners d1 + remaining side bars d2
+          const bestCornerByN = new Map();
+          validFaceSplits.forEach(({ nx, ny, n }) => {
+            const mc = rectClear(nx, ny, d1, nx > 0 ? d2 : d1, ny > 0 ? d2 : d1);
+            const cur = bestCornerByN.get(n);
+            if(!cur || mc > cur.mc) bestCornerByN.set(n, { nx, ny, mc });
+          });
+          bestCornerByN.forEach(({ nx, ny, mc }, n) => {
+            addCandidate(
+              { [d1]: 4, [d2]: n - 4 },
+              d1,
+              mc,
+              `4 corners Ø${d1} + ${n - 4} side Ø${d2} · gap ${Math.round(mc)} mm`,
+              false,
+              n
+            );
+          });
+
+          // Pattern B: Non-square faces (corners + long-face side bars d1, short-face side bars d2)
+          if(!isSquare){
+            validFaceSplits.forEach(({ nx, ny, n }) => {
+              if(nx > 0 && ny > 0){
+                const n1 = 4 + 2 * ny;
+                const n2 = 2 * nx;
+                const mc = rectClear(nx, ny, d1, d2, d1);
+                addCandidate(
+                  { [d1]: n1, [d2]: n2 },
+                  d1,
+                  mc,
+                  `${ny + 2}/depth face Ø${d1} + ${n2} width-side Ø${d2}`,
+                  false,
+                  n
+                );
+              }
+            });
+          } else {
+            // Pattern C (Square): 4 corners + 4 mid-face bars d1 (total 8-Ød1) + 8 symmetric side bars d2 (16 bars total)
+            const mc16 = rectClear(3, 3, d1, d2, d2);
+            addCandidate({ [d1]: 8, [d2]: 8 }, d1, mc16, `4 corners+4 mid Ø${d1} + 8 side Ø${d2}`, false, 16);
+          }
+        }
+      }
+    }
+
+    return Array.from(candidates.values())
+      .sort((a, b) => a.score - b.score || a.as - b.as || a.totalBars - b.totalBars)
+      .slice(0, 6);
+  }
+
+  function renderRebarSuggestions(p, r){
+    const metaEl = $("colRebarSuggestMeta");
+    const listEl = $("colRebarSuggestList");
+    const autoBtn = $("colAutoRebarBtn");
+    if(!metaEl || !listEl) return;
+
+    const targetPct = r.AgProv > 0 ? (r.targetAs / r.AgProv) * 100 : 0;
+    if(r.targetAs > r.AsMax + 1e-6){
+      lastSuggestions = [];
+      if(autoBtn) autoBtn.disabled = true;
+      metaEl.textContent = `Exceeds 4.0% max (${f(r.AsMax, 0)} mm²)`;
+      listEl.innerHTML = `<div class="ps-warn-msg">Target A<sub>s</sub> (${f(r.targetAs, 0)} mm² = ${f(targetPct, 2)}%) exceeds the 4.0% maximum code limit (${f(r.AsMax, 0)} mm²). Increase column dimensions or concrete grade f<sub>ck</sub>.</div>`;
+      return;
+    }
+
+    const opts = generateRebarArrangements(p, r);
+    lastSuggestions = opts;
+    if(autoBtn) autoBtn.disabled = opts.length === 0;
+
+    if(opts.length === 0){
+      metaEl.textContent = `Req ≥ ${f(r.targetAs, 0)} mm²`;
+      listEl.innerHTML = `<div class="ps-warn-msg">No constructible bar layout fits within the core perimeter with ≥ 40 mm clear spacing and ≤ 4.0% steel. Increase column size or use a larger section.</div>`;
+      return;
+    }
+
+    metaEl.textContent = `${r.hasEtabsReq ? "ETABS" : "Min 0.8%"} ≥ ${f(r.targetAs, 0)} mm² (${f(targetPct, 2)}%)`;
+
+    listEl.innerHTML = opts.map((o, idx) => {
+      const isAct = REBAR_DIAS.every(d => (p.rebarCounts[d] || 0) === (o.counts[d] || 0));
+      const bestTag = idx === 0 ? "Best fit · " : "";
+      return `<button type="button" class="ps-opt rb-opt${isAct ? " active" : ""}" data-rb-idx="${idx}">`
+        + `<span class="ps-opt-stack">`
+        + `<span class="ps-opt-main">${esc(o.label)}</span>`
+        + `<span class="ps-opt-hint">${esc(bestTag + o.layoutHint)}</span>`
+        + `</span>`
+        + `<span class="ps-opt-sub">${f(o.as, 0)} mm² (${f(o.pct, 2)}%)</span>`
+        + `</button>`;
+    }).join("");
+
+    listEl.querySelectorAll(".rb-opt").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const o = opts[+btn.getAttribute("data-rb-idx")];
+        if(o) applyRebarArrangement(o);
+      });
+    });
+  }
+
+  function renderPossibleStirrups(p, r){
+    const metaEl = $("colPossibleStirrupsMeta");
+    const listEl = $("colPossibleStirrups");
+    if(!metaEl || !listEl) return;
+
+    const isCirc = p.shape === "circular";
+    const tieDia = r.minTieDia;
+    const altDia = tieDia === 8 ? 10 : 12;
+    const recEnd = Math.max(50, Math.min(100, Math.floor(r.maxConfSpacing / 25) * 25 || 75));
+    const recMid = Math.max(recEnd, Math.min(300, Math.floor(r.maxMidSpacing / 25) * 25 || 150));
+
+    metaEl.textContent = `${r.totalBars} bars · Min Ø${tieDia} · End ≤ ${f(r.maxConfSpacing, 0)} mm`;
+
+    let opts = [];
+    if(isCirc){
+      opts = [
+        { config: "Circular Hoops", title: "Circular Closed Hoops", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "Helical / Spiral", title: "Helical / Spiral Ties", tie: tieDia, end: Math.min(75, recEnd), mid: Math.min(75, recEnd) },
+        { config: "Circular + Ties", title: "Circular + Cross Ties", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "Circular Hoops", title: `Circular Closed Hoops (Ø${altDia})`, tie: altDia, end: recEnd, mid: recMid }
+      ];
+    } else if(r.totalBars <= 4){
+      opts = [
+        { config: "2L", title: "2-Legged Closed Stirrups (4 bars)", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "2L", title: `2-Legged Closed (Ø${altDia})`, tie: altDia, end: recEnd, mid: recMid }
+      ];
+    } else if(r.totalBars <= 6){
+      opts = [
+        { config: "3L", title: "3-Legged (2L + 1 Cross Tie)", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "2L + Ties", title: "2-Legged + Internal Cross Ties", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "4L", title: "4-Legged Closed Stirrups", tie: tieDia, end: recEnd, mid: recMid }
+      ];
+    } else if(r.totalBars <= 8){
+      opts = [
+        { config: "2L + Diamond", title: "2-Legged + Diamond Tie (8 bars)", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "4L", title: "4-Legged Closed Stirrups", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "2L + Ties", title: "2-Legged + Internal Cross Ties", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "2L + Diamond", title: `2-Legged + Diamond (Ø${altDia})`, tie: altDia, end: recEnd, mid: recMid }
+      ];
+    } else if(r.totalBars <= 12){
+      opts = [
+        { config: "4L", title: "4-Legged Closed Stirrups (8–12 bars)", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "4L + Ties", title: "4-Legged + Cross Ties", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "2L + Ties", title: "2-Legged + Internal Cross Ties", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "2L + Octagonal", title: "2-Legged + Octagonal / Dual Ties", tie: tieDia, end: recEnd, mid: recMid }
+      ];
+    } else {
+      opts = [
+        { config: "6L", title: "6-Legged Overlapping Closed (16+ bars)", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "4L + Ties", title: "4-Legged + Internal Cross Ties", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "2L + Octagonal", title: "2-Legged + Octagonal / Dual Ties", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "2L + Ties", title: "2-Legged + Internal Cross Ties", tie: altDia, end: recEnd, mid: recMid }
+      ];
+    }
+
+    listEl.innerHTML = opts.map((o, idx) => {
+      const isAct = p.stirrupConfig === o.config && p.tieDia === o.tie && p.stirrupEnd === o.end && p.stirrupMid === o.mid;
+      return `<button type="button" class="ps-opt${isAct ? " active" : ""}" data-ps-idx="${idx}">`
+        + `<span class="ps-opt-main">${esc(o.title)}</span>`
+        + `<span class="ps-opt-sub">Ø${o.tie} @ ${o.end}/${o.mid} mm</span>`
+        + `</button>`;
+    }).join("");
+
+    listEl.querySelectorAll(".ps-opt").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const o = opts[+btn.getAttribute("data-ps-idx")];
+        if(!o) return;
+        if($("colStirrupConfig")) $("colStirrupConfig").value = o.config;
+        if($("colTieDia")) $("colTieDia").value = o.tie;
+        if($("colStirrupEnd")) $("colStirrupEnd").value = o.end;
+        if($("colStirrupMid")) $("colStirrupMid").value = o.mid;
+        updateCol();
+        showColToast(`Applied ${o.config}: Ø${o.tie} @ ${o.end}/${o.mid} mm c/c.`);
+      });
+    });
   }
 
   function fitText(ctx, text, maxWidth){
@@ -787,6 +1152,7 @@
       `Column shape = ${isCirc ? "Circular" : "Rectangular"}; Largest beam bar db = ${p.db} mm; Min dim required = ${f(r.reqMinDim,0)} mm`,
       `Provided size = ${isCirc ? `Ø${f(p.DMm,1)} mm` : `${f(p.bMm,1)} x ${f(p.DMm,1)} mm`}; b/D = ${f(r.ratio,3)} (${r.dimPass && r.ratioPass ? "OK" : "FAIL"})`,
       `Min. Longitudinal Bars = ${r.totalBars} bars (min ${r.minBarsReq}) — ${r.barCountPass ? "OK" : "FAIL"}`,
+      ...(r.hasEtabsReq ? [`ETABS Required As,req = ${f(r.AsReqEtabs,2)} mm² (${f(r.pReqEtabs,2)}%) — ${r.etabsPass ? "OK" : "FAIL"}`] : []),
       `Provided Steel As,prov = ${f(r.AsProv,2)} mm² (${f(r.pProv,2)}%) [${r.rebarText}]`,
       beamAncLine,
       `Column Bar Dev. Length (Ø${r.maxColBar} mm): Ld,t=${f(r.LdColT,0)} mm, Ld,c=${f(r.LdColC,0)} mm, Lap=${f(r.lapCol50,0)}/${f(r.lapColAll,0)} mm`,
@@ -836,9 +1202,21 @@
       updateCol();
     });
 
+    $("colShape")?.addEventListener("change", () => {
+      const sh = $("colShape").value;
+      const cfg = $("colStirrupConfig")?.value || "";
+      const isCircCfg = cfg.startsWith("Circular") || cfg.startsWith("Helical");
+      if(sh === "circular" && !isCircCfg && $("colStirrupConfig")){
+        $("colStirrupConfig").value = "Circular Hoops";
+      } else if(sh === "rectangular" && isCircCfg && $("colStirrupConfig")){
+        $("colStirrupConfig").value = "2L + Ties";
+      }
+      updateCol();
+    });
+
     const inputIds = [
-      "colProjectTitle", "colDb", "colShape", "colWidth", "colDepth", "colCover", "colTieDia", "colJointType",
-      "colFck", "colFy", "colStirrupConfig", "colStirrupEnd", "colStirrupMid"
+      "colProjectTitle", "colDb", "colWidth", "colDepth", "colCover", "colTieDia", "colJointType",
+      "colFck", "colFy", "colReqAs", "colReqAsUnit", "colStirrupConfig", "colStirrupEnd", "colStirrupMid"
     ];
     inputIds.forEach(id => {
       const el = $(id);
@@ -850,6 +1228,13 @@
     document.querySelectorAll(".rebar-qty").forEach(inp => {
       inp.addEventListener("input", updateCol);
       inp.addEventListener("change", updateCol);
+    });
+    $("colAutoRebarBtn")?.addEventListener("click", () => {
+      if(lastSuggestions.length > 0){
+        applyRebarArrangement(lastSuggestions[0]);
+      } else {
+        showColToast("No valid rebar arrangement fits the current target As and section dimensions.");
+      }
     });
 
     // Schedule controls
@@ -940,6 +1325,98 @@
 
     updateCol();
   }
+
+  function getState(){
+    const rebarCounts = {};
+    REBAR_DIAS.forEach(d => {
+      const inp = document.querySelector(`.rebar-qty[data-dia="${d}"]`);
+      rebarCounts[d] = Math.max(0, Math.floor(+(inp?.value || 0)));
+    });
+    return {
+      codeMode,
+      colProjectTitle: $("colProjectTitle")?.value || "",
+      colShape: $("colShape")?.value || "rectangular",
+      colDimUnit: $("colDimUnit")?.value || "mm",
+      colWidth: $("colWidth")?.value || "450",
+      colDepth: $("colDepth")?.value || "450",
+      colCover: $("colCover")?.value || "40",
+      colDb: $("colDb")?.value || "16",
+      colTieDia: $("colTieDia")?.value || "8",
+      colJointType: $("colJointType")?.value || "exterior",
+      colFck: $("colFck")?.value || "20",
+      colFy: $("colFy")?.value || "500",
+      colReqAs: $("colReqAs")?.value || "",
+      colReqAsUnit: $("colReqAsUnit")?.value || "mm2",
+      colStirrupConfig: $("colStirrupConfig")?.value || "2L + Ties",
+      colStirrupEnd: $("colStirrupEnd")?.value || "100",
+      colStirrupMid: $("colStirrupMid")?.value || "150",
+      rebarCounts,
+      schedule: JSON.parse(JSON.stringify(schedule))
+    };
+  }
+
+  function setState(st){
+    if(!st || typeof st !== "object") return;
+    if(st.codeMode){
+      codeMode = st.codeMode;
+      document.querySelectorAll(".seg-btn[data-code]").forEach(b => b.classList.toggle("active", b.getAttribute("data-code") === codeMode));
+    }
+    const mapIds = [
+      "colProjectTitle", "colShape", "colDimUnit", "colWidth", "colDepth", "colCover",
+      "colDb", "colTieDia", "colJointType", "colFck", "colFy", "colReqAs",
+      "colReqAsUnit", "colStirrupConfig", "colStirrupEnd", "colStirrupMid"
+    ];
+    mapIds.forEach(id => {
+      if($(id) && st[id] !== undefined && st[id] !== null) $(id).value = String(st[id]);
+    });
+    if(st.rebarCounts && typeof st.rebarCounts === "object"){
+      REBAR_DIAS.forEach(d => {
+        const inp = document.querySelector(`.rebar-qty[data-dia="${d}"]`);
+        if(inp) inp.value = String(Math.max(0, Math.floor(+(st.rebarCounts[d] || 0))));
+      });
+    }
+    if(st.schedule && Array.isArray(st.schedule.cols) && Array.isArray(st.schedule.floors)){
+      schedule.cols = st.schedule.cols.slice(0, 20);
+      schedule.floors = st.schedule.floors.slice(0, 30);
+      schedule.selectedCol = Math.min(Number(st.schedule.selectedCol) || 0, Math.max(0, schedule.cols.length - 1));
+      schedule.selectedFloor = Math.min(Number(st.schedule.selectedFloor) || 0, Math.max(0, schedule.floors.length - 1));
+      schedule.cells = (st.schedule.cells && typeof st.schedule.cells === "object") ? { ...st.schedule.cells } : {};
+      renderScheduleDropdowns();
+    }
+    updateCol();
+  }
+
+  function resetState(){
+    schedule.cols = ["C1", "C2"];
+    schedule.floors = ["Foundation – GF", "GF – 1F", "1F – 2F"];
+    schedule.selectedCol = 0;
+    schedule.selectedFloor = 0;
+    schedule.cells = {};
+    seedDefaultSchedule();
+    renderScheduleDropdowns();
+    setState({
+      codeMode: "both",
+      colProjectTitle: "",
+      colShape: "rectangular",
+      colDimUnit: "mm",
+      colWidth: "450",
+      colDepth: "450",
+      colCover: "40",
+      colDb: "16",
+      colTieDia: "8",
+      colJointType: "exterior",
+      colFck: "20",
+      colFy: "500",
+      colReqAs: "",
+      colReqAsUnit: "mm2",
+      colStirrupConfig: "2L + Ties",
+      colStirrupEnd: "100",
+      colStirrupMid: "150",
+      rebarCounts: { 40:0, 36:0, 32:0, 28:0, 25:0, 20:4, 16:4, 12:0, 10:0, 8:0 }
+    });
+  }
+
+  window.ColumnCalc = { getState, setState, resetState };
 
   initColumn();
 })();

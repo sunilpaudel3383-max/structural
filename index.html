@@ -15,7 +15,10 @@
       <a href="#home" id="navHome" data-route="seismic">Home</a>
       <a class="nav-link active" id="seismicMenuBtn" href="#calculator" data-route="seismic">Seismic Calculator</a>
       <a class="nav-link" id="columnMenuBtn" href="#column" data-route="column">Column</a>
+      <a class="nav-link" id="slabMenuBtn" href="#slab" data-route="slab">Slab</a>
       <a class="nav-link" id="footingMenuBtn" href="#footing" data-route="footing">Footing</a>
+      <a class="nav-link" id="foundationMenuBtn" href="#foundation" data-route="foundation">Foundation</a>
+      <a class="nav-link" id="windMenuBtn" href="#wind" data-route="wind">Wind Load</a>
     </nav>
   </div>
 </header>
@@ -379,12 +382,44 @@
 
           <section class="panel" aria-labelledby="h-col-rebar">
             <h2 id="h-col-rebar">Longitudinal rebar &amp; stirrups provided</h2>
+            <div class="etabs-req-box">
+              <div class="row2" style="align-items:end">
+                <div class="field">
+                  <label for="colReqAs">ETABS Required Rebar (A<sub>s,req</sub>)</label>
+                  <input type="number" id="colReqAs" min="0" step="50" placeholder="e.g. 3200">
+                </div>
+                <div class="field">
+                  <label for="colReqAsUnit">ETABS Input Unit</label>
+                  <select id="colReqAsUnit">
+                    <option value="mm2" selected>Area (mm²)</option>
+                    <option value="%">Steel Ratio (% of A_g)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="etabs-req-actions">
+                <span class="etabs-req-target" id="colTargetAsMeta">Target A<sub>s</sub>: min 0.8% of A<sub>g</sub></span>
+                <button class="btn ghost btn-sm" id="colAutoRebarBtn" type="button">Auto-Fill Best</button>
+              </div>
+            </div>
+
+            <div class="possible-stirrups-box" id="colRebarSuggestBox" style="margin-top:0;margin-bottom:12px">
+              <div class="ps-head">
+                <span class="ps-title">Suggested rebar arrangements</span>
+                <span class="ps-meta" id="colRebarSuggestMeta"></span>
+              </div>
+              <div class="ps-list" id="colRebarSuggestList"></div>
+            </div>
+
             <div class="rebar-table-wrap">
               <table class="rebar-input-table">
                 <thead>
                   <tr><th>Bar dia.</th><th>Numbers</th><th>Single area</th><th style="text-align:right">Total area</th></tr>
                 </thead>
                 <tbody>
+                  <tr><td>40 mm</td><td><input type="number" class="rebar-qty" data-dia="40" min="0" step="1" value="0"></td><td>1256.64 mm²</td><td class="rebar-sub" id="rbArea40">0.00</td></tr>
+                  <tr><td>36 mm</td><td><input type="number" class="rebar-qty" data-dia="36" min="0" step="1" value="0"></td><td>1017.88 mm²</td><td class="rebar-sub" id="rbArea36">0.00</td></tr>
+                  <tr><td>32 mm</td><td><input type="number" class="rebar-qty" data-dia="32" min="0" step="1" value="0"></td><td>804.25 mm²</td><td class="rebar-sub" id="rbArea32">0.00</td></tr>
+                  <tr><td>28 mm</td><td><input type="number" class="rebar-qty" data-dia="28" min="0" step="1" value="0"></td><td>615.75 mm²</td><td class="rebar-sub" id="rbArea28">0.00</td></tr>
                   <tr><td>25 mm</td><td><input type="number" class="rebar-qty" data-dia="25" min="0" step="1" value="0"></td><td>490.87 mm²</td><td class="rebar-sub" id="rbArea25">0.00</td></tr>
                   <tr><td>20 mm</td><td><input type="number" class="rebar-qty" data-dia="20" min="0" step="1" value="8"></td><td>314.16 mm²</td><td class="rebar-sub" id="rbArea20">2513.27</td></tr>
                   <tr><td>16 mm</td><td><input type="number" class="rebar-qty" data-dia="16" min="0" step="1" value="4"></td><td>201.06 mm²</td><td class="rebar-sub" id="rbArea16">804.25</td></tr>
@@ -402,10 +437,21 @@
             <div class="field">
               <label for="colStirrupConfig">Stirrup / tie arrangement</label>
               <select id="colStirrupConfig">
-                <option value="2L + Ties">2-Legged + Internal Ties</option>
-                <option value="4L">4-Legged Closed Stirrups</option>
-                <option value="2L + Diamond">2-Legged + Diamond Tie</option>
-                <option value="2L">2-Legged Stirrups</option>
+                <optgroup label="Rectangular / Square Column">
+                  <option value="2L + Ties">2-Legged + Internal Cross Ties</option>
+                  <option value="4L">4-Legged Closed Stirrups</option>
+                  <option value="2L + Diamond">2-Legged + Diamond Tie</option>
+                  <option value="3L">3-Legged (2L + 1 Cross Tie)</option>
+                  <option value="4L + Ties">4-Legged + Internal Cross Ties</option>
+                  <option value="6L">6-Legged Overlapping Closed Stirrups</option>
+                  <option value="2L + Octagonal">2-Legged + Octagonal / Dual Ties</option>
+                  <option value="2L">2-Legged Outer Closed Stirrups</option>
+                </optgroup>
+                <optgroup label="Circular Column">
+                  <option value="Circular Hoops">Circular Closed Hoops</option>
+                  <option value="Helical / Spiral">Continuous Helical / Spiral Ties</option>
+                  <option value="Circular + Ties">Circular Hoops + Internal Cross Ties</option>
+                </optgroup>
               </select>
             </div>
             <div class="row2">
@@ -417,6 +463,14 @@
                 <label for="colStirrupMid">Mid-zone spacing (mm c/c)</label>
                 <input type="number" id="colStirrupMid" step="10" min="50" max="350" value="150">
               </div>
+            </div>
+
+            <div class="possible-stirrups-box" id="colPossibleStirrupsBox">
+              <div class="ps-head">
+                <span class="ps-title">Possible stirrups</span>
+                <span class="ps-meta" id="colPossibleStirrupsMeta"></span>
+              </div>
+              <div class="ps-list" id="colPossibleStirrups"></div>
             </div>
           </section>
         </aside>
@@ -457,7 +511,7 @@
                 <div class="mc-sub" id="chkMinBarsSub">NBC 105:2025 Cl. 4.2</div>
               </div>
               <div class="metric-cell">
-                <div class="mc-label">Provided Steel Ratio (p%)</div>
+                <div class="mc-label">Provided Steel Ratio (p%) &amp; ETABS Check</div>
                 <div class="mc-val" id="chkSteelVal">–</div>
                 <div class="mc-sub" id="chkSteelSub">0.8% – 4.0% (IS 456 Cl. 26.5.3.1)</div>
               </div>
@@ -590,6 +644,321 @@
           </section>
         </main>
       </div>
+    </div>
+  </section>
+</div>
+
+<div id="page-slab" class="page-view" hidden>
+  <section class="hero hero-compact" id="slab-top">
+    <img
+      class="hero-bg"
+      src="/src/assets/images/structural_frame_hero_1796045458216.jpg"
+      alt="Reinforced concrete residential building slab and beam framing"
+      referrerpolicy="no-referrer"
+      onerror="this.style.display='none'"
+    >
+    <div class="hero-scrim" aria-hidden="true"></div>
+    <div class="container hero-in">
+      <p class="eyebrow">Residential Slab Design · IS 456:2000 &amp; IS 875 (Part 2)</p>
+      <h1>Residential RC Slab Design Calculator</h1>
+      <p class="lead">Design one-way, two-way (Table 26 &amp; 27), and cantilever residential slabs per IS 456:2000 with span-to-depth deflection control (Fig. 4), Annex G reinforcement, corner torsion mesh, one-way shear, and a multi-panel building schedule.</p>
+    </div>
+  </section>
+
+  <section class="section" id="slab-calculator">
+    <div class="container fdn-container">
+      <div class="grid">
+        <aside>
+          <section class="panel" aria-labelledby="h-slab-mat">
+            <h2 id="h-slab-mat">Materials &amp; Rebar Detailing (IS 456:2000)</h2>
+            <div class="field">
+              <label for="slabProjectTitle">Project / floor label (for report)</label>
+              <input type="text" id="slabProjectTitle" placeholder="e.g. 1st Floor Slab — Residence">
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="slabFck">Concrete f<sub>ck</sub> (N/mm²)</label>
+                <input type="number" id="slabFck" step="5" min="15" max="50" value="20">
+              </div>
+              <div class="field">
+                <label for="slabFy">Steel grade f<sub>y</sub> (N/mm²)</label>
+                <input type="number" id="slabFy" step="5" min="250" max="600" value="500">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="slabCover">Clear cover (mm, Cl. 26.4.2)</label>
+                <input type="number" id="slabCover" step="5" min="15" max="50" value="20">
+              </div>
+              <div class="field">
+                <label for="slabBeamW">Support width b<sub>w</sub> (mm)</label>
+                <input type="number" id="slabBeamW" step="10" min="115" max="600" value="230">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="slabBarMain">Main bar dia. &phi;<sub>x</sub> (mm)</label>
+                <select id="slabBarMain">
+                  <option value="8">8 mm</option>
+                  <option value="10" selected>10 mm</option>
+                  <option value="12">12 mm</option>
+                  <option value="16">16 mm</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="slabBarDist">Long / Dist. bar &phi;<sub>y</sub> (mm)</label>
+                <select id="slabBarDist">
+                  <option value="8" selected>8 mm</option>
+                  <option value="10">10 mm</option>
+                  <option value="12">12 mm</option>
+                </select>
+              </div>
+            </div>
+            <div class="fdn-legend-bar" style="margin-top:10px;margin-bottom:0">
+              <span class="fdn-leg-item"><span class="fdn-swatch in"></span>User Input (Editable)</span>
+              <span class="fdn-leg-item"><span class="fdn-swatch lock"></span>Calculated (Locked)</span>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="h-slab-panel">
+            <div class="panel-head-row">
+              <h2 id="h-slab-panel">Residential Slab Panel &amp; Loads</h2>
+              <button class="btn ghost btn-sm" id="slabAutoDepthBtn" type="button">Adopt Min D</button>
+            </div>
+            <div class="field">
+              <label for="slabRoomType">Residential Room Preset (IS 875 Part 2)</label>
+              <select id="slabRoomType">
+                <option value="bedroom" selected>Living / Bedroom / Dining (LL = 2.0 kN/m²)</option>
+                <option value="kitchen">Kitchen / Utility (LL = 2.0 kN/m²)</option>
+                <option value="corridor">Corridor / Passage / Landing (LL = 3.0 kN/m²)</option>
+                <option value="toilet">Bathroom / Toilet (LL = 2.0, FF = 2.0 kN/m²)</option>
+                <option value="balcony">Balcony / Cantilever (LL = 3.0 kN/m²)</option>
+                <option value="terrace">Accessible Roof / Terrace (LL = 1.5 kN/m²)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="slabMark">Slab Panel Mark</label>
+              <input type="text" id="slabMark" value="S1 — Living / Bedroom" placeholder="e.g. S1 — Living Room">
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="slabLx">Clear Short Span L<sub>x</sub> (m)</label>
+                <input type="number" id="slabLx" step="0.1" min="0.6" value="3.60">
+              </div>
+              <div class="field">
+                <label for="slabLy">Clear Long Span L<sub>y</sub> (m)</label>
+                <input type="number" id="slabLy" step="0.1" min="0.6" value="4.40">
+              </div>
+            </div>
+            <div class="field">
+              <label for="slabEdgeCase">Support / Edge Condition (IS 456 Table 26 &amp; 27)</label>
+              <select id="slabEdgeCase">
+                <option value="case1" selected>Case 1: Interior Panel (4 edges continuous)</option>
+                <option value="case2">Case 2: One Short Edge Discontinuous</option>
+                <option value="case3">Case 3: One Long Edge Discontinuous</option>
+                <option value="case4">Case 4: Two Adjacent Edges Discontinuous</option>
+                <option value="case5">Case 5: Two Short Edges Discontinuous</option>
+                <option value="case6">Case 6: Two Long Edges Discontinuous</option>
+                <option value="case7">Case 7: Three Edges Discontinuous (1 Long Cont.)</option>
+                <option value="case8">Case 8: Three Edges Discontinuous (1 Short Cont.)</option>
+                <option value="case9">Case 9: Four Edges Discontinuous (Held Down)</option>
+                <option value="ss_unrestrained">Simply Supported Two-Way (Table 27)</option>
+                <option value="cantilever">Cantilever Slab (Balcony / Chajja)</option>
+              </select>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="slabFF">Floor Finish (kN/m²)</label>
+                <input type="number" id="slabFF" step="0.1" min="0" value="1.0">
+              </div>
+              <div class="field">
+                <label for="slabPart">Partition / Screed (kN/m²)</label>
+                <input type="number" id="slabPart" step="0.1" min="0" value="1.0">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="slabLL">Live Load LL (kN/m²)</label>
+                <input type="number" id="slabLL" step="0.5" min="0.5" value="2.0">
+              </div>
+              <div class="field">
+                <label for="slabGamma">Load Factor &gamma;<sub>f</sub></label>
+                <input type="number" id="slabGamma" step="0.05" min="1.0" max="2.0" value="1.50">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="slabMinDepth">Min Depth Req. D<sub>min</sub> (mm)</label>
+                <input type="text" id="slabMinDepth" value="110" readonly tabindex="-1" class="fdn-locked-input" aria-label="Calculated minimum slab thickness">
+              </div>
+              <div class="field">
+                <label for="slabDepth">Adopted Thickness D (mm)</label>
+                <input type="number" id="slabDepth" step="5" min="85" max="400" value="125">
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn" id="slabAddBtn" type="button">+ Add Panel to Schedule</button>
+              <button class="btn ghost btn-sm" id="slabUpdateBtn" type="button" hidden>Update Selected</button>
+              <a class="btn ghost btn-sm" href="#slabSchedulePanel" style="text-decoration:none">Schedule (<span id="slabJumpCount">0</span>) ↓</a>
+            </div>
+            <span class="toast" id="slabSideToast" role="status"></span>
+          </section>
+        </aside>
+
+        <main class="results" aria-live="polite">
+          <div class="resbox">
+            <div>
+              <div class="k">Panel Geometry &amp; Thickness</div>
+              <div class="v u" id="slabMainV1">–</div>
+              <div class="f" id="slabMainF1">IS 456:2000</div>
+            </div>
+            <div>
+              <div class="k">IS 456:2000 Design Status</div>
+              <div class="v s" id="slabMainV2">–</div>
+              <div class="f" id="slabMainF2">Deflection, Flexure &amp; Shear</div>
+            </div>
+          </div>
+
+          <div class="vbox">
+            <div><span>Main Short-Span Rebar (X-Dir)</span> <b id="slabSubV1">–</b></div>
+            <div><span>Long-Span / Distribution Rebar (Y-Dir)</span> <b id="slabSubV2">–</b></div>
+          </div>
+
+          <section class="panel drift-panel" id="slab-checks" aria-labelledby="h-slab-checks">
+            <div class="panel-head-row">
+              <h2 id="h-slab-checks">IS 456:2000 Serviceability, Shear &amp; Detailing Checks</h2>
+              <span class="ref-tag">Cl. 23.2.1, Fig. 4, Table 19 &amp; Annex D</span>
+            </div>
+            <div class="drift-grid" id="slabCheckGrid"></div>
+          </section>
+
+          <section class="panel drift-panel" id="slab-diagram-sec" aria-labelledby="h-slab-diag">
+            <div class="panel-head-row">
+              <div>
+                <h2 id="h-slab-diag">Slab Plan &amp; Cross-Section Reinforcement Schematic</h2>
+                <p class="hint">Panel continuity edges, short-span &amp; long-span bar directions, corner torsion zones (Lx/5), and slab depth section.</p>
+              </div>
+            </div>
+            <div class="fdn-diag-card">
+              <svg id="slabDiagram" viewBox="0 0 740 300" role="img" aria-label="Residential slab plan and reinforcement cross section"></svg>
+            </div>
+          </section>
+
+          <section class="panel drift-panel" id="slab-rebar-sec" aria-labelledby="h-slab-rebar">
+            <div class="panel-head-row">
+              <div>
+                <h2 id="h-slab-rebar">Flexural Strip Reinforcement Summary (Per Meter Width)</h2>
+                <p class="hint">Bottom mid-span positive steel, continuous edge top negative steel, distribution steel, and corner torsion mesh.</p>
+              </div>
+            </div>
+            <div class="tablewrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Slab Strip / Zone</th>
+                    <th class="num">Moment M<sub>u</sub></th>
+                    <th class="num">A<sub>st,req</sub></th>
+                    <th class="num">A<sub>st,min</sub></th>
+                    <th>Provided Reinforcement</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="slabDetailBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <p class="warn" id="slabWarn"></p>
+
+          <section class="panel report-panel" id="slab-report-summary" aria-labelledby="h-slab-report">
+            <div class="panel-head-row">
+              <div>
+                <h2 id="h-slab-report">Report Summary</h2>
+                <p class="hint">Residential slab calculation sheet formatted for saving as PNG or copying into your structural design report.</p>
+              </div>
+              <div class="actions report-actions">
+                <button class="btn" id="slabSaveReportImg" type="button">Save Report Image (PNG)</button>
+                <button class="btn ghost" id="slabCopyReportImg" type="button">Copy Image</button>
+                <button class="btn ghost" id="slabCopyText" type="button">Copy Text</button>
+              </div>
+            </div>
+            <span class="toast" id="slabToast" role="status"></span>
+
+            <article class="report-sheet" id="slabReportCard">
+              <div class="doc-frame">
+                <div class="doc-header">
+                  <div class="doc-title">Residential RC Slab Design Calculation Sheet</div>
+                  <div class="doc-subtitle">IS 456:2000 — Limit State Method</div>
+                  <div class="doc-project" id="slabRepProject" hidden></div>
+                </div>
+                <div class="doc-rows" id="slabRepRows"></div>
+                <div class="doc-formula-block" id="slabRepSchedWrap" hidden>
+                  <div class="doc-sec-heading">Building Slab Schedule Summary</div>
+                  <table class="table41 sched-rep-table">
+                    <thead>
+                      <tr>
+                        <th>Panel Mark</th>
+                        <th>Clear Span (m)</th>
+                        <th>Action</th>
+                        <th class="num">Thickness</th>
+                        <th>Short Span Rebar</th>
+                        <th>Long / Dist. Rebar</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="slabRepSchedBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <section class="panel" id="slab-full-summary">
+            <h2>Full summary</h2>
+            <p class="hint" style="margin-bottom:12px">Step-by-step IS 456:2000 residential slab design breakdown and clause references.</p>
+            <div class="tablewrap">
+              <table>
+                <thead><tr><th>Parameter</th><th>Formula / Basis</th><th style="text-align:right">Value</th><th>Reference</th></tr></thead>
+                <tbody id="slabSheet"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+
+      <section class="panel excel-panel" id="slabSchedulePanel" style="margin-top:20px" aria-labelledby="h-slab-sched">
+        <div class="panel-head-row">
+          <div>
+            <h2 id="h-slab-sched">Residential Building Slab Panel Schedule</h2>
+            <p class="hint">Store all rooms (Living, Bedrooms, Kitchen, Toilets, Balcony) in one table. Edit yellow cells directly or click Load to adjust full edge conditions.</p>
+          </div>
+          <div class="iso-sched-actions">
+            <button class="btn ghost btn-sm" id="slabClearSchedBtn" type="button">Clear Schedule</button>
+          </div>
+        </div>
+        <div class="fdn-summary-strip" id="slabSummaryStrip" hidden></div>
+        <div class="iso-empty-msg" id="slabEmptyMsg">No slab panels in schedule. Click <b>+ Add Panel to Schedule</b> above to add rooms.</div>
+        <div class="excel-table-wrap" id="slabSchedWrap" hidden>
+          <table class="excel-table iso-std-table">
+            <thead>
+              <tr class="xl-col-names">
+                <th><span class="th-main">Panel Mark</span><span class="th-unit">Room</span></th>
+                <th class="num"><span class="th-main">L<sub>x</sub></span><span class="th-unit">(m · Input)</span></th>
+                <th class="num"><span class="th-main">L<sub>y</sub></span><span class="th-unit">(m · Input)</span></th>
+                <th class="num"><span class="th-main">Live Load</span><span class="th-unit">(kN/m² · Input)</span></th>
+                <th><span class="th-main">Action</span><span class="th-unit">(Locked)</span></th>
+                <th class="num"><span class="th-main">Min D<sub>min</sub></span><span class="th-unit">(mm · Locked)</span></th>
+                <th class="num"><span class="th-main">Adopted D</span><span class="th-unit">(mm · Input)</span></th>
+                <th><span class="th-main">Short Span Rebar</span><span class="th-unit">(Locked)</span></th>
+                <th><span class="th-main">Long / Dist. Rebar</span><span class="th-unit">(Locked)</span></th>
+                <th class="ctr"><span class="th-main">Status</span><span class="th-unit">(Locked)</span></th>
+                <th class="ctr"><span class="th-main">Actions</span><span class="th-unit">Load / Auto-D</span></th>
+              </tr>
+            </thead>
+            <tbody id="slabSchedBody"></tbody>
+          </table>
+        </div>
+      </section>
     </div>
   </section>
 </div>
@@ -828,13 +1197,978 @@
   </section>
 </div>
 
+<div id="page-wind" class="page-view" hidden>
+  <section class="hero hero-compact">
+    <img
+      class="hero-bg"
+      src="/src/assets/images/structural_frame_hero_1796045458216.jpg"
+      alt="Structural steel and reinforced concrete building frame"
+      referrerpolicy="no-referrer"
+      onerror="this.style.display='none'"
+    >
+    <div class="hero-scrim" aria-hidden="true"></div>
+    <div class="container hero-in">
+      <p class="eyebrow">Wind Load Calculator · IS 875 (Part 3):2015</p>
+      <h1>IS 875 (Part 3):2015 Wind Load Calculation Sheet</h1>
+      <p class="lead">Calculate design wind speed V<sub>z</sub>, wind pressure p<sub>z</sub>, design wind pressure p<sub>d</sub>, height-wise lateral storey forces, wall/roof net pressure coefficients (C<sub>pe</sub> − C<sub>pi</sub>), and an exportable calculation report.</p>
+    </div>
+  </section>
+
+  <section class="section" id="wind-calculator">
+    <div class="container">
+      <div class="grid">
+        <aside>
+          <section class="panel" aria-labelledby="h-wind-site">
+            <h2 id="h-wind-site">Site &amp; Wind Hazard (IS 875 Part 3:2015)</h2>
+            <div class="field">
+              <label for="windProjectTitle">Project / structure label (for report)</label>
+              <input type="text" id="windProjectTitle" placeholder="e.g. Proposed 5-Storey Commercial Building">
+            </div>
+            <div class="field">
+              <label for="windLocation">Location</label>
+              <input type="text" id="windLocation" value="Nepal" placeholder="e.g. Nepal">
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="windVb">Basic wind speed V<sub>b</sub> (m/s)</label>
+                <input type="number" id="windVb" step="1" min="20" max="70" value="47">
+              </div>
+              <div class="field">
+                <label for="windLife">Structure class / Design life (Table 1)</label>
+                <select id="windLife">
+                  <option value="50" selected>All general buildings (50 yrs)</option>
+                  <option value="100">Important: hospitals, towers, power plants (100 yrs)</option>
+                  <option value="25">Low degree of hazard structures (25 yrs)</option>
+                  <option value="5">Temporary sheds / construction stages (5 yrs)</option>
+                </select>
+              </div>
+            </div>
+            <div class="zbox"><span>Risk coefficient k<sub>1</sub> (Table 1)</span><b id="windK1Box">–</b></div>
+            <div class="field">
+              <label for="windTerrain">Terrain category (Cl. 6.3.2.2, Table 2)</label>
+              <select id="windTerrain">
+                <option value="1">Category 1: Exposed open terrain (&lt; 1.5 m)</option>
+                <option value="2" selected>Category 2: Open terrain, scattered obs. (1.5–10 m)</option>
+                <option value="3">Category 3: Towns / industrial (&le; 10 m)</option>
+                <option value="4">Category 4: City centers, tall dense buildings (&gt; 25 m)</option>
+              </select>
+            </div>
+            <div class="zbox"><span>Terrain &amp; height factor k<sub>2</sub> (interpolated)</span><b id="windK2Box">–</b></div>
+            <div class="row2">
+              <div class="field">
+                <label for="windK3">Topography factor k<sub>3</sub> (Cl. 6.3.3)</label>
+                <input type="number" id="windK3" step="0.02" min="1.0" max="1.36" value="1.00">
+              </div>
+              <div class="field">
+                <label for="windK4">Cyclonic factor k<sub>4</sub> (Cl. 6.3.4)</label>
+                <select id="windK4">
+                  <option value="1.00" selected>1.00 (Non-cyclonic / General)</option>
+                  <option value="1.15">1.15 (Industrial in cyclonic region)</option>
+                  <option value="1.30">1.30 (Post-cyclone essential)</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="h-wind-geom">
+            <h2 id="h-wind-geom">Building Geometry &amp; Pressure Factors</h2>
+            <div class="row2">
+              <div class="field">
+                <label for="windL">Length L along X (m)</label>
+                <input type="number" id="windL" step="0.5" min="1" value="20">
+              </div>
+              <div class="field">
+                <label for="windW">Width W along Y (m)</label>
+                <input type="number" id="windW" step="0.5" min="1" value="15">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="windH">Eave / Roof height H (m)</label>
+                <input type="number" id="windH" step="0.5" min="1" value="15">
+              </div>
+              <div class="field">
+                <label for="windStoryH">Typical storey height (m)</label>
+                <input type="number" id="windStoryH" step="0.1" min="1.5" value="3.0">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="windRoofSlope">Roof pitch angle &alpha; (°)</label>
+                <input type="number" id="windRoofSlope" step="1" min="0" max="60" value="0">
+              </div>
+              <div class="field">
+                <label for="windPermeability">Openings / C<sub>pi</sub> (Cl. 7.3.2.2)</label>
+                <select id="windPermeability">
+                  <option value="0.2" selected>Low (&lt; 5%): ±0.2</option>
+                  <option value="0.5">Medium (5–20%): ±0.5</option>
+                  <option value="0.7">High (&gt; 20%): ±0.7</option>
+                </select>
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="windKd">Directionality K<sub>d</sub> (Cl. 7.2.1)</label>
+                <select id="windKd">
+                  <option value="0.9" selected>0.90 (Rect. building)</option>
+                  <option value="1.0">1.00 (Circular / Cyclone)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="windKc">Combination K<sub>c</sub> (Cl. 7.3.3.13)</label>
+                <select id="windKc">
+                  <option value="1.0" selected>1.00 (General / Separate)</option>
+                  <option value="0.9">0.90 (Combined roof + wall)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="windKaMode">Area averaging factor K<sub>a</sub> (Cl. 7.2.2, Table 4)</label>
+              <select id="windKaMode">
+                <option value="auto" selected>Auto from facade area (Table 4: 0.80–1.00)</option>
+                <option value="1.0">1.00 (Local cladding / member A ≤ 10 m²)</option>
+                <option value="0.9">0.90 (Intermediate panel A = 25 m²)</option>
+                <option value="0.8">0.80 (Main structural frame A ≥ 100 m²)</option>
+              </select>
+            </div>
+          </section>
+        </aside>
+
+        <main class="results" aria-live="polite">
+          <div class="resbox">
+            <div>
+              <div class="k">Design Wind Speed at Roof · V<sub>z</sub>(H)</div>
+              <div class="v u" id="windVzShow">–</div>
+              <div class="f" id="windVzSub">Cl. 6.3: Vb · k1 · k2 · k3 · k4</div>
+            </div>
+            <div>
+              <div class="k">Design Wind Pressure at Roof · p<sub>d</sub>(H)</div>
+              <div class="v s" id="windPdShow">–</div>
+              <div class="f" id="windPdSub">Cl. 7.2: Kd · Ka · Kc · pz (≥ 0.70·pz)</div>
+            </div>
+          </div>
+
+          <div class="vbox">
+            <div>Total Base Wind Shear F<sub>X</sub> (on Width W) <b id="windFxShow">–</b></div>
+            <div>Total Base Wind Shear F<sub>Y</sub> (on Length L) <b id="windFyShow">–</b></div>
+          </div>
+
+          <section class="panel drift-panel" id="wind-checks" aria-labelledby="h-wind-checks">
+            <div class="panel-head-row">
+              <h2 id="h-wind-checks">IS 875 (Part 3):2015 Modifying Factors &amp; Pressure Coefficients</h2>
+              <span class="ref-tag">Cl. 6.3, 7.2 &amp; Table 5–6</span>
+            </div>
+            <div class="drift-grid">
+              <div class="metric-cell">
+                <div class="mc-label">Design Factors (k<sub>1</sub> / k<sub>2</sub>(H) / k<sub>3</sub> / k<sub>4</sub>)</div>
+                <div class="mc-val u" id="windKShow">–</div>
+                <div class="mc-sub" id="windKSub">Tables 1 &amp; 2</div>
+              </div>
+              <div class="metric-cell">
+                <div class="mc-label">Wind Pressure at Roof p<sub>z</sub> = 0.6·V<sub>z</sub>²</div>
+                <div class="mc-val s" id="windPzShow">–</div>
+                <div class="mc-sub" id="windPzSub">Cl. 7.2</div>
+              </div>
+              <div class="metric-cell">
+                <div class="mc-label">Wall C<sub>pe</sub> — Wind along X (WW / LW)</div>
+                <div class="mc-val" id="windCpeXShow">–</div>
+                <div class="mc-sub" id="windCpeXSub">Table 5</div>
+              </div>
+              <div class="metric-cell">
+                <div class="mc-label">Wall C<sub>pe</sub> — Wind along Y (WW / LW)</div>
+                <div class="mc-val" id="windCpeYShow">–</div>
+                <div class="mc-sub" id="windCpeYSub">Table 5</div>
+              </div>
+              <div class="metric-cell">
+                <div class="mc-label">Roof C<sub>pe</sub> (Windward / Leeward)</div>
+                <div class="mc-val" id="windRoofCpeShow">–</div>
+                <div class="mc-sub" id="windRoofCpeSub">Table 6</div>
+              </div>
+              <div class="metric-cell">
+                <div class="mc-label">Critical Net Cladding Pressure (p<sub>net</sub>)</div>
+                <div class="mc-val" id="windNetPShow">–</div>
+                <div class="mc-sub" id="windNetPSub">(Cpe − Cpi) × pd</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel drift-panel" id="wind-levels" aria-labelledby="h-wind-levels">
+            <div class="panel-head-row">
+              <div>
+                <h2 id="h-wind-levels">Height-wise Wind Pressure &amp; Storey Force Calculation</h2>
+                <p class="hint">Storey-by-storey elevation z, terrain factor k<sub>2</sub>, V<sub>z</sub>, p<sub>z</sub>, p<sub>d</sub>, and lateral wind forces F<sub>X</sub> &amp; F<sub>Y</sub>.</p>
+              </div>
+            </div>
+            <div class="tablewrap">
+              <table id="windLevelTable">
+                <thead>
+                  <tr>
+                    <th>Level (z)</th>
+                    <th class="num">h<sub>trib</sub> (m)</th>
+                    <th class="num">k<sub>2</sub></th>
+                    <th class="num">V<sub>z</sub> (m/s)</th>
+                    <th class="num">p<sub>z</sub> (kN/m²)</th>
+                    <th class="num">p<sub>d,X</sub> (kN/m²)</th>
+                    <th class="num">p<sub>d,Y</sub> (kN/m²)</th>
+                    <th class="num">F<sub>X</sub> (kN)</th>
+                    <th class="num">F<sub>Y</sub> (kN)</th>
+                  </tr>
+                </thead>
+                <tbody id="windLevelBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel drift-panel" id="wind-pressures" aria-labelledby="h-wind-pressures">
+            <div class="panel-head-row">
+              <div>
+                <h2 id="h-wind-pressures">Wall &amp; Roof Design Wind Pressures (C<sub>pe</sub> − C<sub>pi</sub>)</h2>
+                <p class="hint">Net surface pressure coefficients and governing inward (+) / suction (−) pressures at roof design pressure p<sub>d</sub>.</p>
+              </div>
+            </div>
+            <div class="tablewrap">
+              <table id="windPressureTable">
+                <thead>
+                  <tr>
+                    <th>Building Surface</th>
+                    <th class="num">C<sub>pe</sub> (Max / Min)</th>
+                    <th class="num">C<sub>pi</sub></th>
+                    <th class="num">Net +C<sub>p</sub></th>
+                    <th class="num">Net −C<sub>p</sub></th>
+                    <th class="num">p<sub>max</sub> (+) kN/m²</th>
+                    <th class="num">p<sub>max</sub> (−) kN/m²</th>
+                  </tr>
+                </thead>
+                <tbody id="windPressureBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel drift-panel" id="wind-diagrams" aria-labelledby="h-wind-diagrams">
+            <div class="panel-head-row">
+              <div>
+                <h2 id="h-wind-diagrams">Windward &amp; Leeward Roof Figure — Load Cases RX+, RX− &amp; RY+, RY−</h2>
+                <p class="hint">IS 875 (Part 3):2015 Table 6 Key Plan (zones E, F, G, H with y = min(h, 0.15w)) and elevation pressure distribution for C<sub>pe</sub> ± C<sub>pi</sub>.</p>
+              </div>
+            </div>
+
+            <div class="wind-fig-grid">
+              <div class="wind-fig-card">
+                <div class="wind-fig-cap">
+                  <span>i) Wind Normal to Ridge (&theta; = 0° · RX+ &amp; RX−)</span>
+                  <span class="wind-fig-sub" id="windFigMeta0"></span>
+                </div>
+                <svg id="windDiagTheta0" viewBox="0 0 560 400" role="img" aria-label="Windward and Leeward roof diagram for wind normal to ridge"></svg>
+              </div>
+              <div class="wind-fig-card">
+                <div class="wind-fig-cap">
+                  <span>ii) Wind Parallel to Ridge (&theta; = 90° · RY+ &amp; RY−)</span>
+                  <span class="wind-fig-sub" id="windFigMeta90"></span>
+                </div>
+                <svg id="windDiagTheta90" viewBox="0 0 560 400" role="img" aria-label="Windward and Leeward roof diagram for wind parallel to ridge"></svg>
+              </div>
+            </div>
+
+            <div class="tablewrap" style="margin-top:14px">
+              <table id="windRoofCaseTable">
+                <thead>
+                  <tr>
+                    <th>Wind Direction &amp; Load Case</th>
+                    <th>Roof Side / Zone</th>
+                    <th class="num">C<sub>pe</sub></th>
+                    <th class="num">C<sub>pi</sub></th>
+                    <th class="num">Net C<sub>p</sub></th>
+                    <th class="num">Pressure (N/m²)</th>
+                    <th class="num">Pressure (kN/m²)</th>
+                  </tr>
+                </thead>
+                <tbody id="windRoofCaseBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <p class="warn" id="windWarn"></p>
+
+          <section class="panel report-panel" id="wind-report-summary" aria-labelledby="h-wind-report">
+            <div class="panel-head-row">
+              <div>
+                <h2 id="h-wind-report">Report Summary</h2>
+                <p class="hint">IS 875 (Part 3):2015 wind load calculation sheet formatted for saving as PNG or copying to your design report.</p>
+              </div>
+              <div class="actions report-actions">
+                <button class="btn" id="windSaveReportImg" type="button">Save Report Image (PNG)</button>
+                <button class="btn ghost" id="windCopyReportImg" type="button">Copy Image</button>
+                <button class="btn ghost" id="windCopyText" type="button">Copy Text</button>
+              </div>
+            </div>
+            <span class="toast" id="windToast" role="status"></span>
+
+            <article class="report-sheet" id="windReportCard">
+              <div class="doc-frame">
+                <div class="doc-header">
+                  <div class="doc-title">Wind Load Calculation Sheet</div>
+                  <div class="doc-subtitle">IS 875 (Part 3):2015 — Design Wind Speed, Pressure &amp; Lateral Force</div>
+                  <div class="doc-project" id="windRepProject" hidden></div>
+                </div>
+
+                <div class="doc-rows" id="windRepRows"></div>
+
+                <div class="doc-formula-block" style="margin-top:16px">
+                  <div class="doc-sec-heading">Height-wise Design Wind Pressure &amp; Lateral Storey Force</div>
+                  <table class="table41 sched-rep-table">
+                    <thead>
+                      <tr>
+                        <th>Level</th>
+                        <th>h<sub>trib</sub> (m)</th>
+                        <th>k<sub>2</sub></th>
+                        <th>V<sub>z</sub> (m/s)</th>
+                        <th>p<sub>z</sub> (kN/m²)</th>
+                        <th>p<sub>d</sub> X/Y (kN/m²)</th>
+                        <th>F<sub>X</sub> (kN)</th>
+                        <th>F<sub>Y</sub> (kN)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="windRepLevelBody"></tbody>
+                  </table>
+                </div>
+
+                <div class="doc-formula-block" style="margin-top:16px">
+                  <div class="doc-sec-heading">Roof Wind Load Cases — Windward &amp; Leeward (RX+, RX−, RY+, RY−)</div>
+                  <table class="table41 sched-rep-table">
+                    <thead>
+                      <tr>
+                        <th>Load Case</th>
+                        <th>Roof Side / Zone</th>
+                        <th>C<sub>pe</sub></th>
+                        <th>C<sub>pi</sub></th>
+                        <th>Net C<sub>p</sub></th>
+                        <th>Pressure (N/m²)</th>
+                        <th>Pressure (kN/m²)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="windRepRoofCaseBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <section class="panel" id="wind-full-summary">
+            <h2>Full summary</h2>
+            <p class="hint" style="margin-bottom:12px">Complete IS 875 (Part 3):2015 calculation steps, formulas, clause references, and derived wind forces.</p>
+            <div class="tablewrap">
+              <table>
+                <thead><tr><th>Parameter</th><th>Formula / Basis</th><th style="text-align:right">Value</th><th>Reference</th></tr></thead>
+                <tbody id="windSheet"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel" id="wind-reference-tables" aria-labelledby="h-wind-ref">
+            <div class="panel-head-row">
+              <div>
+                <h2 id="h-wind-ref">IS 875 (Part 3):2015 Code Reference Tables (k<sub>1</sub>, k<sub>2</sub> &amp; p<sub>d</sub>)</h2>
+                <p class="hint">Exact values used in calculations above (k<sub>1</sub> and k<sub>2</sub> are linearly interpolated for intermediate V<sub>b</sub> and height z).</p>
+              </div>
+            </div>
+
+            <div class="doc-sec-heading">Table 1 — Risk Coefficients k<sub>1</sub> (Clause 6.3.1)</div>
+            <div class="tablewrap" style="margin-bottom:16px">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Class of Structure</th>
+                    <th class="num">Design Life (yrs)</th>
+                    <th class="num">33 m/s</th>
+                    <th class="num">39 m/s</th>
+                    <th class="num">44 m/s</th>
+                    <th class="num">47 m/s</th>
+                    <th class="num">50 m/s</th>
+                    <th class="num">55 m/s</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>All general buildings and structures</td><td class="num">50</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">1.00</td></tr>
+                  <tr><td>Temporary sheds, construction stages &amp; boundary walls</td><td class="num">5</td><td class="num">0.82</td><td class="num">0.76</td><td class="num">0.73</td><td class="num">0.71</td><td class="num">0.70</td><td class="num">0.67</td></tr>
+                  <tr><td>Low degree of hazard structures (isolated towers, farm buildings)</td><td class="num">25</td><td class="num">0.94</td><td class="num">0.92</td><td class="num">0.91</td><td class="num">0.90</td><td class="num">0.90</td><td class="num">0.89</td></tr>
+                  <tr><td>Important buildings (hospitals, communication towers, power plants)</td><td class="num">100</td><td class="num">1.05</td><td class="num">1.06</td><td class="num">1.07</td><td class="num">1.07</td><td class="num">1.08</td><td class="num">1.08</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="doc-sec-heading">Table 2 — Terrain &amp; Height Multiplier k<sub>2</sub> (Clause 6.3.2.2)</div>
+            <div class="tablewrap" style="margin-bottom:10px">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Height z (m)</th>
+                    <th class="num">Category 1</th>
+                    <th class="num">Category 2</th>
+                    <th class="num">Category 3</th>
+                    <th class="num">Category 4</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>10</td><td class="num">1.05</td><td class="num">1.00</td><td class="num">0.91</td><td class="num">0.80</td></tr>
+                  <tr><td>15</td><td class="num">1.09</td><td class="num">1.05</td><td class="num">0.97</td><td class="num">0.80</td></tr>
+                  <tr><td>20</td><td class="num">1.12</td><td class="num">1.07</td><td class="num">1.01</td><td class="num">0.80</td></tr>
+                  <tr><td>30</td><td class="num">1.15</td><td class="num">1.12</td><td class="num">1.06</td><td class="num">0.97</td></tr>
+                  <tr><td>50</td><td class="num">1.20</td><td class="num">1.17</td><td class="num">1.12</td><td class="num">1.10</td></tr>
+                  <tr><td>100</td><td class="num">1.26</td><td class="num">1.24</td><td class="num">1.20</td><td class="num">1.20</td></tr>
+                  <tr><td>150</td><td class="num">1.30</td><td class="num">1.28</td><td class="num">1.24</td><td class="num">1.24</td></tr>
+                  <tr><td>200</td><td class="num">1.32</td><td class="num">1.30</td><td class="num">1.27</td><td class="num">1.27</td></tr>
+                  <tr><td>250</td><td class="num">1.34</td><td class="num">1.32</td><td class="num">1.29</td><td class="num">1.28</td></tr>
+                  <tr><td>300</td><td class="num">1.35</td><td class="num">1.34</td><td class="num">1.31</td><td class="num">1.30</td></tr>
+                  <tr><td>350</td><td class="num">1.35</td><td class="num">1.35</td><td class="num">1.32</td><td class="num">1.31</td></tr>
+                  <tr><td>400</td><td class="num">1.35</td><td class="num">1.35</td><td class="num">1.34</td><td class="num">1.32</td></tr>
+                  <tr><td>450</td><td class="num">1.35</td><td class="num">1.35</td><td class="num">1.35</td><td class="num">1.33</td></tr>
+                  <tr><td>500</td><td class="num">1.35</td><td class="num">1.35</td><td class="num">1.35</td><td class="num">1.34</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="hint" style="margin-bottom:14px">Note: For intermediate values of height z in a given terrain category, linear interpolation is applied automatically.</p>
+
+            <div class="doc-sec-heading">Clause 7.2 — Design Wind Pressure Basis</div>
+            <p class="hint" style="line-height:1.5">p<sub>z</sub> = 0.6 · V<sub>z</sub>² (N/m²) &nbsp;|&nbsp; p<sub>d</sub> = K<sub>d</sub> · K<sub>a</sub> · K<sub>c</sub> · p<sub>z</sub> &nbsp;(&ge; 0.70 · p<sub>z</sub>). Note: K<sub>d</sub> = 1.0 when considering local pressure coefficients.</p>
+          </section>
+        </main>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="page-foundation" class="page-view" hidden>
+  <section class="hero hero-compact">
+    <img
+      class="hero-bg"
+      src="/src/assets/images/structural_frame_hero_1796045458216.jpg"
+      alt="Reinforced concrete structural foundation engineering"
+      referrerpolicy="no-referrer"
+      onerror="this.style.display='none'"
+    >
+    <div class="hero-scrim" aria-hidden="true"></div>
+    <div class="container hero-in">
+      <p class="eyebrow">Foundation Design · IS 456:2000</p>
+      <h1>IS 456:2000 Foundation Design Calculator</h1>
+      <p class="lead">Design Isolated, Combined, Mat / Raft, and Pile Foundations per IS 456:2000 Limit State Method with bearing pressure, flexure (Annex G), one-way shear (Table 19), two-way punching shear (Cl. 31.6), development length, and exportable engineering sheets.</p>
+    </div>
+  </section>
+
+  <section class="section" id="fdn-calculator">
+    <div class="container fdn-container">
+      <div class="code-choice-bar" role="region" aria-label="Foundation type selection">
+        <div class="code-choice-info">
+          <div class="code-choice-title">Foundation Type (IS 456:2000)</div>
+          <div class="code-choice-desc" id="fdnTypeDesc">Isolated Footing: Single-column pad footing checked for bearing pressure, Annex G flexure, one-way shear (Table 19), two-way punching shear (Cl. 31.6), and development length.</div>
+        </div>
+        <div class="segmented" role="group" aria-label="Choose foundation type">
+          <button type="button" class="seg-btn active" data-fdn-type="isolated">Isolated</button>
+          <button type="button" class="seg-btn" data-fdn-type="combined">Combined</button>
+          <button type="button" class="seg-btn" data-fdn-type="mat">Mat / Raft</button>
+          <button type="button" class="seg-btn" data-fdn-type="pile">Pile Foundation</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <aside>
+          <section class="panel" aria-labelledby="h-fdn-mat">
+            <h2 id="h-fdn-mat">Materials &amp; Soil Parameters (IS 456:2000)</h2>
+            <div class="field">
+              <label for="fdnProjectTitle">Project / foundation label (for report)</label>
+              <input type="text" id="fdnProjectTitle" placeholder="e.g. Foundation F1 — Proposed RC Building">
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="fdnFck">Concrete f<sub>ck</sub> (N/mm²)</label>
+                <input type="number" id="fdnFck" step="5" min="15" max="60" value="25">
+              </div>
+              <div class="field">
+                <label for="fdnFy">Steel grade f<sub>y</sub> (N/mm²)</label>
+                <input type="number" id="fdnFy" step="5" min="250" max="600" value="500">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="fdnSbc">Safe Bearing Capacity q<sub>a</sub> (kN/m²)</label>
+                <input type="number" id="fdnSbc" step="10" min="30" max="1000" value="150">
+              </div>
+              <div class="field">
+                <label for="fdnGamma">Load factor &gamma;<sub>f</sub> (Cl. 36.4)</label>
+                <input type="number" id="fdnGamma" step="0.05" min="1.0" max="2.0" value="1.50">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="fdnCover">Nominal cover (mm, Cl. 26.4.2.2)</label>
+                <input type="number" id="fdnCover" step="5" min="40" max="100" value="50">
+              </div>
+              <div class="field">
+                <label for="fdnBarDia">Main rebar dia. &phi; (mm)</label>
+                <select id="fdnBarDia">
+                  <option value="10">10 mm</option>
+                  <option value="12" selected>12 mm</option>
+                  <option value="16">16 mm</option>
+                  <option value="20">20 mm</option>
+                  <option value="25">25 mm</option>
+                  <option value="28">28 mm</option>
+                  <option value="32">32 mm</option>
+                </select>
+              </div>
+            </div>
+            <div class="fdn-legend-bar" style="margin-top:10px;margin-bottom:0">
+              <span class="fdn-leg-item"><span class="fdn-swatch in"></span>User Input (Editable)</span>
+              <span class="fdn-leg-item"><span class="fdn-swatch lock"></span>Calculated (Locked)</span>
+            </div>
+          </section>
+
+          <!-- 1. ISOLATED FOOTING INPUTS -->
+          <section class="panel fdn-type-panel" id="fdnPanel-isolated" aria-labelledby="h-fdn-iso">
+            <div class="panel-head-row">
+              <h2 id="h-fdn-iso">Isolated Footing Inputs</h2>
+              <button class="btn ghost btn-sm" id="fdnAutoIsoBtn" type="button" title="Calculate optimal L × B × Df passing IS 456:2000">Auto-Size</button>
+            </div>
+            <div class="fdn-subhead first">1. Column &amp; Service Loads</div>
+            <div class="row2">
+              <div class="field">
+                <label for="isoColLabel">Column / Footing Mark</label>
+                <input type="text" id="isoColLabel" value="C1 / F1" placeholder="e.g. C1 / F1">
+              </div>
+              <div class="field">
+                <label for="isoP">Axial Load P (kN)</label>
+                <input type="number" id="isoP" step="10" min="10" value="900">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="isoColB">Col Width b (mm)</label>
+                <input type="number" id="isoColB" step="25" min="150" value="400">
+              </div>
+              <div class="field">
+                <label for="isoColD">Col Depth D (mm)</label>
+                <input type="number" id="isoColD" step="25" min="150" value="400">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="isoMx">Moment M<sub>x</sub> (kN·m)</label>
+                <input type="number" id="isoMx" step="5" value="25">
+              </div>
+              <div class="field">
+                <label for="isoMy">Moment M<sub>y</sub> (kN·m)</label>
+                <input type="number" id="isoMy" step="5" value="25">
+              </div>
+            </div>
+            <div class="fdn-subhead">2. Footing Plan &amp; Depth Check</div>
+            <div class="row2">
+              <div class="field">
+                <label for="isoL">Length L (m)</label>
+                <input type="number" id="isoL" step="0.1" min="0.6" value="2.80">
+              </div>
+              <div class="field">
+                <label for="isoB">Width B (m)</label>
+                <input type="number" id="isoB" step="0.1" min="0.6" value="2.80">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="isoMinDepth">Min Depth Req. D<sub>min</sub> (mm)</label>
+                <input type="text" id="isoMinDepth" value="495" readonly tabindex="-1" class="fdn-locked-input" aria-label="Calculated minimum footing depth required">
+              </div>
+              <div class="field">
+                <label for="isoDepth">Adopted Depth D<sub>f</sub> (mm)</label>
+                <input type="number" id="isoDepth" step="25" min="150" value="550">
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn" id="fdnIsoAddBtn" type="button">+ Add Column to Table</button>
+              <button class="btn ghost btn-sm" id="fdnIsoUpdateBtn" type="button" hidden>Update Selected</button>
+              <button class="btn ghost btn-sm" id="fdnIsoResetBtn" type="button" title="Prepare inputs for a new column">New Entry</button>
+              <a class="btn ghost btn-sm" href="#fdnIsoSchedulePanel" id="fdnIsoJumpBtn" style="text-decoration:none">Table (<span id="fdnIsoJumpCount">0</span>) ↓</a>
+            </div>
+            <span class="toast" id="fdnSideToast" role="status"></span>
+          </section>
+
+          <!-- 2. COMBINED FOOTING INPUTS -->
+          <section class="panel fdn-type-panel" id="fdnPanel-combined" hidden aria-labelledby="h-fdn-comb">
+            <div class="panel-head-row">
+              <h2 id="h-fdn-comb">Combined Footing Inputs</h2>
+              <button class="btn ghost btn-sm" id="fdnAutoCombBtn" type="button">Auto-Size</button>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="combP1">Col 1 Service Load P<sub>1</sub> (kN)</label>
+                <input type="number" id="combP1" step="10" min="10" value="750">
+              </div>
+              <div class="field">
+                <label for="combC1">Col 1 square size c<sub>1</sub> (mm)</label>
+                <input type="number" id="combC1" step="25" min="150" value="400">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="combP2">Col 2 Service Load P<sub>2</sub> (kN)</label>
+                <input type="number" id="combP2" step="10" min="10" value="1050">
+              </div>
+              <div class="field">
+                <label for="combC2">Col 2 square size c<sub>2</sub> (mm)</label>
+                <input type="number" id="combC2" step="25" min="150" value="450">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="combSpacing">c/c Spacing S (m)</label>
+                <input type="number" id="combSpacing" step="0.1" min="1.0" value="3.60">
+              </div>
+              <div class="field">
+                <label for="combA1">Edge dist. past Col 1 a<sub>1</sub> (m)</label>
+                <input type="number" id="combA1" step="0.05" min="0.2" value="0.90">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="combL">Footing length L (m)</label>
+                <input type="number" id="combL" step="0.1" min="2.0" value="6.00">
+              </div>
+              <div class="field">
+                <label for="combB">Footing width B (m)</label>
+                <input type="number" id="combB" step="0.1" min="0.8" value="2.30">
+              </div>
+            </div>
+            <div class="field">
+              <label for="combDepth">Overall footing depth D<sub>f</sub> (mm)</label>
+              <input type="number" id="combDepth" step="25" min="250" value="800">
+            </div>
+          </section>
+
+          <!-- 3. MAT / RAFT FOUNDATION INPUTS -->
+          <section class="panel fdn-type-panel" id="fdnPanel-mat" hidden aria-labelledby="h-fdn-mat-in">
+            <div class="panel-head-row">
+              <h2 id="h-fdn-mat-in">Mat / Raft Foundation Inputs</h2>
+              <button class="btn ghost btn-sm" id="fdnAutoMatBtn" type="button">Check Min D<sub>f</sub></button>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="matLx">Mat Length L<sub>x</sub> (m)</label>
+                <input type="number" id="matLx" step="0.5" min="3" value="18.0">
+              </div>
+              <div class="field">
+                <label for="matLy">Mat Width L<sub>y</sub> (m)</label>
+                <input type="number" id="matLy" step="0.5" min="3" value="14.0">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="matSx">Max column span S<sub>x</sub> (m)</label>
+                <input type="number" id="matSx" step="0.2" min="2" value="5.5">
+              </div>
+              <div class="field">
+                <label for="matSy">Max column span S<sub>y</sub> (m)</label>
+                <input type="number" id="matSy" step="0.2" min="2" value="4.5">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="matTotalP">Total Load &Sigma;P (kN)</label>
+                <input type="number" id="matTotalP" step="100" min="100" value="18500">
+              </div>
+              <div class="field">
+                <label for="matMaxColP">Max column load P<sub>max</sub> (kN)</label>
+                <input type="number" id="matMaxColP" step="50" min="50" value="1950">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="matMx">Overall M<sub>x</sub> (kN·m)</label>
+                <input type="number" id="matMx" step="50" value="450">
+              </div>
+              <div class="field">
+                <label for="matMy">Overall M<sub>y</sub> (kN·m)</label>
+                <input type="number" id="matMy" step="50" value="600">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="matColSize">Critical col size c (mm)</label>
+                <input type="number" id="matColSize" step="25" min="200" value="500">
+              </div>
+              <div class="field">
+                <label for="matDepth">Mat thickness D<sub>f</sub> (mm)</label>
+                <input type="number" id="matDepth" step="25" min="300" value="650">
+              </div>
+            </div>
+            <div class="field">
+              <label for="matKs">Subgrade modulus k<sub>s</sub> (kN/m³, IS 2950)</label>
+              <input type="number" id="matKs" step="1000" min="2000" value="18000">
+            </div>
+          </section>
+
+          <!-- 4. PILE FOUNDATION INPUTS -->
+          <section class="panel fdn-type-panel" id="fdnPanel-pile" hidden aria-labelledby="h-fdn-pile">
+            <div class="panel-head-row">
+              <h2 id="h-fdn-pile">Pile &amp; Pile Cap Inputs</h2>
+              <button class="btn ghost btn-sm" id="fdnAutoPileBtn" type="button">Auto-Select Count</button>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="pileCount">No. of piles in group (n<sub>p</sub>)</label>
+                <select id="pileCount">
+                  <option value="2">2 Piles (Linear)</option>
+                  <option value="3">3 Piles (Triangular)</option>
+                  <option value="4" selected>4 Piles (2 × 2 Group)</option>
+                  <option value="6">6 Piles (3 × 2 Group)</option>
+                  <option value="9">9 Piles (3 × 3 Group)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="pileDia">Pile diameter D<sub>p</sub> (mm)</label>
+                <select id="pileDia">
+                  <option value="400">400 mm</option>
+                  <option value="450">450 mm</option>
+                  <option value="500" selected>500 mm</option>
+                  <option value="600">600 mm</option>
+                  <option value="750">750 mm</option>
+                  <option value="900">900 mm</option>
+                </select>
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="pileSpacing">Pile c/c spacing S<sub>p</sub> (mm)</label>
+                <input type="number" id="pileSpacing" step="50" min="900" value="1500">
+              </div>
+              <div class="field">
+                <label for="pileQsafe">Safe pile capacity Q<sub>safe</sub> (kN)</label>
+                <input type="number" id="pileQsafe" step="25" min="100" value="750">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="pileP">Col service load P (kN)</label>
+                <input type="number" id="pileP" step="25" min="50" value="2100">
+              </div>
+              <div class="field">
+                <label for="pileCapDepth">Pile cap depth D<sub>cap</sub> (mm)</label>
+                <input type="number" id="pileCapDepth" step="25" min="400" value="750">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="pileMx">Moment M<sub>x</sub> (kN·m)</label>
+                <input type="number" id="pileMx" step="10" value="120">
+              </div>
+              <div class="field">
+                <label for="pileMy">Moment M<sub>y</sub> (kN·m)</label>
+                <input type="number" id="pileMy" step="10" value="120">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="pileColB">Column size b (mm)</label>
+                <input type="number" id="pileColB" step="25" min="200" value="450">
+              </div>
+              <div class="field">
+                <label for="pileColD">Column size D (mm)</label>
+                <input type="number" id="pileColD" step="25" min="200" value="450">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="pileBarNum">Pile long. bars (nos.)</label>
+                <input type="number" id="pileBarNum" step="1" min="6" max="20" value="8">
+              </div>
+              <div class="field">
+                <label for="pileBarDia">Pile bar dia. (mm)</label>
+                <select id="pileBarDia">
+                  <option value="12">12 mm</option>
+                  <option value="16" selected>16 mm</option>
+                  <option value="20">20 mm</option>
+                  <option value="25">25 mm</option>
+                  <option value="28">28 mm</option>
+                  <option value="32">32 mm</option>
+                </select>
+              </div>
+            </div>
+          </section>
+        </aside>
+
+        <main class="results" aria-live="polite">
+          <div class="resbox">
+            <div>
+              <div class="k" id="fdnMainK1">Provided Footing Geometry</div>
+              <div class="v u" id="fdnMainV1">–</div>
+              <div class="f" id="fdnMainF1">IS 456:2000</div>
+            </div>
+            <div>
+              <div class="k" id="fdnMainK2">IS 456:2000 Design Status</div>
+              <div class="v s" id="fdnMainV2">–</div>
+              <div class="f" id="fdnMainF2">Bearing, Shear &amp; Flexure</div>
+            </div>
+          </div>
+
+          <div class="vbox">
+            <div><span id="fdnSubK1">Soil Bearing / Pile Reaction</span> <b id="fdnSubV1">–</b></div>
+            <div><span id="fdnSubK2">Reinforcement Summary</span> <b id="fdnSubV2">–</b></div>
+          </div>
+
+          <section class="panel drift-panel" id="fdn-checks" aria-labelledby="h-fdn-checks">
+            <div class="panel-head-row">
+              <h2 id="h-fdn-checks">IS 456:2000 Design Checks</h2>
+              <span class="ref-tag" id="fdnChecksRef">IS 456:2000 Cl. 31.6, 34 &amp; 40</span>
+            </div>
+            <div class="drift-grid" id="fdnCheckGrid"></div>
+          </section>
+
+          <section class="panel drift-panel" id="fdn-diagram-sec" aria-labelledby="h-fdn-diag">
+            <div class="panel-head-row">
+              <div>
+                <h2 id="h-fdn-diag">Foundation Plan &amp; Section Reinforcement Schematic</h2>
+                <p class="hint" id="fdnDiagSub">Plan footprint, column/pile layout, critical shear planes (d and d/2), and bottom/top rebar detailing.</p>
+              </div>
+            </div>
+            <div class="fdn-diag-card">
+              <svg id="fdnDiagram" viewBox="0 0 740 310" role="img" aria-label="Foundation plan and cross section diagram"></svg>
+            </div>
+          </section>
+
+          <section class="panel drift-panel" id="fdn-rebar-sec" aria-labelledby="h-fdn-rebar">
+            <div class="panel-head-row">
+              <div>
+                <h2 id="h-fdn-rebar">IS 456:2000 Reinforcement &amp; Shear Summary</h2>
+                <p class="hint">Factored design moments, Annex G required A<sub>st</sub>, IS 456 Cl. 26.5.2.1 minimum steel, bar spacing, and development length L<sub>d</sub>.</p>
+              </div>
+            </div>
+            <div class="tablewrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Design Strip / Parameter</th>
+                    <th class="num">M<sub>u</sub> / V<sub>u</sub></th>
+                    <th class="num">A<sub>st,req</sub> / &tau;<sub>v</sub></th>
+                    <th class="num">A<sub>st,min</sub> / &tau;<sub>c</sub></th>
+                    <th>Provided Detailing</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="fdnDetailBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <p class="warn" id="fdnWarn"></p>
+
+          <section class="panel report-panel" id="fdn-report-summary" aria-labelledby="h-fdn-report">
+            <div class="panel-head-row">
+              <div>
+                <h2 id="h-fdn-report">Report Summary</h2>
+                <p class="hint">IS 456:2000 foundation design calculation sheet ready to save as PNG or copy into your structural report.</p>
+              </div>
+              <div class="actions report-actions">
+                <button class="btn" id="fdnSaveReportImg" type="button">Save Report Image (PNG)</button>
+                <button class="btn ghost" id="fdnCopyReportImg" type="button">Copy Image</button>
+                <button class="btn ghost" id="fdnCopyText" type="button">Copy Text</button>
+              </div>
+            </div>
+            <span class="toast" id="fdnToast" role="status"></span>
+
+            <article class="report-sheet" id="fdnReportCard">
+              <div class="doc-frame">
+                <div class="doc-header">
+                  <div class="doc-title" id="fdnRepTitle">Foundation Design Calculation Sheet</div>
+                  <div class="doc-subtitle" id="fdnRepSubtitle">IS 456:2000 — Limit State Method</div>
+                  <div class="doc-project" id="fdnRepProject" hidden></div>
+                </div>
+                <div class="doc-rows" id="fdnRepRows"></div>
+                <div class="doc-formula-block" id="fdnRepSchedWrap" hidden>
+                  <div class="doc-sec-heading">Isolated Footing Schedule (IS 456:2000)</div>
+                  <table class="table41 sched-rep-table">
+                    <thead>
+                      <tr>
+                        <th>Col / Footing</th>
+                        <th>Col (mm)</th>
+                        <th>Load P (kN)</th>
+                        <th>Footing Size (L × B × D<sub>f</sub>)</th>
+                        <th>q<sub>max</sub> (kN/m²)</th>
+                        <th>Bottom Rebar (L / B)</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="fdnRepSchedBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <section class="panel" id="fdn-full-summary">
+            <h2>Full summary</h2>
+            <p class="hint" style="margin-bottom:12px">Step-by-step IS 456:2000 calculations, clause references, and design checks.</p>
+            <div class="tablewrap">
+              <table>
+                <thead><tr><th>Parameter</th><th>Formula / Basis</th><th style="text-align:right">Value</th><th>Reference</th></tr></thead>
+                <tbody id="fdnSheet"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+
+      <section class="panel excel-panel" id="fdnIsoSchedulePanel" style="margin-top:20px" aria-labelledby="h-fdn-iso-sched">
+        <div class="panel-head-row">
+          <div>
+            <h2 id="h-fdn-iso-sched">Isolated Footing Design Schedule — IS 456:2000</h2>
+            <p class="hint">Stored columns are saved automatically on this computer. Edit yellow input cells or define new footings directly in the table; grey cells are auto-calculated and locked.</p>
+          </div>
+          <div class="iso-sched-actions">
+            <button class="btn btn-sm" id="fdnIsoNewBtn" type="button">+ Define New Footing</button>
+            <button class="btn ghost btn-sm" id="fdnIsoAutoAllBtn" type="button">Adopt Min Size &amp; Depth for All</button>
+            <button class="btn ghost btn-sm" id="fdnIsoClearBtn" type="button">Clear Table</button>
+          </div>
+        </div>
+        <div class="fdn-legend-bar">
+          <span class="fdn-leg-item"><span class="fdn-swatch in"></span>User Input Cell (Editable)</span>
+          <span class="fdn-leg-item"><span class="fdn-swatch lock"></span>Calculated Value (Locked / Read-Only)</span>
+        </div>
+        <div class="fdn-summary-strip" id="fdnIsoSummaryStrip" hidden></div>
+        <div class="iso-empty-msg" id="fdnIsoEmptyMsg">No columns added yet. Enter column details above and click <b>+ Add Column to Table</b>, or click <b>+ Define New Footing</b> to define one directly here.</div>
+        <div class="excel-table-wrap" id="fdnIsoSchedWrap" hidden>
+          <table class="excel-table iso-std-table">
+            <thead>
+              <tr class="xl-col-names">
+                <th><span class="th-main">Col / Ftg</span><span class="th-unit">Mark</span></th>
+                <th class="num"><span class="th-main">Col b</span><span class="th-unit">(mm)</span></th>
+                <th class="num"><span class="th-main">Col D</span><span class="th-unit">(mm)</span></th>
+                <th class="num"><span class="th-main">Load P</span><span class="th-unit">(kN)</span></th>
+                <th class="num"><span class="th-main">M<sub>x</sub></span><span class="th-unit">(kN·m)</span></th>
+                <th class="num"><span class="th-main">M<sub>y</sub></span><span class="th-unit">(kN·m)</span></th>
+                <th class="num"><span class="th-main">Length L</span><span class="th-unit">(m)</span></th>
+                <th class="num"><span class="th-main">Width B</span><span class="th-unit">(m)</span></th>
+                <th class="num"><span class="th-main">Min D<sub>min</sub></span><span class="th-unit">(mm · Locked)</span></th>
+                <th class="num"><span class="th-main">Adopted D<sub>f</sub></span><span class="th-unit">(mm · Input)</span></th>
+                <th class="num"><span class="th-main">q<sub>max</sub></span><span class="th-unit">(kN/m² · Locked)</span></th>
+                <th><span class="th-main">Rebar Along L</span><span class="th-unit">(Locked)</span></th>
+                <th><span class="th-main">Rebar Along B</span><span class="th-unit">(Locked)</span></th>
+                <th class="ctr"><span class="th-main">Status</span><span class="th-unit">(Locked)</span></th>
+                <th class="ctr"><span class="th-main">Actions</span><span class="th-unit">Inspect / Auto</span></th>
+              </tr>
+            </thead>
+            <tbody id="fdnIsoSchedBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </section>
+</div>
+
 <footer class="footer">
-  <div class="container">Structural Tools · Seismic, Column &amp; Footing Calculators · For engineering design aid only</div>
+  <div class="container">Structural Tools · Seismic, Column, Slab, Footing, Foundation &amp; Wind Load Calculators · For engineering design aid only</div>
 </footer>
 
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
 <script src="js/column.js"></script>
+<script src="js/slab.js"></script>
 <script src="js/footing.js"></script>
+<script src="js/wind.js"></script>
+<script src="js/foundation.js"></script>
 </body>
 </html>
