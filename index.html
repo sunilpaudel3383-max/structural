@@ -25,6 +25,20 @@
   </div>
 </header>
 
+<section class="bld-bar" id="bldBar" aria-label="Building" hidden>
+  <div class="container bld-bar-in">
+    <label for="bldName">Building</label>
+    <input type="text" id="bldName" maxlength="100" placeholder="Name this building to save it" autocomplete="off">
+    <span class="bld-status" id="bldStatus" role="status"></span>
+    <div class="bld-actions">
+      <button class="btn" id="bldSave" type="button">Save building</button>
+      <button class="btn ghost" id="bldCopy" type="button" hidden>Save as copy</button>
+      <button class="btn ghost" id="bldNew" type="button" hidden>New building</button>
+      <button class="btn ghost" id="bldList" type="button">Saved buildings</button>
+    </div>
+  </div>
+</section>
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker>
@@ -2349,6 +2363,25 @@
   </div>
 </footer>
 
+<dialog class="bld-dialog" id="bldDialog" aria-labelledby="h-bld">
+  <div class="panel-head-row">
+    <h2 id="h-bld">Saved buildings</h2>
+    <button class="btn ghost" id="bldClose" type="button">Close</button>
+  </div>
+  <div id="bldRows"></div>
+  <p class="bld-msg" id="bldMsg" role="status"></p>
+  <div class="bld-foot">
+    <p class="hint">Buildings are kept in this browser on this computer. Clearing the browser's site data deletes them, so download a file as a backup or to move a building to another computer.</p>
+    <button class="btn ghost" id="bldImport" type="button">Add from file</button>
+    <input type="file" id="bldFile" accept=".json,application/json" hidden>
+  </div>
+</dialog>
+
+<dialog class="bld-dialog ask" id="bldAsk" aria-labelledby="bldAskText">
+  <p id="bldAskText"></p>
+  <div class="actions" id="bldAskBtns"></div>
+</dialog>
+
 <script src="js/pdf.js"></script>
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
@@ -2357,5 +2390,6 @@
 <script src="js/footing.js"></script>
 <script src="js/wind.js"></script>
 <script src="js/foundation.js"></script>
+<script src="js/buildings.js"></script>
 </body>
 </html>

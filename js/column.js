@@ -1334,22 +1334,22 @@
     });
     return {
       codeMode,
-      colProjectTitle: $("colProjectTitle")?.value || "",
-      colShape: $("colShape")?.value || "rectangular",
-      colDimUnit: $("colDimUnit")?.value || "mm",
-      colWidth: $("colWidth")?.value || "450",
-      colDepth: $("colDepth")?.value || "450",
-      colCover: $("colCover")?.value || "40",
-      colDb: $("colDb")?.value || "16",
-      colTieDia: $("colTieDia")?.value || "8",
-      colJointType: $("colJointType")?.value || "exterior",
-      colFck: $("colFck")?.value || "20",
-      colFy: $("colFy")?.value || "500",
-      colReqAs: $("colReqAs")?.value || "",
-      colReqAsUnit: $("colReqAsUnit")?.value || "mm2",
-      colStirrupConfig: $("colStirrupConfig")?.value || "2L + Ties",
-      colStirrupEnd: $("colStirrupEnd")?.value || "100",
-      colStirrupMid: $("colStirrupMid")?.value || "150",
+      colProjectTitle: $("colProjectTitle")?.value ?? "",
+      colShape: $("colShape")?.value ?? "rectangular",
+      colDimUnit: $("colDimUnit")?.value ?? "mm",
+      colWidth: $("colWidth")?.value ?? "450",
+      colDepth: $("colDepth")?.value ?? "450",
+      colCover: $("colCover")?.value ?? "40",
+      colDb: $("colDb")?.value ?? "16",
+      colTieDia: $("colTieDia")?.value ?? "8",
+      colJointType: $("colJointType")?.value ?? "exterior",
+      colFck: $("colFck")?.value ?? "20",
+      colFy: $("colFy")?.value ?? "500",
+      colReqAs: $("colReqAs")?.value ?? "",
+      colReqAsUnit: $("colReqAsUnit")?.value ?? "mm2",
+      colStirrupConfig: $("colStirrupConfig")?.value ?? "2L + Ties",
+      colStirrupEnd: $("colStirrupEnd")?.value ?? "100",
+      colStirrupMid: $("colStirrupMid")?.value ?? "150",
       rebarCounts,
       schedule: JSON.parse(JSON.stringify(schedule))
     };
@@ -1376,8 +1376,8 @@
       });
     }
     if(st.schedule && Array.isArray(st.schedule.cols) && Array.isArray(st.schedule.floors)){
-      schedule.cols = st.schedule.cols.slice(0, 20);
-      schedule.floors = st.schedule.floors.slice(0, 30);
+      schedule.cols = st.schedule.cols.map(String);
+      schedule.floors = st.schedule.floors.map(String);
       schedule.selectedCol = Math.min(Number(st.schedule.selectedCol) || 0, Math.max(0, schedule.cols.length - 1));
       schedule.selectedFloor = Math.min(Number(st.schedule.selectedFloor) || 0, Math.max(0, schedule.floors.length - 1));
       schedule.cells = (st.schedule.cells && typeof st.schedule.cells === "object") ? { ...st.schedule.cells } : {};
@@ -1399,20 +1399,20 @@
       colProjectTitle: "",
       colShape: "rectangular",
       colDimUnit: "mm",
-      colWidth: "450",
-      colDepth: "450",
+      colWidth: "540",
+      colDepth: "540",
       colCover: "40",
       colDb: "16",
       colTieDia: "8",
       colJointType: "exterior",
-      colFck: "20",
+      colFck: "25",
       colFy: "500",
       colReqAs: "",
       colReqAsUnit: "mm2",
       colStirrupConfig: "2L + Ties",
       colStirrupEnd: "100",
       colStirrupMid: "150",
-      rebarCounts: { 40:0, 36:0, 32:0, 28:0, 25:0, 20:4, 16:4, 12:0, 10:0, 8:0 }
+      rebarCounts: { 40:0, 36:0, 32:0, 28:0, 25:0, 20:8, 16:4, 12:4, 10:0, 8:0 }
     });
   }
 

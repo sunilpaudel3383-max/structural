@@ -23,6 +23,7 @@ Without the server, open `index.html` in a browser. Everything works except stor
 - `js/data.js`: Annex C zone factors for all 753 local units
 - `js/app.js`: seismic calculation, page navigation
 - `js/column.js`, `js/slab.js`, `js/footing.js`, `js/foundation.js`, `js/wind.js`: the other calculators
+- `js/buildings.js`: saves the inputs of all six calculators as one named building, and loads them again. Buildings are stored in the browser (`localStorage`), and can be downloaded and added back as files
 - `js/pdf.js`: saves any report sheet as an A4 PDF, using jsPDF (MIT) and Arimo (SIL Open Font License) from `assets/pdf/`
 - `server.js`: local web server and storage
 - `assets/`: fonts (IBM Plex Sans, SIL Open Font License) and images

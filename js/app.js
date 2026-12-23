@@ -109,6 +109,7 @@ function setActivePage(route, targetHash){
   if(windBtn) windBtn.classList.toggle("active", activeRoute === "wind");
   if(foundationBtn) foundationBtn.classList.toggle("active", activeRoute === "foundation");
   if(homeBtn) homeBtn.classList.toggle("active", activeRoute === "home");
+  document.dispatchEvent(new CustomEvent("pagechange", {detail: activeRoute}));
   const bar = document.querySelector("#topNav nav");
   const current = bar && bar.querySelector("a.active");
   if(current) bar.scrollLeft = current.offsetLeft - bar.offsetLeft - (bar.clientWidth - current.offsetWidth) / 2;
@@ -622,4 +623,36 @@ function copySummary(){
     showToast("Copy blocked. Select the report and copy manually.");
   }
 }
+
+/* ---------- Saving and loading a building (js/buildings.js) ---------- */
+const SEISMIC_FIELDS=["projectTitle","occ","soil","sys","H","Wt","kt","Tray","zManual"];
+const SEISMIC_EXAMPLE={projectTitle:"",district:"Kathmandu",muni:"",zManualOn:false,zManual:"0.35",occ:"0:0",shelter:false,
+  soil:"D",sys:"Reinforced concrete moment resisting frame",H:"11.379",Wt:"",kt:"0.075",Tray:""};
+window.SeismicCalc={
+  getState(){
+    const st={district:$("district").value, muni:MUNIS[+$("muni").value][1],
+      zManualOn:$("zManualOn").checked, shelter:$("shelter").checked};
+    for(const id of SEISMIC_FIELDS) st[id]=$(id).value;
+    st.sys=SYSFLAT[+st.sys][0];
+    return st;
+  },
+  setState(st){
+    if(!st || typeof st!=="object") return;
+    $("district").value=st.district;
+    if(!$("district").value) $("district").value="Kathmandu";
+    fillMunis();
+    const mi=MUNIS.findIndex(m=>m[0]===$("district").value && m[1]===st.muni);
+    if(mi>=0) $("muni").value=String(mi);
+    for(const id of SEISMIC_FIELDS){
+      if(id!=="sys" && st[id]!==undefined && st[id]!==null) $(id).value=String(st[id]);
+    }
+    const si=SYSFLAT.findIndex(s=>s[0]===st.sys);
+    if(si>=0) $("sys").value=String(si);
+    $("zManualOn").checked=Boolean(st.zManualOn);
+    $("zManualField").hidden=!st.zManualOn;
+    $("shelter").checked=Boolean(st.shelter);
+    update();
+  },
+  resetState(){ this.setState(SEISMIC_EXAMPLE); }
+};
 init();

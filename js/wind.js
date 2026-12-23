@@ -954,22 +954,22 @@
 
   function getState(){
     return {
-      windProjectTitle: $("windProjectTitle")?.value || "",
-      windLocation: $("windLocation")?.value || "Nepal",
-      windVb: $("windVb")?.value || "47",
-      windLife: $("windLife")?.value || "50",
-      windTerrain: $("windTerrain")?.value || "2",
-      windK3: $("windK3")?.value || "1.00",
-      windK4: $("windK4")?.value || "1.00",
-      windL: $("windL")?.value || "20",
-      windW: $("windW")?.value || "15",
-      windH: $("windH")?.value || "15",
-      windStoryH: $("windStoryH")?.value || "3.0",
-      windRoofSlope: $("windRoofSlope")?.value || "0",
-      windPermeability: $("windPermeability")?.value || "0.2",
-      windKd: $("windKd")?.value || "0.9",
-      windKc: $("windKc")?.value || "1.0",
-      windKaMode: $("windKaMode")?.value || "auto"
+      windProjectTitle: $("windProjectTitle")?.value ?? "",
+      windLocation: $("windLocation")?.value ?? "Nepal",
+      windVb: $("windVb")?.value ?? "47",
+      windLife: $("windLife")?.value ?? "50",
+      windTerrain: $("windTerrain")?.value ?? "2",
+      windK3: $("windK3")?.value ?? "1.00",
+      windK4: $("windK4")?.value ?? "1.00",
+      windL: $("windL")?.value ?? "20",
+      windW: $("windW")?.value ?? "15",
+      windH: $("windH")?.value ?? "15",
+      windStoryH: $("windStoryH")?.value ?? "3.0",
+      windRoofSlope: $("windRoofSlope")?.value ?? "0",
+      windPermeability: $("windPermeability")?.value ?? "0.2",
+      windKd: $("windKd")?.value ?? "0.9",
+      windKc: $("windKc")?.value ?? "1.0",
+      windKaMode: $("windKaMode")?.value ?? "auto"
     };
   }
 

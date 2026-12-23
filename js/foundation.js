@@ -983,16 +983,16 @@
 
   /* ---------- Isolated Footing Column Schedule (Scoped to Active Building) ---------- */
   function saveIsoSchedule(){
-    // Persisted inside the active authenticated user's Building Vault on the server
+    // Saved with the building by js/buildings.js, through FoundationCalc.getState
   }
 
   function loadIsoSchedule(){
-    // Hydrated cleanly from the active user's selected building via FoundationCalc.setState
+    // Loaded with the building by js/buildings.js, through FoundationCalc.setState
   }
 
   function normalizeIsoItems(rawItems){
     if(!Array.isArray(rawItems)) return [];
-    return rawItems.slice(0, 100).map((it, idx) => ({
+    return rawItems.map((it, idx) => ({
       id: Number(it.id) || (idx + 1),
       label: String(it.label || `C${idx+1} / F${idx+1}`).slice(0, 40),
       colB: Math.max(150, +it.colB || 400),

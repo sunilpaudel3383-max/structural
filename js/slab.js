@@ -1056,15 +1056,61 @@
     $("slabCopyReportImg")?.addEventListener("click", copySlabImg);
     $("slabCopyText")?.addEventListener("click", copySlabText);
 
-    slabSchedule = [
-      { uid: nextSlabUid++, mark: "S1 — Living / Bedroom", roomType: "bedroom", lxCC: 3.83, lyCC: 4.63, bw: 230, edgeCase: "case1", ff: 1.0, part: 1.0, ll: 2.0, gamma: 1.5, D: 150 },
-      { uid: nextSlabUid++, mark: "S2 — Kitchen", roomType: "kitchen", lxCC: 3.03, lyCC: 3.63, bw: 230, edgeCase: "case4", ff: 1.2, part: 0.5, ll: 2.0, gamma: 1.5, D: 125 }
-    ];
+    slabSchedule = exampleSchedule();
     activeSlabRowId = slabSchedule[0].uid;
     if($("slabUpdateBtn")) $("slabUpdateBtn").hidden = false;
     renderSchedule();
     update();
   }
+
+  function exampleSchedule(){
+    return [
+      { uid: nextSlabUid++, mark: "S1 — Living / Bedroom", roomType: "bedroom", lxCC: 3.83, lyCC: 4.63, bw: 230, edgeCase: "case1", ff: 1.0, part: 1.0, ll: 2.0, gamma: 1.5, D: 150 },
+      { uid: nextSlabUid++, mark: "S2 — Kitchen", roomType: "kitchen", lxCC: 3.03, lyCC: 3.63, bw: 230, edgeCase: "case4", ff: 1.2, part: 0.5, ll: 2.0, gamma: 1.5, D: 125 }
+    ];
+  }
+
+  /* ---------- Saving and loading a building (js/buildings.js) ---------- */
+  const SLAB_EXAMPLE = {
+    slabProjectTitle: "", slabFck: "20", slabFy: "500", slabCover: "20", slabBeamW: "230", slabBarMain: "10", slabBarDist: "8",
+    slabRoomType: "bedroom", slabMark: "S1 — Living / Bedroom", slabLxCC: "3.83", slabLyCC: "4.63", slabEdgeCase: "case1",
+    slabDepth: "150", slabFF: "1.0", slabPart: "1.0", slabLL: "2.0", slabGamma: "1.50"
+  };
+
+  // The open row is stored by position, because row ids are handed out again on loading
+  function getState(){
+    const fields = {};
+    Object.keys(SLAB_EXAMPLE).forEach(id => { fields[id] = $(id).value; });
+    return {
+      fields,
+      schedule: slabSchedule.map(({ uid, ...row }) => row),
+      activeRow: slabSchedule.findIndex(s => s.uid === activeSlabRowId)
+    };
+  }
+
+  function setState(st){
+    if(!st || typeof st !== "object") return;
+    Object.keys(SLAB_EXAMPLE).forEach(id => {
+      const v = st.fields?.[id];
+      if(v !== undefined && v !== null) $(id).value = String(v);
+    });
+    slabSchedule = (Array.isArray(st.schedule) ? st.schedule : []).map(r => ({
+      mark: String(r.mark ?? "S1"), roomType: String(r.roomType ?? "bedroom"),
+      lxCC: +r.lxCC || 3.83, lyCC: +r.lyCC || 4.63, bw: +r.bw || 230, edgeCase: String(r.edgeCase ?? "case1"),
+      ff: +r.ff || 0, part: +r.part || 0, ll: +r.ll || 2, gamma: +r.gamma || 1.5, D: +r.D || 125,
+      uid: nextSlabUid++
+    }));
+    activeSlabRowId = slabSchedule[st.activeRow]?.uid ?? null;
+    if($("slabUpdateBtn")) $("slabUpdateBtn").hidden = activeSlabRowId === null;
+    renderSchedule();
+    update();
+  }
+
+  function resetState(){
+    setState({ fields: SLAB_EXAMPLE, schedule: exampleSchedule(), activeRow: 0 });
+  }
+
+  window.SlabCalc = { getState, setState, resetState };
 
   init();
 })();
