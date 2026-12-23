@@ -1,12 +1,16 @@
-# NBC 105 Base Shear Coefficient Calculator
+# Structural Tools
 
-A static website (HTML, CSS, JavaScript, no build step) that calculates the horizontal base shear coefficient by the Equivalent Static Method. It is based on the "Base Shear Coefficient calculation" Excel sheet and NBC 105:2025 (Seismic Design of Buildings in Nepal).
+A static website (HTML, CSS, JavaScript, no build step) with calculators for seismic base shear, columns, slabs, footings, foundations and wind load. The seismic calculator calculates the horizontal base shear coefficient by the Equivalent Static Method. It is based on the "Base Shear Coefficient calculation" Excel sheet and NBC 105:2025 (Seismic Design of Buildings in Nepal).
 
 ## Outputs
 Z, I, T, Ch(T), C(T), Cs(T), Cd(T1) for ULS and SLS, height exponent k, allowable drift and displacement, base shear V (if W is given) and a design spectrum plot.
 
 ## Run locally
-Open `index.html` in a browser, or run `python3 -m http.server` in this folder.
+On Windows, double-click `start-local.bat`. It installs what it needs the first time, starts the server and opens http://localhost:3000. Close its window to stop the server. It needs [Node.js](https://nodejs.org) 18 or newer.
+
+On any system: `npm install`, then `npm run local`. This server answers only on your own computer; `npm start` also accepts connections from your network.
+
+Without the server, open `index.html` in a browser. Everything works except storing footing projects in the server's `data` folder.
 
 ## Publish on GitHub Pages
 1. Create a repository and upload all files in this folder (keep the folder structure, including the hidden `.github` and `.nojekyll`).
@@ -17,7 +21,13 @@ Open `index.html` in a browser, or run `python3 -m http.server` in this folder.
 - `index.html`: page markup
 - `css/style.css`: styles (light and dark theme)
 - `js/data.js`: Annex C zone factors for all 753 local units
-- `js/app.js`: calculation and interface
+- `js/app.js`: seismic calculation, page navigation
+- `js/column.js`, `js/slab.js`, `js/footing.js`, `js/foundation.js`, `js/wind.js`: the other calculators
+- `js/buildings.js`: saves the inputs of all six calculators as one named building, and loads them again. Buildings are stored in the browser (`localStorage`), and can be downloaded and added back as files
+- `js/pdf.js`: saves any report sheet as an A4 PDF, using jsPDF (MIT) and Arimo (SIL Open Font License) from `assets/pdf/`
+- `server.js`: local web server and storage
+- `assets/`: fonts (IBM Plex Sans, SIL Open Font License) and images
+- `assets/images/photos/`: calculator photos. All but the footing photo are CC BY 2.0 and must stay credited in `photo-credits.html`
 
 ## Differences from the Excel sheet
 - Zone factors come from Annex C of NBC 105:2025 (the sheet has about 100 cities with older values).

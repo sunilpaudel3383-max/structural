@@ -5,33 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Standalone Post &amp; Pier Footing Tool — Structural Tools</title>
 <meta name="description" content="Standalone non-building tributary area post and pier footing calculator for roof, deck, and pergola structures.">
+<meta name="theme-color" content="#0a2f3a">
+<link rel="icon" href="assets/images/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <header class="nav" id="topNav">
   <div class="container nav-in">
-    <a class="brand" href="/footing.html">Post &amp; Pier Footing Tool</a>
+    <a class="brand" href="footing.html"><svg viewBox="4 4 40 40" aria-hidden="true"><path d="M7 6H41V14H28.5V34H41V42H7V34H19.5V14H7Z" fill="#fff"/><path d="M19.5 17.5H28.5V30.5H19.5Z" fill="#ff8f73"/></svg>Post &amp; Pier Footing Tool</a>
     <nav aria-label="Main">
-      <a class="nav-link active" href="/footing.html">Post Footing Calculator</a>
-      <a class="nav-link" href="/">← Building Portal (Login)</a>
+      <a class="nav-link active" href="footing.html">Post Footing Calculator</a>
+      <a class="nav-link" href="index.html">All calculators</a>
     </nav>
   </div>
 </header>
 
 <div id="page-footing" class="page-view">
-  <section class="hero hero-compact" id="footing-top">
-    <img
-      class="hero-bg"
-      src="/src/assets/images/deck_patio_pergola_1796142694805.jpg"
-      alt="Residential cedar deck, covered patio roof, and wood pergola supported on concrete pier footings"
-      referrerpolicy="no-referrer"
-      onerror="this.style.display='none'"
-    >
-    <div class="hero-scrim" aria-hidden="true"></div>
-    <div class="container hero-in">
-      <p class="eyebrow">Standalone Non-Building Tool · Footing</p>
-      <h1>Footing Size Calculation (Roof / Deck / Pergola)</h1>
-      <p class="lead">Tributary area pier &amp; pad footing calculation kept separate outside the building design workspace.</p>
+  <section class="tool-head" id="footing-top">
+    <div class="container tool-head-in">
+      <div>
+        <h1>Post and pier footings for roofs, decks and pergolas</h1>
+        <p class="code">Tributary area method, US units</p>
+        <p>Tributary area pier &amp; pad footing calculation kept separate outside the building design workspace.</p>
+      </div>
+      <img src="assets/images/photos/footing.jpg" alt="Timber deck and pergola standing on round concrete piers" width="900" height="600" loading="lazy">
+      <nav class="toc" aria-label="On this page">
+        <a href="#foot-calculator">Calculation table</a>
+        <a href="#foot-report-summary">Report summary</a>
+        <a href="#foot-saved-projects">Saved projects</a>
+        <a href="#foot-abbreviations">Terms and abbreviations</a>
+      </nav>
     </div>
   </section>
 
@@ -131,12 +134,13 @@
             <h2 id="h-foot-report">Report Summary</h2>
           </div>
           <div class="actions report-actions">
-            <button class="btn" id="footSaveReportImg" type="button">Save Report Image (PNG)</button>
+            <button class="btn" type="button" data-pdf="footReportCard">Save PDF</button>
+              <button class="btn ghost" id="footSaveReportImg" type="button">Save Report Image (PNG)</button>
             <button class="btn ghost" id="footCopyReportImg" type="button">Copy Image</button>
             <button class="btn ghost" id="footCopyText" type="button">Copy Text</button>
           </div>
         </div>
-        <span class="toast" id="footToast" role="status"></span>
+        <span class="toast" id="footToast" role="status"></span><span class="pdf-status" role="status"></span>
 
         <article class="report-sheet" id="footReportCard">
           <div class="doc-frame">
@@ -253,9 +257,10 @@
 </div>
 
 <footer class="footer">
-  <div class="container">Standalone Post &amp; Pier Footing Tool · Excluded from Building Design Workspace</div>
+  <div class="container footer-in"><p>For engineering design aid only. Verify all results before using them in design. <a href="photo-credits.html">Photo credits</a></p></div>
 </footer>
 
+<script src="js/pdf.js"></script>
 <script src="js/footing.js"></script>
 </body>
 </html>

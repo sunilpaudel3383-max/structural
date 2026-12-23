@@ -79,13 +79,15 @@ const dName=d=>d.replace("_E"," East").replace("_W"," West");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 function setActivePage(route, targetHash){
-  const activeRoute = (route === "column" || route === "slab" || route === "footing" || route === "wind" || route === "foundation") ? route : "seismic";
+  const activeRoute = (route === "column" || route === "slab" || route === "footing" || route === "wind" || route === "foundation" || route === "seismic") ? route : "home";
+  const homePage = $("page-home");
   const seismicPage = $("page-seismic");
   const columnPage = $("page-column");
   const slabPage = $("page-slab");
   const footingPage = $("page-footing");
   const windPage = $("page-wind");
   const foundationPage = $("page-foundation");
+  if(homePage) homePage.hidden = activeRoute !== "home";
   if(seismicPage) seismicPage.hidden = activeRoute !== "seismic";
   if(columnPage) columnPage.hidden = activeRoute !== "column";
   if(slabPage) slabPage.hidden = activeRoute !== "slab";
@@ -106,7 +108,11 @@ function setActivePage(route, targetHash){
   if(footingBtn) footingBtn.classList.toggle("active", activeRoute === "footing");
   if(windBtn) windBtn.classList.toggle("active", activeRoute === "wind");
   if(foundationBtn) foundationBtn.classList.toggle("active", activeRoute === "foundation");
-  if(homeBtn) homeBtn.classList.toggle("active", false);
+  if(homeBtn) homeBtn.classList.toggle("active", activeRoute === "home");
+  document.dispatchEvent(new CustomEvent("pagechange", {detail: activeRoute}));
+  const bar = document.querySelector("#topNav nav");
+  const current = bar && bar.querySelector("a.active");
+  if(current) bar.scrollLeft = current.offsetLeft - bar.offsetLeft - (bar.clientWidth - current.offsetWidth) / 2;
 
   if(targetHash && targetHash.startsWith("#")){
     const el = document.querySelector(targetHash);
@@ -125,10 +131,10 @@ function setupMenu(){
       const href = link.getAttribute("href") || "";
       if(route){
         setActivePage(route, href);
-        if(href === "#home" || href === "#column" || href === "#slab" || href === "#footing" || href === "#wind" || href === "#foundation"){
+        if(href === "#home" || href === "#seismic" || href === "#column" || href === "#slab" || href === "#footing" || href === "#wind" || href === "#foundation"){
           e.preventDefault();
           history.replaceState(null, "", href);
-          window.scrollTo({top:0, behavior:"smooth"});
+          window.scrollTo({top:0, behavior:"instant"});
         }
       }
       if(document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -137,7 +143,9 @@ function setupMenu(){
 
   const applyFromHash = ()=>{
     const h = window.location.hash || "";
-    const route = (h === "#column" || h.startsWith("#col-"))
+    const target = /^#[\w-]+$/.test(h) ? document.getElementById(h.slice(1)) : null;
+    const owner = target && target.closest(".page-view");
+    const route = owner ? owner.id.replace("page-", "") : (h === "#column" || h.startsWith("#col-"))
       ? "column"
       : ((h === "#slab" || h.startsWith("#slab-"))
         ? "slab"
@@ -145,7 +153,8 @@ function setupMenu(){
           ? "footing"
           : ((h === "#wind" || h.startsWith("#wind-"))
             ? "wind"
-            : ((h === "#foundation" || h.startsWith("#fdn-")) ? "foundation" : "seismic"))));
+            : ((h === "#foundation" || h.startsWith("#fdn-")) ? "foundation"
+              : (["", "#home", "#calculators"].includes(h) ? "home" : "seismic")))));
     setActivePage(route, h);
   };
   window.addEventListener("hashchange", applyFromHash);
@@ -405,7 +414,7 @@ function buildReportCanvas(){
 
   // Outer blue engineering frame (matching reference report)
   const margin = 20;
-  ctx.strokeStyle = "#1d4ed8";
+  ctx.strokeStyle = "#0f5669";
   ctx.lineWidth = 2;
   ctx.strokeRect(margin, margin, W - margin * 2, H - margin * 2);
 
@@ -425,7 +434,7 @@ function buildReportCanvas(){
   ctx.fillText("Seismic Design: NBC 105:2025", W / 2, y);
   if(p.projectTitle){
     y += 20;
-    ctx.fillStyle = "#1d4ed8";
+    ctx.fillStyle = "#0f5669";
     ctx.font = `600 13.5px ${fontSans}`;
     ctx.fillText(fitText(ctx, p.projectTitle, W - padL * 2), W / 2, y);
   }
@@ -436,7 +445,7 @@ function buildReportCanvas(){
     rows.forEach(row=>{
       if(row.spacer) y += 6;
       if(row.highlight){
-        ctx.fillStyle = "#eff6ff";
+        ctx.fillStyle = "#e9f3f5";
         ctx.fillRect(padL - 6, y - 15, W - padL * 2 + 12, 22);
       }
       ctx.fillStyle = "#111827";
@@ -614,4 +623,36 @@ function copySummary(){
     showToast("Copy blocked. Select the report and copy manually.");
   }
 }
+
+/* ---------- Saving and loading a building (js/buildings.js) ---------- */
+const SEISMIC_FIELDS=["projectTitle","occ","soil","sys","H","Wt","kt","Tray","zManual"];
+const SEISMIC_EXAMPLE={projectTitle:"",district:"Kathmandu",muni:"",zManualOn:false,zManual:"0.35",occ:"0:0",shelter:false,
+  soil:"D",sys:"Reinforced concrete moment resisting frame",H:"11.379",Wt:"",kt:"0.075",Tray:""};
+window.SeismicCalc={
+  getState(){
+    const st={district:$("district").value, muni:MUNIS[+$("muni").value][1],
+      zManualOn:$("zManualOn").checked, shelter:$("shelter").checked};
+    for(const id of SEISMIC_FIELDS) st[id]=$(id).value;
+    st.sys=SYSFLAT[+st.sys][0];
+    return st;
+  },
+  setState(st){
+    if(!st || typeof st!=="object") return;
+    $("district").value=st.district;
+    if(!$("district").value) $("district").value="Kathmandu";
+    fillMunis();
+    const mi=MUNIS.findIndex(m=>m[0]===$("district").value && m[1]===st.muni);
+    if(mi>=0) $("muni").value=String(mi);
+    for(const id of SEISMIC_FIELDS){
+      if(id!=="sys" && st[id]!==undefined && st[id]!==null) $(id).value=String(st[id]);
+    }
+    const si=SYSFLAT.findIndex(s=>s[0]===st.sys);
+    if(si>=0) $("sys").value=String(si);
+    $("zManualOn").checked=Boolean(st.zManualOn);
+    $("zManualField").hidden=!st.zManualOn;
+    $("shelter").checked=Boolean(st.shelter);
+    update();
+  },
+  resetState(){ this.setState(SEISMIC_EXAMPLE); }
+};
 init();

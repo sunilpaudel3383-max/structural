@@ -3,17 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Structural Tools — NBC &amp; IS Structural Calculators</title>
-<meta name="description" content="Structural Tools: NBC 105:2025 Seismic Base Shear Calculator and NBC / IS RC Column Design &amp; Dimensional Limit Calculator.">
+<title>Structural Tools</title>
+<meta name="description" content="Structural design calculators for NBC 105, IS 456, IS 13920 and IS 875: seismic base shear, columns, slabs, foundations, footings and wind loads.">
+<meta name="theme-color" content="#0a2f3a">
+<link rel="icon" href="assets/images/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <header class="nav" id="topNav">
   <div class="container nav-in">
-    <a class="brand" href="#home" data-route="seismic">Structural Tools</a>
+    <a class="brand" href="#home" data-route="home"><svg viewBox="4 4 40 40" aria-hidden="true"><path d="M7 6H41V14H28.5V34H41V42H7V34H19.5V14H7Z" fill="#fff"/><path d="M19.5 17.5H28.5V30.5H19.5Z" fill="#ff8f73"/></svg>Structural Tools</a>
     <nav aria-label="Main">
-      <a href="#home" id="navHome" data-route="seismic">Home</a>
-      <a class="nav-link active" id="seismicMenuBtn" href="#calculator" data-route="seismic">Seismic Calculator</a>
+      <a href="#home" id="navHome" data-route="home">Home</a>
+      <a class="nav-link" id="seismicMenuBtn" href="#seismic" data-route="seismic">Seismic</a>
       <a class="nav-link" id="columnMenuBtn" href="#column" data-route="column">Column</a>
       <a class="nav-link" id="slabMenuBtn" href="#slab" data-route="slab">Slab</a>
       <a class="nav-link" id="footingMenuBtn" href="#footing" data-route="footing">Footing</a>
@@ -23,41 +25,129 @@
   </div>
 </header>
 
-<div id="page-seismic" class="page-view">
+<section class="bld-bar" id="bldBar" aria-label="Building" hidden>
+  <div class="container bld-bar-in">
+    <label for="bldName">Building</label>
+    <input type="text" id="bldName" maxlength="100" placeholder="Name this building to save it" autocomplete="off">
+    <span class="bld-status" id="bldStatus" role="status"></span>
+    <div class="bld-actions">
+      <button class="btn" id="bldSave" type="button">Save building</button>
+      <button class="btn ghost" id="bldCopy" type="button" hidden>Save as copy</button>
+      <button class="btn ghost" id="bldNew" type="button" hidden>New building</button>
+      <button class="btn ghost" id="bldList" type="button">Saved buildings</button>
+    </div>
+  </div>
+</section>
+
+<main id="page-home" class="page-view">
   <section class="hero" id="home">
-    <img
-      class="hero-bg"
-      src="/src/assets/images/structural_frame_hero_1796045458216.jpg"
-      alt="Reinforced concrete and braced structural steel frame building in a mountain valley"
-      referrerpolicy="no-referrer"
-      onerror="this.style.display='none'"
-    >
-    <div class="hero-scrim" aria-hidden="true"></div>
-    <div class="container hero-in">
-      <p class="eyebrow">Seismic Calculator · NBC 105:2025 · Nepal</p>
-      <h1>NBC 105:2025 Base Shear Coefficient Calculator</h1>
-      <p class="lead">Determine horizontal base shear coefficients, maximum inter-storey drift, and top displacement limits for ultimate and serviceability limit states using the Equivalent Static Method.</p>
+    <div class="hero-in">
+      <h1>Structural design calculators for Nepal and Indian codes</h1>
+      <p>Check the columns, slabs, foundations, earthquake load and wind load of a building in one place, clause by clause, and save each result as a sheet for your design report.</p>
       <div class="cta">
-        <a class="btn" href="#calculator">Open Seismic Calculator</a>
-        <a class="btn ghost hero-ghost" href="#report-summary">View Report Summary</a>
+        <a class="btn on-steel" href="#calculators">Choose a calculator</a>
+        <a class="btn on-steel line" href="#report-sheets">See the report sheets</a>
       </div>
-      <ul class="facts">
-        <li><b>753</b> local units (Annex C)</li>
-        <li><b>21</b> structural systems (Table 5-2)</li>
-        <li><b>ULS + SLS</b> shear, drift &amp; displacement</li>
-      </ul>
+    </div>
+    <div class="hero-pic"><img src="src/assets/images/structural_frame_hero_1796045458216.jpg" alt="Five-storey concrete frame building with steel bracing, in a mountain valley" width="1376" height="768"></div>
+  </section>
+
+  <section class="band concrete" id="calculators">
+    <div class="container">
+      <h2 class="band-title">Every part of the building</h2>
+      <p class="band-sub">Results update as you type. Each calculator opens with example values you can replace with your own.</p>
+      <div class="tools">
+        <a class="tool" href="#column" data-route="column">
+          <img src="assets/images/photos/column.jpg" alt="Column reinforcement cages tied and braced above a concrete base" width="900" height="600" loading="lazy">
+          <h3>Column</h3>
+          <p>Dimensional limits, joint anchorage and steel ratio, with a floor-by-floor rebar schedule.</p>
+          <span>NBC 105, IS 456, IS 13920</span>
+        </a>
+        <a class="tool" href="#slab" data-route="slab">
+          <img src="assets/images/photos/slab.jpg" alt="Reinforcing bars laid in both directions before the concrete is poured" width="900" height="600" loading="lazy">
+          <h3>Slab</h3>
+          <p>One-way, two-way and cantilever residential slabs, checked for deflection, flexure and shear.</p>
+          <span>IS 456, IS 875 (Part 2)</span>
+        </a>
+        <a class="tool" href="#foundation" data-route="foundation">
+          <img src="assets/images/photos/foundation.jpg" alt="Foundation beams and column starter bars on a large building site" width="900" height="600" loading="lazy">
+          <h3>Foundation</h3>
+          <p>Isolated, combined, mat and pile foundations, from soil bearing to punching shear.</p>
+          <span>IS 456:2000</span>
+        </a>
+        <a class="tool" href="#seismic" data-route="seismic">
+          <img src="assets/images/photos/seismic.jpg" alt="Multi-storey concrete frame under construction beside a tower crane" width="900" height="600" loading="lazy">
+          <h3>Seismic load</h3>
+          <p>Earthquake load, storey drift and displacement limits for any of 753 local units in Nepal.</p>
+          <span>NBC 105:2025</span>
+        </a>
+        <a class="tool" href="#wind" data-route="wind">
+          <img src="assets/images/photos/wind.jpg" alt="Round high-rise tower with its glass facade partly installed" width="900" height="600" loading="lazy">
+          <h3>Wind load</h3>
+          <p>Design wind speed and pressure, storey forces and roof load cases up the height of the building.</p>
+          <span>IS 875 (Part 3):2015</span>
+        </a>
+        <a class="tool" href="#footing" data-route="footing">
+          <img src="assets/images/photos/footing.jpg" alt="Timber deck and pergola standing on round concrete piers" width="900" height="600" loading="lazy">
+          <h3>Footing size</h3>
+          <p>Post and pier footings for roofs, decks and pergolas, sized from tributary area.</p>
+          <span>US units</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band deep sheet" id="report-sheets">
+    <div class="container split">
+      <div>
+        <h2 class="band-title">Every calculation ends in a report sheet</h2>
+        <p class="band-sub">The sheet fills itself in from your inputs, ready to go into a structural design report.</p>
+        <ul class="points">
+          <li><b>Save it as a PDF</b>Or download an image, or copy the text straight into your document.</li>
+          <li><b>Trace every number</b>The seismic, column, slab, foundation and wind summaries list the formula and code clause behind each value.</li>
+          <li><b>Keep schedules together</b>Build column, slab panel and footing schedules for the whole building.</li>
+        </ul>
+      </div>
+      <img class="sheet-pic" src="assets/images/report-sheets.webp" alt="Report sheets for a column, an isolated footing and a residential slab" width="1500" height="1290" loading="lazy">
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="container">
+      <h2 class="band-title">Codes used</h2>
+      <p class="band-sub">Check results against the printed code before using them in a design.</p>
+      <table class="codes"><tbody>
+        <tr><th scope="row">NBC 105:2025</th><td>Seismic design of buildings in Nepal: base shear, drift, column limits and joint anchorage</td><td><a href="#seismic" data-route="seismic">Seismic</a><a href="#column" data-route="column">Column</a></td></tr>
+        <tr><th scope="row">IS 456:2000</th><td>Plain and reinforced concrete: flexure, shear, development length and detailing</td><td><a href="#column" data-route="column">Column</a><a href="#slab" data-route="slab">Slab</a><a href="#foundation" data-route="foundation">Foundation</a></td></tr>
+        <tr><th scope="row">IS 13920:2016</th><td>Ductile detailing of concrete columns</td><td><a href="#column" data-route="column">Column</a></td></tr>
+        <tr><th scope="row">IS 875 (Part 2)</th><td>Imposed loads on residential floors</td><td><a href="#slab" data-route="slab">Slab</a></td></tr>
+        <tr><th scope="row">IS 875 (Part 3):2015</th><td>Wind loads on buildings</td><td><a href="#wind" data-route="wind">Wind</a></td></tr>
+      </tbody></table>
+    </div>
+  </section>
+</main>
+
+<div id="page-seismic" class="page-view" hidden>
+  <section class="tool-head" id="seismic-top">
+    <div class="container tool-head-in">
+      <div>
+        <h1>Seismic base shear</h1>
+        <p class="code">NBC 105:2025, Equivalent Static Method</p>
+        <p>Determine horizontal base shear coefficients, maximum inter-storey drift, and top displacement limits for ultimate and serviceability limit states using the Equivalent Static Method.</p>
+      </div>
+      <img src="assets/images/photos/seismic.jpg" alt="Multi-storey concrete frame under construction beside a tower crane" width="900" height="600" loading="lazy">
+      <nav class="toc" aria-label="On this page">
+        <a href="#calculator">Inputs and results</a>
+        <a href="#drift-display">Drift and displacement</a>
+        <a href="#report-summary">Report summary</a>
+        <a href="#calc-sheet">Full summary</a>
+        <a href="#spectrum-section">Design spectrum</a>
+      </nav>
     </div>
   </section>
 
   <section class="section" id="calculator">
     <div class="container">
-      <div class="sec-head">
-        <div>
-          <p class="sec-kicker">Seismic Calculator · Equivalent Static Method</p>
-          <h2 class="sec-title">NBC 105:2025 Structural Parameters &amp; Results</h2>
-          <p class="sec-sub">Configure site hazard, importance, and structural system parameters. Base shear, storey drift, displacement limits, and the exportable report update live.</p>
-        </div>
-      </div>
 
       <div class="grid">
       <aside>
@@ -189,12 +279,13 @@
               <p class="hint">Concise key findings ready to save as a PNG image and insert directly into your structural calculation report.</p>
             </div>
             <div class="actions report-actions">
-              <button class="btn" id="saveReportImg" type="button">Save Report Image (PNG)</button>
+              <button class="btn" type="button" data-pdf="reportCard">Save PDF</button>
+              <button class="btn ghost" id="saveReportImg" type="button">Save Report Image (PNG)</button>
               <button class="btn ghost" id="copyReportImg" type="button">Copy Image</button>
               <button class="btn ghost" id="copy" type="button">Copy Text</button>
             </div>
           </div>
-          <span class="toast" id="toast" role="status"></span>
+          <span class="toast" id="toast" role="status"></span><span class="pdf-status" role="status"></span>
 
           <article class="report-sheet" id="reportCard">
             <div class="doc-frame">
@@ -282,19 +373,21 @@
 </div>
 
 <div id="page-column" class="page-view" hidden>
-  <section class="hero hero-compact" id="column-top">
-    <img
-      class="hero-bg"
-      src="/src/assets/images/structural_frame_hero_1796045458216.jpg"
-      alt="Reinforced concrete and braced structural steel frame building in a mountain valley"
-      referrerpolicy="no-referrer"
-      onerror="this.style.display='none'"
-    >
-    <div class="hero-scrim" aria-hidden="true"></div>
-    <div class="container hero-in">
-      <p class="eyebrow">Column Design · NBC 105:2025 &amp; IS 456 / IS 13920:2016</p>
-      <h1>RC Column Dimensional Limit, Anchorage &amp; Rebar Schedule</h1>
-      <p class="lead">Check column dimensional limits, joint anchorage and development lengths, longitudinal steel percentage, and build a floor-wise and column-wise reinforcement schedule with stirrups.</p>
+  <section class="tool-head" id="column-top">
+    <div class="container tool-head-in">
+      <div>
+        <h1>RC column limits, anchorage and rebar schedule</h1>
+        <p class="code">NBC 105:2025, IS 456:2000 and IS 13920:2016</p>
+        <p>Check column dimensional limits, joint anchorage and development lengths, longitudinal steel percentage, and build a floor-wise and column-wise reinforcement schedule with stirrups.</p>
+      </div>
+      <img src="assets/images/photos/column.jpg" alt="Column reinforcement cages tied and braced above a concrete base" width="900" height="600" loading="lazy">
+      <nav class="toc" aria-label="On this page">
+        <a href="#col-calculator">Inputs and results</a>
+        <a href="#col-checks">Code checks</a>
+        <a href="#col-schedule">Reinforcement schedule</a>
+        <a href="#col-report-summary">Report summary</a>
+        <a href="#col-full-summary">Full summary</a>
+      </nav>
     </div>
   </section>
 
@@ -592,12 +685,13 @@
                 <p class="hint">Column dimensional limit, anchorage check, and floor-wise reinforcement &amp; stirrup schedule ready to save as PNG.</p>
               </div>
               <div class="actions report-actions">
-                <button class="btn" id="colSaveReportImg" type="button">Save Report Image (PNG)</button>
+                <button class="btn" type="button" data-pdf="colReportCard">Save PDF</button>
+              <button class="btn ghost" id="colSaveReportImg" type="button">Save Report Image (PNG)</button>
                 <button class="btn ghost" id="colCopyReportImg" type="button">Copy Image</button>
                 <button class="btn ghost" id="colCopyText" type="button">Copy Text</button>
               </div>
             </div>
-            <span class="toast" id="colToast" role="status"></span>
+            <span class="toast" id="colToast" role="status"></span><span class="pdf-status" role="status"></span>
 
             <article class="report-sheet" id="colReportCard">
               <div class="doc-frame">
@@ -649,19 +743,23 @@
 </div>
 
 <div id="page-slab" class="page-view" hidden>
-  <section class="hero hero-compact" id="slab-top">
-    <img
-      class="hero-bg"
-      src="/src/assets/images/structural_frame_hero_1796045458216.jpg"
-      alt="Reinforced concrete residential building slab and beam framing"
-      referrerpolicy="no-referrer"
-      onerror="this.style.display='none'"
-    >
-    <div class="hero-scrim" aria-hidden="true"></div>
-    <div class="container hero-in">
-      <p class="eyebrow">Residential Slab Design · IS 456:2000 &amp; IS 875 (Part 2)</p>
-      <h1>Residential RC Slab Design Calculator</h1>
-      <p class="lead">Design one-way, two-way (Table 26 &amp; 27), and cantilever residential slabs per IS 456:2000 with span-to-depth deflection control (Fig. 4), Annex G reinforcement, corner torsion mesh, one-way shear, and a multi-panel building schedule.</p>
+  <section class="tool-head" id="slab-top">
+    <div class="container tool-head-in">
+      <div>
+        <h1>Residential RC slab design</h1>
+        <p class="code">IS 456:2000 and IS 875 (Part 2)</p>
+        <p>Design one-way, two-way (Table 26 &amp; 27), and cantilever residential slabs per IS 456:2000 with span-to-depth deflection control (Fig. 4), Annex G reinforcement, corner torsion mesh, one-way shear, and a multi-panel building schedule.</p>
+      </div>
+      <img src="assets/images/photos/slab.jpg" alt="Reinforcing bars laid in both directions before the concrete is poured" width="900" height="600" loading="lazy">
+      <nav class="toc" aria-label="On this page">
+        <a href="#slab-calculator">Inputs and results</a>
+        <a href="#slab-checks">Code checks</a>
+        <a href="#slab-diagram-sec">Drawing</a>
+        <a href="#slab-rebar-sec">Reinforcement</a>
+        <a href="#slab-report-summary">Report summary</a>
+        <a href="#slab-full-summary">Full summary</a>
+        <a href="#slabSchedulePanel">Panel schedule</a>
+      </nav>
     </div>
   </section>
 
@@ -917,12 +1015,13 @@
                 <p class="hint">Residential slab calculation sheet formatted for saving as PNG or copying into your structural design report.</p>
               </div>
               <div class="actions report-actions">
-                <button class="btn" id="slabSaveReportImg" type="button">Save Report Image (PNG)</button>
+                <button class="btn" type="button" data-pdf="slabReportCard">Save PDF</button>
+              <button class="btn ghost" id="slabSaveReportImg" type="button">Save Report Image (PNG)</button>
                 <button class="btn ghost" id="slabCopyReportImg" type="button">Copy Image</button>
                 <button class="btn ghost" id="slabCopyText" type="button">Copy Text</button>
               </div>
             </div>
-            <span class="toast" id="slabToast" role="status"></span>
+            <span class="toast" id="slabToast" role="status"></span><span class="pdf-status" role="status"></span>
 
             <article class="report-sheet" id="slabReportCard">
               <div class="doc-frame">
@@ -1005,19 +1104,20 @@
 </div>
 
 <div id="page-footing" class="page-view" hidden>
-  <section class="hero hero-compact" id="footing-top">
-    <img
-      class="hero-bg"
-      src="/src/assets/images/deck_patio_pergola_1796142694805.jpg"
-      alt="Residential cedar deck, covered patio roof, and wood pergola supported on concrete pier footings"
-      referrerpolicy="no-referrer"
-      onerror="this.style.display='none'"
-    >
-    <div class="hero-scrim" aria-hidden="true"></div>
-    <div class="container hero-in">
-      <p class="eyebrow">Footing</p>
-      <h1>Footing Size Calculation</h1>
-      <p class="lead">Footing calculation based on tributary area.</p>
+  <section class="tool-head" id="footing-top">
+    <div class="container tool-head-in">
+      <div>
+        <h1>Footing size calculation</h1>
+        <p class="code">Tributary area method, US units</p>
+        <p>Footing calculation based on tributary area.</p>
+      </div>
+      <img src="assets/images/photos/footing.jpg" alt="Timber deck and pergola standing on round concrete piers" width="900" height="600" loading="lazy">
+      <nav class="toc" aria-label="On this page">
+        <a href="#foot-calculator">Calculation table</a>
+        <a href="#foot-report-summary">Report summary</a>
+        <a href="#foot-saved-projects">Saved projects</a>
+        <a href="#foot-abbreviations">Terms and abbreviations</a>
+      </nav>
     </div>
   </section>
 
@@ -1117,12 +1217,13 @@
             <h2 id="h-foot-report">Report Summary</h2>
           </div>
           <div class="actions report-actions">
-            <button class="btn" id="footSaveReportImg" type="button">Save Report Image (PNG)</button>
+            <button class="btn" type="button" data-pdf="footReportCard">Save PDF</button>
+              <button class="btn ghost" id="footSaveReportImg" type="button">Save Report Image (PNG)</button>
             <button class="btn ghost" id="footCopyReportImg" type="button">Copy Image</button>
             <button class="btn ghost" id="footCopyText" type="button">Copy Text</button>
           </div>
         </div>
-        <span class="toast" id="footToast" role="status"></span>
+        <span class="toast" id="footToast" role="status"></span><span class="pdf-status" role="status"></span>
 
         <article class="report-sheet" id="footReportCard">
           <div class="doc-frame">
@@ -1239,19 +1340,23 @@
 </div>
 
 <div id="page-wind" class="page-view" hidden>
-  <section class="hero hero-compact">
-    <img
-      class="hero-bg"
-      src="/src/assets/images/structural_frame_hero_1796045458216.jpg"
-      alt="Structural steel and reinforced concrete building frame"
-      referrerpolicy="no-referrer"
-      onerror="this.style.display='none'"
-    >
-    <div class="hero-scrim" aria-hidden="true"></div>
-    <div class="container hero-in">
-      <p class="eyebrow">Wind Load Calculator · IS 875 (Part 3):2015</p>
-      <h1>IS 875 (Part 3):2015 Wind Load Calculation Sheet</h1>
-      <p class="lead">Calculate design wind speed V<sub>z</sub>, wind pressure p<sub>z</sub>, design wind pressure p<sub>d</sub>, height-wise lateral storey forces, wall/roof net pressure coefficients (C<sub>pe</sub> − C<sub>pi</sub>), and an exportable calculation report.</p>
+  <section class="tool-head" id="wind-top">
+    <div class="container tool-head-in">
+      <div>
+        <h1>Wind load calculation</h1>
+        <p class="code">IS 875 (Part 3):2015</p>
+        <p>Calculate design wind speed V<sub>z</sub>, wind pressure p<sub>z</sub>, design wind pressure p<sub>d</sub>, height-wise lateral storey forces, wall/roof net pressure coefficients (C<sub>pe</sub> − C<sub>pi</sub>), and an exportable calculation report.</p>
+      </div>
+      <img src="assets/images/photos/wind.jpg" alt="Round high-rise tower with its glass facade partly installed" width="900" height="600" loading="lazy">
+      <nav class="toc" aria-label="On this page">
+        <a href="#wind-calculator">Inputs and results</a>
+        <a href="#wind-checks">Factors</a>
+        <a href="#wind-levels">Storey forces</a>
+        <a href="#wind-pressures">Wall and roof pressures</a>
+        <a href="#wind-diagrams">Load case figures</a>
+        <a href="#wind-report-summary">Report summary</a>
+        <a href="#wind-reference-tables">Code tables</a>
+      </nav>
     </div>
   </section>
 
@@ -1537,12 +1642,13 @@
                 <p class="hint">IS 875 (Part 3):2015 wind load calculation sheet formatted for saving as PNG or copying to your design report.</p>
               </div>
               <div class="actions report-actions">
-                <button class="btn" id="windSaveReportImg" type="button">Save Report Image (PNG)</button>
+                <button class="btn" type="button" data-pdf="windReportCard">Save PDF</button>
+              <button class="btn ghost" id="windSaveReportImg" type="button">Save Report Image (PNG)</button>
                 <button class="btn ghost" id="windCopyReportImg" type="button">Copy Image</button>
                 <button class="btn ghost" id="windCopyText" type="button">Copy Text</button>
               </div>
             </div>
-            <span class="toast" id="windToast" role="status"></span>
+            <span class="toast" id="windToast" role="status"></span><span class="pdf-status" role="status"></span>
 
             <article class="report-sheet" id="windReportCard">
               <div class="doc-frame">
@@ -1679,19 +1785,23 @@
 </div>
 
 <div id="page-foundation" class="page-view" hidden>
-  <section class="hero hero-compact">
-    <img
-      class="hero-bg"
-      src="/src/assets/images/structural_frame_hero_1796045458216.jpg"
-      alt="Reinforced concrete structural foundation engineering"
-      referrerpolicy="no-referrer"
-      onerror="this.style.display='none'"
-    >
-    <div class="hero-scrim" aria-hidden="true"></div>
-    <div class="container hero-in">
-      <p class="eyebrow">Foundation Design · IS 456:2000</p>
-      <h1>IS 456:2000 Foundation Design Calculator</h1>
-      <p class="lead">Design Isolated, Combined, Mat / Raft, and Pile Foundations per IS 456:2000 Limit State Method with bearing pressure, flexure (Annex G), one-way shear (Table 19), two-way punching shear (Cl. 31.6), development length, and exportable engineering sheets.</p>
+  <section class="tool-head" id="foundation-top">
+    <div class="container tool-head-in">
+      <div>
+        <h1>Foundation design</h1>
+        <p class="code">IS 456:2000, Limit State Method</p>
+        <p>Design Isolated, Combined, Mat / Raft, and Pile Foundations per IS 456:2000 Limit State Method with bearing pressure, flexure (Annex G), one-way shear (Table 19), two-way punching shear (Cl. 31.6), development length, and exportable engineering sheets.</p>
+      </div>
+      <img src="assets/images/photos/foundation.jpg" alt="Foundation beams and column starter bars on a large building site" width="900" height="600" loading="lazy">
+      <nav class="toc" aria-label="On this page">
+        <a href="#fdn-calculator">Inputs and results</a>
+        <a href="#fdn-checks">Design checks</a>
+        <a href="#fdn-diagram-sec">Drawing</a>
+        <a href="#fdn-rebar-sec">Reinforcement</a>
+        <a href="#fdn-report-summary">Report summary</a>
+        <a href="#fdn-full-summary">Full summary</a>
+        <a href="#fdnIsoSchedulePanel">Footing schedule</a>
+      </nav>
     </div>
   </section>
 
@@ -2104,12 +2214,13 @@
                 <p class="hint">IS 456:2000 foundation design calculation sheet ready to save as PNG or copy into your structural report.</p>
               </div>
               <div class="actions report-actions">
-                <button class="btn" id="fdnSaveReportImg" type="button">Save Report Image (PNG)</button>
+                <button class="btn" type="button" data-pdf="fdnReportCard">Save PDF</button>
+              <button class="btn ghost" id="fdnSaveReportImg" type="button">Save Report Image (PNG)</button>
                 <button class="btn ghost" id="fdnCopyReportImg" type="button">Copy Image</button>
                 <button class="btn ghost" id="fdnCopyText" type="button">Copy Text</button>
               </div>
             </div>
-            <span class="toast" id="fdnToast" role="status"></span>
+            <span class="toast" id="fdnToast" role="status"></span><span class="pdf-status" role="status"></span>
 
             <article class="report-sheet" id="fdnReportCard">
               <div class="doc-frame">
@@ -2201,9 +2312,32 @@
 </div>
 
 <footer class="footer">
-  <div class="container">Structural Tools · Seismic, Column, Slab, Footing, Foundation &amp; Wind Load Calculators · For engineering design aid only</div>
+  <div class="container footer-in">
+    <a class="brand" href="#home" data-route="home"><svg viewBox="4 4 40 40" aria-hidden="true"><path d="M7 6H41V14H28.5V34H41V42H7V34H19.5V14H7Z" fill="#fff"/><path d="M19.5 17.5H28.5V30.5H19.5Z" fill="#ff8f73"/></svg>Structural Tools</a>
+    <p>For engineering design aid only. Verify all results before using them in design. <a href="photo-credits.html">Photo credits</a></p>
+  </div>
 </footer>
 
+<dialog class="bld-dialog" id="bldDialog" aria-labelledby="h-bld">
+  <div class="panel-head-row">
+    <h2 id="h-bld">Saved buildings</h2>
+    <button class="btn ghost" id="bldClose" type="button">Close</button>
+  </div>
+  <div id="bldRows"></div>
+  <p class="bld-msg" id="bldMsg" role="status"></p>
+  <div class="bld-foot">
+    <p class="hint">Buildings are kept in this browser on this computer. Clearing the browser's site data deletes them, so download a file as a backup or to move a building to another computer.</p>
+    <button class="btn ghost" id="bldImport" type="button">Add from file</button>
+    <input type="file" id="bldFile" accept=".json,application/json" hidden>
+  </div>
+</dialog>
+
+<dialog class="bld-dialog ask" id="bldAsk" aria-labelledby="bldAskText">
+  <p id="bldAskText"></p>
+  <div class="actions" id="bldAskBtns"></div>
+</dialog>
+
+<script src="js/pdf.js"></script>
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
 <script src="js/column.js"></script>
@@ -2211,5 +2345,6 @@
 <script src="js/footing.js"></script>
 <script src="js/wind.js"></script>
 <script src="js/foundation.js"></script>
+<script src="js/buildings.js"></script>
 </body>
 </html>
