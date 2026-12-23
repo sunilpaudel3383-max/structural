@@ -60,7 +60,7 @@ img{max-width:100%}
 .btn.on-steel.line:hover{background:rgba(255,255,255,.1);border-color:#fff}
 @media(max-width:860px){
   .hero{grid-template-columns:minmax(0,1fr)}
-  .hero-in{padding:36px 16px 40px}
+  .hero-in{padding:36px clamp(16px,4.6vw,32px) 40px}
   .hero-pic{order:-1;min-height:0;height:clamp(230px,44vw,380px)}
 }
 
