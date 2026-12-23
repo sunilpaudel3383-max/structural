@@ -933,7 +933,7 @@
     ctx.fillRect(0, 0, W, H);
 
     const margin = 20;
-    ctx.strokeStyle = "#0f5669";
+    ctx.strokeStyle = "#1f4bb8";
     ctx.lineWidth = 2;
     ctx.strokeRect(margin, margin, W - margin * 2, H - margin * 2);
 
@@ -952,7 +952,7 @@
     ctx.fillText(meta.title, W / 2, y);
     if(p.projectTitle){
       y += 20;
-      ctx.fillStyle = "#0f5669";
+      ctx.fillStyle = "#1f4bb8";
       ctx.font = `600 13.5px ${fontSans}`;
       ctx.fillText(fitText(ctx, p.projectTitle, W - padL * 2), W / 2, y);
     }
@@ -963,7 +963,7 @@
       rows.forEach(row => {
         if(row.spacer) y += 6;
         if(row.highlight){
-          ctx.fillStyle = "#e9f3f5";
+          ctx.fillStyle = "#eef3fd";
           ctx.fillRect(padL - 6, y - 15, W - padL * 2 + 12, 22);
         }
         ctx.fillStyle = "#111827";
@@ -1076,7 +1076,7 @@
           ctx.fillStyle = "#0f172a";
           ctx.font = `700 11.5px ${fontSans}`;
           ctx.fillText(fitText(ctx, cell.sizeText, colW - 14), cx + 8, y + 16);
-          ctx.fillStyle = "#0f5669";
+          ctx.fillStyle = "#1f4bb8";
           ctx.font = `600 11px ${fontSans}`;
           ctx.fillText(fitText(ctx, `${cell.rebarText} (${f(cell.pPct,2)}%)`, colW - 14), cx + 8, y + 32);
           ctx.fillStyle = "#334155";
@@ -1115,7 +1115,7 @@
     const canvas = buildColReportCanvas();
     if(!canvas){ showColToast("Enter valid column inputs first."); return; }
     if(!navigator.clipboard || typeof ClipboardItem === "undefined"){
-      showColToast("Clipboard image copy not supported; use Save Report Image (PNG).");
+      showColToast("Clipboard image copy not supported; use Save image.");
       return;
     }
     canvas.toBlob(async blob => {
@@ -1124,7 +1124,7 @@
         await navigator.clipboard.write([new ClipboardItem({"image/png": blob})]);
         showColToast("Column report image copied to clipboard.");
       }catch{
-        showColToast("Image copy blocked; use Save Report Image (PNG).");
+        showColToast("Image copy blocked; use Save image.");
       }
     }, "image/png");
   }

@@ -8,7 +8,7 @@
     "dev": "node server.js",
     "start": "node server.js",
     "build": "node -e \"console.log('Static site ready')\"",
-    "lint": "node --check server.js && node --check js/app.js && node --check js/data.js && node --check js/column.js && node --check js/slab.js && node --check js/footing.js && node --check js/wind.js && node --check js/foundation.js"
+    "lint": "node --check server.js && node --check js/app.js && node --check js/data.js && node --check js/column.js && node --check js/slab.js && node --check js/footing.js && node --check js/wind.js && node --check js/foundation.js && node --check js/shell.js && node --check js/pdf.js"
   },
   "dependencies": {
     "express": "^4.21.2"

@@ -80,6 +80,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 
 function setActivePage(route, targetHash){
   const activeRoute = (route === "column" || route === "slab" || route === "footing" || route === "wind" || route === "foundation" || route === "seismic") ? route : "home";
+  document.body.dataset.page = activeRoute;
   const homePage = $("page-home");
   const seismicPage = $("page-seismic");
   const columnPage = $("page-column");
@@ -116,6 +117,7 @@ function setActivePage(route, targetHash){
   if(targetHash && targetHash.startsWith("#")){
     const el = document.querySelector(targetHash);
     if(el){
+      window.StructuralTabs?.reveal(el);
       requestAnimationFrame(()=>el.scrollIntoView({behavior:"smooth", block:"start"}));
     } else {
       window.scrollTo({top:0, behavior:"smooth"});
@@ -413,7 +415,7 @@ function buildReportCanvas(){
 
   // Outer blue engineering frame (matching reference report)
   const margin = 20;
-  ctx.strokeStyle = "#0f5669";
+  ctx.strokeStyle = "#1f4bb8";
   ctx.lineWidth = 2;
   ctx.strokeRect(margin, margin, W - margin * 2, H - margin * 2);
 
@@ -433,7 +435,7 @@ function buildReportCanvas(){
   ctx.fillText("Seismic Design: NBC 105:2025", W / 2, y);
   if(p.projectTitle){
     y += 20;
-    ctx.fillStyle = "#0f5669";
+    ctx.fillStyle = "#1f4bb8";
     ctx.font = `600 13.5px ${fontSans}`;
     ctx.fillText(fitText(ctx, p.projectTitle, W - padL * 2), W / 2, y);
   }
@@ -444,7 +446,7 @@ function buildReportCanvas(){
     rows.forEach(row=>{
       if(row.spacer) y += 6;
       if(row.highlight){
-        ctx.fillStyle = "#e9f3f5";
+        ctx.fillStyle = "#eef3fd";
         ctx.fillRect(padL - 6, y - 15, W - padL * 2 + 12, 22);
       }
       ctx.fillStyle = "#111827";
@@ -582,7 +584,7 @@ function copyReportImage(){
   const canvas = buildReportCanvas();
   if(!canvas){ showToast("Enter valid height and zone factor first."); return; }
   if(!navigator.clipboard || typeof ClipboardItem === "undefined"){
-    showToast("Clipboard image copy not supported in this browser; use Save Report Image (PNG).");
+    showToast("Clipboard image copy not supported in this browser; use Save image.");
     return;
   }
   canvas.toBlob(async blob=>{
@@ -591,7 +593,7 @@ function copyReportImage(){
       await navigator.clipboard.write([new ClipboardItem({"image/png": blob})]);
       showToast("Report image copied to clipboard.");
     }catch{
-      showToast("Image copy blocked by browser; use Save Report Image (PNG).");
+      showToast("Image copy blocked by browser; use Save image.");
     }
   }, "image/png");
 }

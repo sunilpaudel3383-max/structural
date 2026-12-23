@@ -567,7 +567,7 @@
 
     const cont = r.edgeMeta?.cont || { top: true, bottom: true, left: true, right: true };
     const edgeLine = (x1, y1, x2, y2, isCont) => isCont
-      ? `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#0b3540" stroke-width="4"/>`
+      ? `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#37444d" stroke-width="4"/>`
       : `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#64748b" stroke-width="2" stroke-dasharray="6,4"/>`;
 
     const midX = px + pw / 2;
@@ -585,7 +585,7 @@
       <text x="395" y="24" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#0f172a">CROSS-SECTION (Short Span lex = ${f(r.lex, 2)} m)</text>
       <line x1="378" y1="16" x2="378" y2="286" stroke="#e2e8f0" stroke-width="1"/>
 
-      <rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="#e9f3f5"/>
+      <rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="#eef3fd"/>
       ${r.discCorners > 0 ? `<rect x="${px}" y="${py}" width="${cornerSize}" height="${cornerSize}" fill="#fef3c7" stroke="#d97706" stroke-width="1" stroke-dasharray="3,2"/>` : ""}
       ${r.discCorners >= 2 ? `<rect x="${px + pw - cornerSize}" y="${py}" width="${cornerSize}" height="${cornerSize}" fill="#fef3c7" stroke="#d97706" stroke-width="1" stroke-dasharray="3,2"/>` : ""}
 
@@ -594,18 +594,18 @@
       ${edgeLine(px, py, px, py + ph, cont.left)}
       ${edgeLine(px + pw, py, px + pw, py + ph, cont.right)}
 
-      <line x1="${midX}" y1="${py + 14}" x2="${midX}" y2="${py + ph - 14}" stroke="#0f5669" stroke-width="2"/>
-      <polygon points="${midX - 4},${py + 20} ${midX + 4},${py + 20} ${midX},${py + 12}" fill="#0f5669"/>
-      <polygon points="${midX - 4},${py + ph - 20} ${midX + 4},${py + ph - 20} ${midX},${py + ph - 12}" fill="#0f5669"/>
+      <line x1="${midX}" y1="${py + 14}" x2="${midX}" y2="${py + ph - 14}" stroke="#1f4bb8" stroke-width="2"/>
+      <polygon points="${midX - 4},${py + 20} ${midX + 4},${py + 20} ${midX},${py + 12}" fill="#1f4bb8"/>
+      <polygon points="${midX - 4},${py + ph - 20} ${midX + 4},${py + ph - 20} ${midX},${py + ph - 12}" fill="#1f4bb8"/>
 
       <line x1="${px + 14}" y1="${midY}" x2="${px + pw - 14}" y2="${midY}" stroke="#c2410c" stroke-width="1.8" stroke-dasharray="5,3"/>
       <rect x="${midX - 74}" y="${midY - 11}" width="148" height="22" rx="3" fill="#ffffff" stroke="#cbd5e1"/>
-      <text x="${midX}" y="${midY + 4}" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#0f4452">${esc(mainLabel)}</text>
+      <text x="${midX}" y="${midY + 4}" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#1d2830">${esc(mainLabel)}</text>
 
       <text x="${midX}" y="${py + ph + 18}" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#334155">c/c ${f(r.lyCC, 2)} m · ley = ${f(r.ley, 2)} m</text>
       <text x="${px - 8}" y="${midY + 4}" text-anchor="end" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#334155">lex=${f(r.lex, 2)}m</text>
 
-      <line x1="20" y1="274" x2="44" y2="274" stroke="#0b3540" stroke-width="4"/>
+      <line x1="20" y1="274" x2="44" y2="274" stroke="#37444d" stroke-width="4"/>
       <text x="50" y="278" font-family="Arial,sans-serif" font-size="11" fill="#334155">Continuous edge</text>
       <line x1="154" y1="274" x2="178" y2="274" stroke="#64748b" stroke-width="2" stroke-dasharray="5,3"/>
       <text x="184" y="278" font-family="Arial,sans-serif" font-size="11" fill="#334155">Discontinuous</text>
@@ -613,7 +613,7 @@
       <rect x="415" y="120" width="290" height="58" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
       <rect x="415" y="178" width="28" height="52" fill="#cbd5e1" stroke="#334155" stroke-width="1.2"/>
       ${!r.isCant ? `<rect x="677" y="178" width="28" height="52" fill="#cbd5e1" stroke="#334155" stroke-width="1.2"/>` : ""}
-      <line x1="422" y1="168" x2="698" y2="168" stroke="#0f5669" stroke-width="2.5"/>
+      <line x1="422" y1="168" x2="698" y2="168" stroke="#1f4bb8" stroke-width="2.5"/>
       ${r.xNeg ? `<line x1="422" y1="130" x2="${r.isCant ? 698 : 498}" y2="130" stroke="#c2410c" stroke-width="2.5"/>` : ""}
       ${(r.xNeg && !r.isCant) ? `<line x1="622" y1="130" x2="698" y2="130" stroke="#c2410c" stroke-width="2.5"/>` : ""}
       ${[450, 485, 520, 555, 590, 625, 660].map(cx => `<circle cx="${cx}" cy="162" r="2.5" fill="#c2410c"/>`).join("")}
@@ -622,7 +622,7 @@
       <text x="720" y="153" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">D=${r.D}</text>
 
       <text x="560" y="96" text-anchor="middle" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" fill="#c2410c">${r.xNeg ? `Top Negative: Ø${r.xNeg.barDia} @ ${r.xNeg.spc} mm c/c` : "Nominal Top Holding Bars at Supports"}</text>
-      <text x="560" y="210" text-anchor="middle" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" fill="#0f5669">Bottom Main: ${esc(mainLabel)}</text>
+      <text x="560" y="210" text-anchor="middle" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" fill="#1f4bb8">Bottom Main: ${esc(mainLabel)}</text>
       <text x="560" y="232" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#475569">${esc(secLabel)} · bw=${r.bwMm} mm · Ø ≤ D/8 (${f(r.maxBarDiaAllow, 1)} mm)</text>
     `;
   }
@@ -875,7 +875,7 @@
 
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = "#0f5669";
+    ctx.strokeStyle = "#1f4bb8";
     ctx.lineWidth = 3;
     ctx.strokeRect(20, 20, W - 40, H - 40);
 
@@ -884,7 +884,7 @@
     ctx.font = "700 20px Arial, sans-serif";
     ctx.fillText("Residential RC Slab Design Calculation Sheet (IS 456:2000)", W / 2, 54);
     if(r.base.projectTitle){
-      ctx.fillStyle = "#0f5669";
+      ctx.fillStyle = "#1f4bb8";
       ctx.font = "600 13px Arial, sans-serif";
       ctx.fillText(`Project: ${r.base.projectTitle}`, W / 2, 76);
     }
@@ -903,7 +903,7 @@
 
     if(slabSchedule.length > 0){
       y += 12;
-      ctx.fillStyle = "#0f4452";
+      ctx.fillStyle = "#1d2830";
       ctx.font = "700 13px Arial, sans-serif";
       ctx.fillText("Building Slab Schedule Summary", 42, y);
       y += 22;
@@ -942,7 +942,7 @@
   function copySlabImg(){
     const c = buildSlabCanvas();
     if(!c || !navigator.clipboard || typeof ClipboardItem === "undefined"){
-      showSlabToast("Image copy not supported; use Save Report Image (PNG).");
+      showSlabToast("Image copy not supported; use Save image.");
       return;
     }
     c.toBlob(async blob => {
@@ -951,7 +951,7 @@
         await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
         showSlabToast("Slab report image copied.");
       }catch{
-        showSlabToast("Image copy blocked; use Save Report Image (PNG).");
+        showSlabToast("Image copy blocked; use Save image.");
       }
     }, "image/png");
   }
