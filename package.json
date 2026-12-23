@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "local": "node server.js --local",
     "dev": "node server.js",
     "start": "node server.js",
     "build": "node -e \"console.log('Static site ready')\"",

@@ -5,33 +5,49 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Standalone Post &amp; Pier Footing Tool — Structural Tools</title>
 <meta name="description" content="Standalone non-building tributary area post and pier footing calculator for roof, deck, and pergola structures.">
+<meta name="theme-color" content="#0a2f3a">
+<link rel="icon" href="assets/images/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <header class="nav" id="topNav">
   <div class="container nav-in">
-    <a class="brand" href="/footing.html">Post &amp; Pier Footing Tool</a>
+    <a class="brand" href="footing.html"><svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M4 26V4h20v22M4 14h20" stroke="#fff" stroke-width="3.2"/><path d="M5 25L23 5" stroke="#ff8f73" stroke-width="2.6"/></svg>Post &amp; Pier Footing Tool</a>
     <nav aria-label="Main">
-      <a class="nav-link active" href="/footing.html">Post Footing Calculator</a>
-      <a class="nav-link" href="/">← Building Portal (Login)</a>
+      <a class="nav-link active" href="footing.html">Post Footing Calculator</a>
+      <a class="nav-link" href="index.html">All calculators</a>
     </nav>
   </div>
 </header>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker>
+  </defs>
+  <symbol id="d-footing" viewBox="0 0 240 160" fill="none" stroke-linejoin="round">
+    <path d="M34 18H206v14H34z" style="fill:var(--conc)" stroke="currentColor" stroke-width="2.5"/>
+    <path d="M111 32h18v36h-18z" stroke="currentColor" stroke-width="2.5"/><path d="M105 68h30" stroke="currentColor" stroke-width="5"/>
+    <path d="M100 71h40v55h22v18H78v-18h22z" style="fill:var(--conc)" stroke="currentColor" stroke-width="2.5"/>
+    <path d="M24 82H99M141 82H216" stroke="currentColor" stroke-width="2"/><path d="M32 91l8-9M52 91l8-9M72 91l8-9M152 91l8-9M172 91l8-9M192 91l8-9" stroke="currentColor"/>
+    <path d="M194 98V144M188 144h12" stroke="currentColor" stroke-width="1.2"/>
+    <g style="stroke:var(--oxide)" stroke-width="3"><path d="M50 0V16" marker-end="url(#ah)"/><path d="M85 0V16" marker-end="url(#ah)"/><path d="M120 0V16" marker-end="url(#ah)"/><path d="M155 0V16" marker-end="url(#ah)"/><path d="M190 0V16" marker-end="url(#ah)"/></g>
+  </symbol>
+</svg>
 <div id="page-footing" class="page-view">
-  <section class="hero hero-compact" id="footing-top">
-    <img
-      class="hero-bg"
-      src="/src/assets/images/deck_patio_pergola_1796142694805.jpg"
-      alt="Residential cedar deck, covered patio roof, and wood pergola supported on concrete pier footings"
-      referrerpolicy="no-referrer"
-      onerror="this.style.display='none'"
-    >
-    <div class="hero-scrim" aria-hidden="true"></div>
-    <div class="container hero-in">
-      <p class="eyebrow">Standalone Non-Building Tool · Footing</p>
-      <h1>Footing Size Calculation (Roof / Deck / Pergola)</h1>
-      <p class="lead">Tributary area pier &amp; pad footing calculation kept separate outside the building design workspace.</p>
+  <section class="tool-head" id="footing-top">
+    <div class="container tool-head-in">
+      <div>
+        <h1>Post and pier footings for roofs, decks and pergolas</h1>
+        <p class="code">Tributary area method, US units</p>
+        <p>Tributary area pier &amp; pad footing calculation kept separate outside the building design workspace.</p>
+      </div>
+      <svg aria-hidden="true"><use href="#d-footing"/></svg>
+      <nav class="toc" aria-label="On this page">
+        <a href="#foot-calculator">Calculation table</a>
+        <a href="#foot-report-summary">Report summary</a>
+        <a href="#foot-saved-projects">Saved projects</a>
+        <a href="#foot-abbreviations">Terms and abbreviations</a>
+      </nav>
     </div>
   </section>
 
@@ -253,7 +269,7 @@
 </div>
 
 <footer class="footer">
-  <div class="container">Standalone Post &amp; Pier Footing Tool · Excluded from Building Design Workspace</div>
+  <div class="container footer-in"><p>For engineering design aid only. Verify all results before using them in design.</p></div>
 </footer>
 
 <script src="js/footing.js"></script>

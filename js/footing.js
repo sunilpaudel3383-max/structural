@@ -879,7 +879,7 @@
     ctx.fillRect(0, 0, W, H);
 
     const margin = 20;
-    ctx.strokeStyle = "#1d4ed8";
+    ctx.strokeStyle = "#0f5669";
     ctx.lineWidth = 2;
     ctx.strokeRect(margin, margin, W - margin * 2, H - margin * 2);
 
@@ -892,7 +892,7 @@
     ctx.fillText("Footing Size Calculation Sheet", W / 2, y);
     if(g.projectTitle){
       y += 22;
-      ctx.fillStyle = "#1d4ed8";
+      ctx.fillStyle = "#0f5669";
       ctx.font = `600 13.5px ${fontSans}`;
       ctx.fillText(fitText(ctx, g.projectTitle, W - padL * 2), W / 2, y);
     }
@@ -942,9 +942,9 @@
 
     let cx = padL;
     headers.forEach((h, i) => {
-      ctx.fillStyle = "#1e3a8a";
+      ctx.fillStyle = "#0f4452";
       ctx.fillRect(cx, y, cw[i], headH);
-      ctx.strokeStyle = "#1d4ed8";
+      ctx.strokeStyle = "#0f5669";
       ctx.lineWidth = 1;
       ctx.strokeRect(cx, y, cw[i], headH);
       ctx.fillStyle = "#ffffff";

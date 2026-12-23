@@ -892,7 +892,13 @@ app.put('/api/footing-projects', async (req, res) => {
   }
 });
 
-app.use(express.static(__dirname));
+// Serve only the site's own files, never the data folder, server source or .env
+for (const dir of ['css', 'js', 'assets', 'public', 'src/assets']) {
+  app.use(`/${dir}`, express.static(path.join(__dirname, dir)));
+}
+app.get('/footing.html', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'footing.html'));
+});
 
 app.get('/footing', (_req, res) => {
   res.sendFile(path.join(__dirname, 'footing.html'));
@@ -902,6 +908,8 @@ app.get('*', (_req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Server running at http://0.0.0.0:${PORT}`);
+// `npm run local` keeps the site on this computer only; `npm start` listens on all interfaces
+const HOST = process.argv.includes('--local') ? '127.0.0.1' : '0.0.0.0';
+app.listen(PORT, HOST, () => {
+  console.log(`Structural Tools is running at http://localhost:${PORT}`);
 });
