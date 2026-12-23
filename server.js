@@ -896,6 +896,10 @@ app.put('/api/footing-projects', async (req, res) => {
 for (const dir of ['css', 'js', 'assets', 'public', 'src/assets']) {
   app.use(`/${dir}`, express.static(path.join(__dirname, dir)));
 }
+app.get('/photo-credits.html', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'photo-credits.html'));
+});
+
 app.get('/footing.html', (_req, res) => {
   res.sendFile(path.join(__dirname, 'footing.html'));
 });

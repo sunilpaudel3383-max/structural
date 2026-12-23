@@ -27,6 +27,7 @@ Without the server, open `index.html` in a browser. Everything works except stor
 - `js/pdf.js`: saves any report sheet as an A4 PDF, using jsPDF (MIT) and Arimo (SIL Open Font License) from `assets/pdf/`
 - `server.js`: local web server and storage
 - `assets/`: fonts (IBM Plex Sans, SIL Open Font License) and images
+- `assets/images/photos/`: calculator photos. All but the footing photo are CC BY 2.0 and must stay credited in `photo-credits.html`
 
 ## Differences from the Excel sheet
 - Zone factors come from Annex C of NBC 105:2025 (the sheet has about 100 cities with older values).
