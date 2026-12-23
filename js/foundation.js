@@ -810,7 +810,7 @@
     const svg = $("fdnDiagram");
     if(!svg) return;
 
-    const arrow = (x1, y1, x2, y2, col="#1f4bb8") => {
+    const arrow = (x1, y1, x2, y2, col="#0f5669") => {
       const a = Math.atan2(y2 - y1, x2 - x1);
       return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="1.6"/>`
         + `<polygon points="${x2},${y2} ${x2-6*Math.cos(a-0.45)},${y2-6*Math.sin(a-0.45)} ${x2-6*Math.cos(a+0.45)},${y2-6*Math.sin(a+0.45)}" fill="${col}"/>`;
@@ -832,22 +832,22 @@
         <!-- Two-way punching perimeter d/2 -->
         <rect x="${cx-(cw+pd)/2}" y="${cy-(ch+pd)/2}" width="${cw+pd}" height="${ch+pd}" fill="none" stroke="#c2410c" stroke-dasharray="5 3" stroke-width="1.4"/>
         <!-- One-way shear line at d -->
-        <line x1="${cx+cw/2+pd}" y1="${cy-rh/2}" x2="${cx+cw/2+pd}" y2="${cy+rh/2}" stroke="#1f4bb8" stroke-dasharray="4 3" stroke-width="1.4"/>
+        <line x1="${cx+cw/2+pd}" y1="${cy-rh/2}" x2="${cx+cw/2+pd}" y2="${cy+rh/2}" stroke="#0f5669" stroke-dasharray="4 3" stroke-width="1.4"/>
         <!-- Column -->
         <rect x="${cx-cw/2}" y="${cy-ch/2}" width="${cw}" height="${ch}" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
         <text x="${cx}" y="${rh/2+cy+16}" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">L = ${f(r.L,2)} m (Ø${base.barDia} @ ${r.flexL.spc} mm)</text>
         <text x="${cx+rw/2+8}" y="${cy}" font-size="11" font-weight="600" fill="#0f172a">B = ${f(r.B,2)} m</text>
         <text x="20" y="294" font-size="10.5" fill="#c2410c">- - - d/2 Punching perimeter (b0=${f(r.b0,0)} mm)</text>
-        <text x="20" y="278" font-size="10.5" fill="#1f4bb8">- - - One-way shear plane at d = ${f(r.dEff,0)} mm</text>
+        <text x="20" y="278" font-size="10.5" fill="#0f5669">- - - One-way shear plane at d = ${f(r.dEff,0)} mm</text>
       `;
       secSvg = `
         <text x="395" y="20" font-size="12" font-weight="700" fill="#0f172a">Section Elevation &amp; Bearing (IS 456 Cl. 34)</text>
-        ${arrow(555, 42, 555, 86, "#1f4bb8")}
-        <text x="564" y="64" font-size="11" font-weight="700" fill="#1f4bb8">P = ${f(r.P,0)} kN</text>
+        ${arrow(555, 42, 555, 86, "#0f5669")}
+        <text x="564" y="64" font-size="11" font-weight="700" fill="#0f5669">P = ${f(r.P,0)} kN</text>
         <rect x="535" y="88" width="40" height="72" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.6"/>
         <rect x="415" y="160" width="280" height="62" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
         <!-- Bottom main steel -->
-        <line x1="422" y1="210" x2="688" y2="210" stroke="#1f4bb8" stroke-width="2.4"/>
+        <line x1="422" y1="210" x2="688" y2="210" stroke="#0f5669" stroke-width="2.4"/>
         <!-- Upward soil pressure -->
         ${arrow(435, 258, 435, 224, "#15803d")}
         ${arrow(495, 258, 495, 224, "#15803d")}
@@ -872,24 +872,24 @@
         <rect x="${ox}" y="${cy-bh/2}" width="${bw}" height="${bh}" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
         <rect x="${x1Px-c1Px/2}" y="${cy-c1Px/2}" width="${c1Px}" height="${c1Px}" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
         <rect x="${x2Px-c2Px/2}" y="${cy-c2Px/2}" width="${c2Px}" height="${c2Px}" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
-        <text x="${x1Px}" y="${cy-c1Px/2-6}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1f4bb8">C1 (${f(r.P1,0)} kN)</text>
-        <text x="${x2Px}" y="${cy-c2Px/2-6}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1f4bb8">C2 (${f(r.P2,0)} kN)</text>
+        <text x="${x1Px}" y="${cy-c1Px/2-6}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f5669">C1 (${f(r.P1,0)} kN)</text>
+        <text x="${x2Px}" y="${cy-c2Px/2-6}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f5669">C2 (${f(r.P2,0)} kN)</text>
         <text x="${ox+bw/2}" y="${cy+bh/2+18}" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">a1=${f(r.a1,2)} | S=${f(r.S,2)} m | a2=${f(r.a2,2)} m (L=${f(r.L,2)} m)</text>
         <text x="20" y="294" font-size="10.5" fill="#475569">Resultant offset e = ${f(r.ecc,3)} m · Width B = ${f(r.B,2)} m</text>
       `;
       secSvg = `
         <text x="395" y="20" font-size="12" font-weight="700" fill="#0f172a">Longitudinal Section — Hogging &amp; Sagging Rebar</text>
-        ${arrow(465, 44, 465, 86, "#1f4bb8")}
-        ${arrow(635, 44, 635, 86, "#1f4bb8")}
+        ${arrow(465, 44, 465, 86, "#0f5669")}
+        ${arrow(635, 44, 635, 86, "#0f5669")}
         <rect x="450" y="88" width="30" height="72" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
         <rect x="618" y="88" width="34" height="72" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
         <rect x="405" y="160" width="300" height="58" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
         <!-- Top Hogging Steel -->
         <line x1="415" y1="170" x2="695" y2="170" stroke="#c2410c" stroke-width="2.4"/>
         <!-- Bottom Cantilever Steel -->
-        <line x1="415" y1="208" x2="695" y2="208" stroke="#1f4bb8" stroke-width="2.4"/>
+        <line x1="415" y1="208" x2="695" y2="208" stroke="#0f5669" stroke-width="2.4"/>
         <text x="555" y="242" text-anchor="middle" font-size="10.5" font-weight="600" fill="#c2410c">Top (Hogging ${f(r.MuHogAbs,1)} kN·m): Ø${base.barDia}@${r.flexTop.spc} mm</text>
-        <text x="555" y="260" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1f4bb8">Bottom (Sagging ${f(r.MuSag,1)} kN·m): Ø${base.barDia}@${r.flexBot.spc} mm</text>
+        <text x="555" y="260" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f5669">Bottom (Sagging ${f(r.MuSag,1)} kN·m): Ø${base.barDia}@${r.flexBot.spc} mm</text>
         <text x="555" y="278" text-anchor="middle" font-size="10.5" font-weight="600" fill="#15803d">q_max/q_min = ${f(r.qMax,1)}/${f(r.qMin,1)} kN/m² · Df = ${r.Df} mm</text>
       `;
     } else if(r.mode === "mat"){
@@ -912,7 +912,7 @@
         <rect x="${cx-rw/2}" y="${cy-rh/2}" width="${rw}" height="${rh}" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
         ${colRects}
         <text x="${cx}" y="${cy+rh/2+18}" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">Lx = ${f(r.Lx,1)} m (Bay Sx = ${f(r.Sx,1)} m)</text>
-        <text x="20" y="294" font-size="10.5" fill="#1f4bb8">Pmax col punch check: ${f(r.tauV2,3)} vs ${f(r.punch.allow,3)} MPa</text>
+        <text x="20" y="294" font-size="10.5" fill="#0f5669">Pmax col punch check: ${f(r.tauV2,3)} vs ${f(r.punch.allow,3)} MPa</text>
       `;
       secSvg = `
         <text x="395" y="20" font-size="12" font-weight="700" fill="#0f172a">Mat Strip Section (Top &amp; Bottom Mesh)</text>
@@ -920,7 +920,7 @@
         <rect x="625" y="84" width="28" height="72" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
         <rect x="405" y="156" width="295" height="60" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
         <line x1="414" y1="166" x2="692" y2="166" stroke="#c2410c" stroke-width="2.2"/>
-        <line x1="414" y1="206" x2="692" y2="206" stroke="#1f4bb8" stroke-width="2.2"/>
+        <line x1="414" y1="206" x2="692" y2="206" stroke="#0f5669" stroke-width="2.2"/>
         ${arrow(440, 250, 440, 218, "#15803d")}
         ${arrow(552, 250, 552, 218, "#15803d")}
         ${arrow(665, 250, 665, 218, "#15803d")}
@@ -938,7 +938,7 @@
       const pilesSvg = r.coords.map(([xi, yi], idx) => {
         const px = cx + xi * sc;
         const py = cy - yi * sc;
-        return `<circle cx="${px}" cy="${py}" r="${pr}" fill="#e2e8f0" stroke="#1f4bb8" stroke-width="1.6"/>`
+        return `<circle cx="${px}" cy="${py}" r="${pr}" fill="#e2e8f0" stroke="#0f5669" stroke-width="1.6"/>`
           + `<text x="${px}" y="${py+3.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">P${idx+1}</text>`;
       }).join("");
       planSvg = `
@@ -947,14 +947,14 @@
         ${pilesSvg}
         <rect x="${cx-colW/2}" y="${cy-colH/2}" width="${colW}" height="${colH}" fill="#94a3b8" fill-opacity="0.7" stroke="#0f172a" stroke-width="1.5"/>
         <text x="${cx}" y="${cy+ch/2+18}" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">Lcap=${f(r.Lcap,2)} m · Spacing=${r.Sp} mm · Ø${r.Dp} mm</text>
-        <text x="20" y="294" font-size="10.5" fill="#1f4bb8">R_max = ${f(r.Rmax,1)} kN (Safe Q = ${f(r.Qsafe,0)} kN)</text>
+        <text x="20" y="294" font-size="10.5" fill="#0f5669">R_max = ${f(r.Rmax,1)} kN (Safe Q = ${f(r.Qsafe,0)} kN)</text>
       `;
       secSvg = `
         <text x="395" y="20" font-size="12" font-weight="700" fill="#0f172a">Pile Cap &amp; Pile Elevation (IS 456 / IS 2911)</text>
-        ${arrow(555, 42, 555, 76, "#1f4bb8")}
+        ${arrow(555, 42, 555, 76, "#0f5669")}
         <rect x="536" y="78" width="38" height="44" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
         <rect x="425" y="122" width="260" height="58" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
-        <line x1="433" y1="170" x2="677" y2="170" stroke="#1f4bb8" stroke-width="2.4"/>
+        <line x1="433" y1="170" x2="677" y2="170" stroke="#0f5669" stroke-width="2.4"/>
         <!-- Two representative piles -->
         <rect x="462" y="180" width="32" height="72" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
         <rect x="616" y="180" width="32" height="72" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
@@ -1525,7 +1525,7 @@
     ctx.fillRect(0, 0, W, H);
 
     const margin = 20;
-    ctx.strokeStyle = "#1f4bb8";
+    ctx.strokeStyle = "#0f5669";
     ctx.lineWidth = 2;
     ctx.strokeRect(margin, margin, W - margin * 2, H - margin * 2);
 
@@ -1544,7 +1544,7 @@
     ctx.fillText(`IS 456:2000 Limit State Design  ·  M${f(base.fck,0)} / Fe${f(base.fy,0)}`, W / 2, y);
     if(base.projectTitle){
       y += 20;
-      ctx.fillStyle = "#1f4bb8";
+      ctx.fillStyle = "#0f5669";
       ctx.font = `600 13.5px ${fontSans}`;
       ctx.fillText(fitText(ctx, base.projectTitle, W - padL * 2), W / 2, y);
     }
@@ -1554,7 +1554,7 @@
     rows.forEach(row => {
       if(row.spacer) y += 6;
       if(row.highlight){
-        ctx.fillStyle = "#eef3fd";
+        ctx.fillStyle = "#e9f3f5";
         ctx.fillRect(padL - 6, y - 15, W - padL * 2 + 12, 22);
       }
       ctx.fillStyle = "#111827";
@@ -1641,7 +1641,7 @@
     const canvas = buildFdnReportCanvas();
     if(!canvas) return;
     if(!navigator.clipboard || typeof ClipboardItem === "undefined"){
-      showFdnToast("Clipboard image copy not supported; use Save image.");
+      showFdnToast("Clipboard image copy not supported; use Save Report Image (PNG).");
       return;
     }
     canvas.toBlob(async blob => {
@@ -1650,7 +1650,7 @@
         await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
         showFdnToast("Foundation report image copied to clipboard.");
       }catch{
-        showFdnToast("Image copy blocked; use Save image.");
+        showFdnToast("Image copy blocked; use Save Report Image (PNG).");
       }
     }, "image/png");
   }

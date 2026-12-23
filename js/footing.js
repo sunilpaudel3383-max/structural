@@ -759,8 +759,7 @@
         renderTable();
         renderSavedProjects();
         showFootToast(`Loaded "${proj.projectTitle || proj.jobNo}" into table & Report Summary.`);
-        window.StructuralTabs?.reveal($("foot-table-panel"));
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        $("foot-calculator")?.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     });
 
@@ -880,7 +879,7 @@
     ctx.fillRect(0, 0, W, H);
 
     const margin = 20;
-    ctx.strokeStyle = "#1f4bb8";
+    ctx.strokeStyle = "#0f5669";
     ctx.lineWidth = 2;
     ctx.strokeRect(margin, margin, W - margin * 2, H - margin * 2);
 
@@ -893,7 +892,7 @@
     ctx.fillText("Footing Size Calculation Sheet", W / 2, y);
     if(g.projectTitle){
       y += 22;
-      ctx.fillStyle = "#1f4bb8";
+      ctx.fillStyle = "#0f5669";
       ctx.font = `600 13.5px ${fontSans}`;
       ctx.fillText(fitText(ctx, g.projectTitle, W - padL * 2), W / 2, y);
     }
@@ -943,9 +942,9 @@
 
     let cx = padL;
     headers.forEach((h, i) => {
-      ctx.fillStyle = "#1d2830";
+      ctx.fillStyle = "#0f4452";
       ctx.fillRect(cx, y, cw[i], headH);
-      ctx.strokeStyle = "#1f4bb8";
+      ctx.strokeStyle = "#0f5669";
       ctx.lineWidth = 1;
       ctx.strokeRect(cx, y, cw[i], headH);
       ctx.fillStyle = "#ffffff";
@@ -1032,7 +1031,7 @@
     const canvas = buildFootReportCanvas();
     if(!canvas){ showFootToast("No footing rows available."); return; }
     if(!navigator.clipboard || typeof ClipboardItem === "undefined"){
-      showFootToast("Clipboard image copy not supported; use Save image.");
+      showFootToast("Clipboard image copy not supported; use Save Report Image (PNG).");
       return;
     }
     canvas.toBlob(async blob => {
@@ -1041,7 +1040,7 @@
         await navigator.clipboard.write([new ClipboardItem({"image/png": blob})]);
         showFootToast("Footing calculation table image copied.");
       }catch{
-        showFootToast("Image copy blocked; use Save image.");
+        showFootToast("Image copy blocked; use Save Report Image (PNG).");
       }
     }, "image/png");
   }

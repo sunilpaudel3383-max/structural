@@ -449,7 +449,7 @@
     svg0.innerHTML = `
       <defs>
         <pattern id="hatchY0" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <line x1="0" y1="0" x2="0" y2="6" stroke="#1f4bb8" stroke-width="1.4" opacity="0.45"/>
+          <line x1="0" y1="0" x2="0" y2="6" stroke="#0f5669" stroke-width="1.4" opacity="0.45"/>
         </pattern>
       </defs>
       <!-- Ground & Building Elevation -->
@@ -460,21 +460,21 @@
       <line x1="${xM}" y1="${apexY}" x2="${xM}" y2="${eaveY}" stroke="#94a3b8" stroke-dasharray="3 3" stroke-width="1"/>
 
       <!-- Wind Arrows -->
-      ${arrowSvg(36, 152, 110, 152, "#1f4bb8")}
-      ${arrowSvg(36, 184, 110, 184, "#1f4bb8")}
-      <text x="36" y="140" font-size="11" font-weight="700" fill="#1f4bb8">WIND θ = 0°</text>
+      ${arrowSvg(36, 152, 110, 152, "#0f5669")}
+      ${arrowSvg(36, 184, 110, 184, "#0f5669")}
+      <text x="36" y="140" font-size="11" font-weight="700" fill="#0f5669">WIND θ = 0°</text>
 
       <!-- Wall Pressures -->
-      <text x="122" y="198" font-size="10.5" font-weight="600" fill="#1f4bb8">WW (+${f(r.wall.dirX.ww,2)})</text>
+      <text x="122" y="198" font-size="10.5" font-weight="600" fill="#0f5669">WW (+${f(r.wall.dirX.ww,2)})</text>
       <text x="392" y="198" font-size="10.5" font-weight="600" fill="#c2410c">LW (${f(r.wall.dirX.lw,2)})</text>
 
       <!-- Roof Slope Arrows -->
-      ${slopeArrows(xL, eaveY, xM, apexY, rxNegWW.netCp > 0, "#1f4bb8")}
+      ${slopeArrows(xL, eaveY, xM, apexY, rxNegWW.netCp > 0, "#0f5669")}
       ${slopeArrows(xM, apexY, xR, eaveY, rxNegLW.netCp > 0, "#c2410c")}
 
       <!-- Callout Boxes for RX+ & RX- -->
-      <rect x="14" y="34" width="246" height="68" rx="5" fill="#eef3fd" stroke="#1f4bb8" stroke-width="1.2"/>
-      <text x="22" y="50" font-size="11" font-weight="700" fill="#1d2830">WINDWARD SIDE (EF) · Cpe = ${f(r.roof.wwMin, 3)}</text>
+      <rect x="14" y="34" width="246" height="68" rx="5" fill="#e9f3f5" stroke="#0f5669" stroke-width="1.2"/>
+      <text x="22" y="50" font-size="11" font-weight="700" fill="#0f4452">WINDWARD SIDE (EF) · Cpe = ${f(r.roof.wwMin, 3)}</text>
       <text x="22" y="68" font-size="11" font-weight="600" fill="#0f172a">RX+: ${sFmt(rxPosWW.pNm2)} N/m² (${sFmt(rxPosWW.pKn)} kN/m²)</text>
       <text x="22" y="86" font-size="11" font-weight="600" fill="#0f172a">RX−: ${sFmt(rxNegWW.pNm2)} N/m² (${sFmt(rxNegWW.pKn)} kN/m²)</text>
 
@@ -493,12 +493,12 @@
       <rect x="170" y="268" width="24" height="106" fill="url(#hatchY0)"/>
       <rect x="170" y="268" width="240" height="20" fill="url(#hatchY0)"/>
       <line x1="170" y1="308" x2="410" y2="308" stroke="#475569" stroke-dasharray="4 3" stroke-width="1"/>
-      <text x="230" y="294" font-size="12" font-weight="700" fill="#1f4bb8">E</text>
-      <text x="230" y="346" font-size="12" font-weight="700" fill="#1f4bb8">F</text>
+      <text x="230" y="294" font-size="12" font-weight="700" fill="#0f5669">E</text>
+      <text x="230" y="346" font-size="12" font-weight="700" fill="#0f5669">F</text>
       <text x="346" y="294" font-size="12" font-weight="700" fill="#c2410c">G</text>
       <text x="346" y="346" font-size="12" font-weight="700" fill="#c2410c">H</text>
-      ${arrowSvg(95, 321, 162, 321, "#1f4bb8")}
-      <text x="95" y="311" font-size="10.5" font-weight="700" fill="#1f4bb8">WIND θ = 0°</text>
+      ${arrowSvg(95, 321, 162, 321, "#0f5669")}
+      <text x="95" y="311" font-size="10.5" font-weight="700" fill="#0f5669">WIND θ = 0°</text>
       <text x="170" y="390" font-size="10.5" fill="#475569">w = ${f(r.wPlan,1)} m (Windward EF | Leeward GH)</text>
       <text x="422" y="325" font-size="10.5" fill="#475569">l = ${f(r.lPlan,1)} m</text>
     `;
@@ -506,7 +506,7 @@
     svg90.innerHTML = `
       <defs>
         <pattern id="hatchY90" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <line x1="0" y1="0" x2="0" y2="6" stroke="#1f4bb8" stroke-width="1.4" opacity="0.45"/>
+          <line x1="0" y1="0" x2="0" y2="6" stroke="#0f5669" stroke-width="1.4" opacity="0.45"/>
         </pattern>
       </defs>
       <!-- Longitudinal Elevation -->
@@ -517,21 +517,21 @@
       <line x1="${xM}" y1="${apexY}" x2="${xM}" y2="${baseY}" stroke="#cbd5e1" stroke-dasharray="3 3" stroke-width="1"/>
 
       <!-- Wind Arrows -->
-      ${arrowSvg(36, 152, 110, 152, "#1f4bb8")}
-      ${arrowSvg(36, 184, 110, 184, "#1f4bb8")}
-      <text x="36" y="140" font-size="11" font-weight="700" fill="#1f4bb8">WIND θ = 90°</text>
+      ${arrowSvg(36, 152, 110, 152, "#0f5669")}
+      ${arrowSvg(36, 184, 110, 184, "#0f5669")}
+      <text x="36" y="140" font-size="11" font-weight="700" fill="#0f5669">WIND θ = 90°</text>
 
       <!-- Wall Pressures -->
-      <text x="122" y="198" font-size="10.5" font-weight="600" fill="#1f4bb8">WW (+${f(r.wall.dirY.ww,2)})</text>
+      <text x="122" y="198" font-size="10.5" font-weight="600" fill="#0f5669">WW (+${f(r.wall.dirY.ww,2)})</text>
       <text x="392" y="198" font-size="10.5" font-weight="600" fill="#c2410c">LW (${f(r.wall.dirY.lw,2)})</text>
 
       <!-- Roof Suction Arrows -->
-      ${slopeArrows(xL, apexY, xM, apexY, ryNegEG.netCp > 0, "#1f4bb8")}
+      ${slopeArrows(xL, apexY, xM, apexY, ryNegEG.netCp > 0, "#0f5669")}
       ${slopeArrows(xM, apexY, xR, apexY, ryNegFH.netCp > 0, "#c2410c")}
 
       <!-- Callout Boxes for RY+ & RY- -->
-      <rect x="14" y="34" width="246" height="68" rx="5" fill="#eef3fd" stroke="#1f4bb8" stroke-width="1.2"/>
-      <text x="22" y="50" font-size="11" font-weight="700" fill="#1d2830">WINDWARD HALF (E, G) · Cpe = ${f(r.roof.paraEG, 3)}</text>
+      <rect x="14" y="34" width="246" height="68" rx="5" fill="#e9f3f5" stroke="#0f5669" stroke-width="1.2"/>
+      <text x="22" y="50" font-size="11" font-weight="700" fill="#0f4452">WINDWARD HALF (E, G) · Cpe = ${f(r.roof.paraEG, 3)}</text>
       <text x="22" y="68" font-size="11" font-weight="600" fill="#0f172a">RY+: ${sFmt(ryPosEG.pNm2)} N/m² (${sFmt(ryPosEG.pKn)} kN/m²)</text>
       <text x="22" y="86" font-size="11" font-weight="600" fill="#0f172a">RY−: ${sFmt(ryNegEG.pNm2)} N/m² (${sFmt(ryNegEG.pKn)} kN/m²)</text>
 
@@ -549,12 +549,12 @@
       <rect x="170" y="268" width="24" height="106" fill="url(#hatchY90)"/>
       <rect x="170" y="268" width="240" height="18" fill="url(#hatchY90)"/>
       <line x1="270" y1="268" x2="270" y2="374" stroke="#475569" stroke-dasharray="4 3" stroke-width="1"/>
-      <text x="218" y="302" font-size="12" font-weight="700" fill="#1f4bb8">E</text>
-      <text x="218" y="352" font-size="12" font-weight="700" fill="#1f4bb8">G</text>
+      <text x="218" y="302" font-size="12" font-weight="700" fill="#0f5669">E</text>
+      <text x="218" y="352" font-size="12" font-weight="700" fill="#0f5669">G</text>
       <text x="336" y="302" font-size="12" font-weight="700" fill="#c2410c">F</text>
       <text x="336" y="352" font-size="12" font-weight="700" fill="#c2410c">H</text>
-      ${arrowSvg(95, 321, 162, 321, "#1f4bb8")}
-      <text x="95" y="311" font-size="10.5" font-weight="700" fill="#1f4bb8">WIND θ = 90°</text>
+      ${arrowSvg(95, 321, 162, 321, "#0f5669")}
+      <text x="95" y="311" font-size="10.5" font-weight="700" fill="#0f5669">WIND θ = 90°</text>
       <text x="170" y="390" font-size="10.5" fill="#475569">l = ${f(r.lPlan,1)} m (Windward E,G | Leeward F,H)</text>
       <text x="422" y="325" font-size="10.5" fill="#475569">w = ${f(r.wPlan,1)} m</text>
     `;
@@ -726,7 +726,7 @@
     ctx.fillRect(0, 0, W, H);
 
     const margin = 20;
-    ctx.strokeStyle = "#1f4bb8";
+    ctx.strokeStyle = "#0f5669";
     ctx.lineWidth = 2;
     ctx.strokeRect(margin, margin, W - margin * 2, H - margin * 2);
 
@@ -745,7 +745,7 @@
     ctx.fillText("IS 875 (Part 3):2015 — Design Wind Speed, Pressure & Lateral Force", W / 2, y);
     if(p.projectTitle){
       y += 20;
-      ctx.fillStyle = "#1f4bb8";
+      ctx.fillStyle = "#0f5669";
       ctx.font = `600 13.5px ${fontSans}`;
       ctx.fillText(fitText(ctx, p.projectTitle, W - padL * 2), W / 2, y);
     }
@@ -755,7 +755,7 @@
     rows.forEach(row => {
       if(row.spacer) y += 6;
       if(row.highlight){
-        ctx.fillStyle = "#eef3fd";
+        ctx.fillStyle = "#e9f3f5";
         ctx.fillRect(padL - 6, y - 15, W - padL * 2 + 12, 22);
       }
       ctx.fillStyle = "#111827";
@@ -879,7 +879,7 @@
     const canvas = buildWindReportCanvas();
     if(!canvas){ showWindToast("Enter valid wind parameters first."); return; }
     if(!navigator.clipboard || typeof ClipboardItem === "undefined"){
-      showWindToast("Clipboard image copy not supported; use Save image.");
+      showWindToast("Clipboard image copy not supported; use Save Report Image (PNG).");
       return;
     }
     canvas.toBlob(async blob => {
@@ -888,7 +888,7 @@
         await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
         showWindToast("Wind report image copied to clipboard.");
       }catch{
-        showWindToast("Image copy blocked; use Save image.");
+        showWindToast("Image copy blocked; use Save Report Image (PNG).");
       }
     }, "image/png");
   }

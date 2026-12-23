@@ -9,32 +9,19 @@
 <link rel="icon" href="assets/images/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body data-page="home">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11L12 4.500L20 11M6.500 9.500V19.500H17.500V9.500"/></symbol>
-  <symbol id="i-seismic" viewBox="0 0 24 24"><path d="M2.500 12H6L8.500 6L11.500 19L14.500 3.500L17 14.500L18.500 12H21.500"/></symbol>
-  <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 9H14.500A2.750 2.750 0 1 0 11.900 5.300M3 13H18.500A2.750 2.750 0 1 1 15.900 16.700M3 17H9.500"/></symbol>
-  <symbol id="i-column" viewBox="0 0 24 24"><path d="M4 4H20V20H4ZM8 8H16V16H8Z"/><path d="M8 8h.01M16 8h.01M8 16h.01M16 16h.01" stroke-width="3.400"/></symbol>
-  <symbol id="i-slab" viewBox="0 0 24 24"><path d="M3 6H21V11H3ZM6 11V19M18 11V19"/></symbol>
-  <symbol id="i-foundation" viewBox="0 0 24 24"><path d="M9.500 3V11H4V17H20V11H14.500V3M7 21V20M12 21V20M17 21V20"/></symbol>
-  <symbol id="i-footing" viewBox="0 0 24 24"><path d="M4 4H20M12 4V9M8.500 9H15.500V17H18.500V21H5.500V17H8.500Z"/></symbol>
-</svg>
+<body>
 <header class="nav" id="topNav">
-  <div class="nav-in">
+  <div class="container nav-in">
     <a class="brand" href="#home" data-route="home"><svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M4 26V4h20v22M4 14h20" stroke="#fff" stroke-width="3.2"/><path d="M5 25L23 5" stroke="#ff8f73" stroke-width="2.6"/></svg>Structural Tools</a>
     <nav aria-label="Main">
-      <a class="nav-link" id="navHome" href="#home" data-route="home"><svg aria-hidden="true"><use href="#i-home"/></svg>Home</a>
-      <span class="nav-group">Loads</span>
-      <a class="nav-link" id="seismicMenuBtn" href="#seismic" data-route="seismic"><svg aria-hidden="true"><use href="#i-seismic"/></svg>Seismic</a>
-      <a class="nav-link" id="windMenuBtn" href="#wind" data-route="wind"><svg aria-hidden="true"><use href="#i-wind"/></svg>Wind</a>
-      <span class="nav-group">Members</span>
-      <a class="nav-link" id="columnMenuBtn" href="#column" data-route="column"><svg aria-hidden="true"><use href="#i-column"/></svg>Column</a>
-      <a class="nav-link" id="slabMenuBtn" href="#slab" data-route="slab"><svg aria-hidden="true"><use href="#i-slab"/></svg>Slab</a>
-      <span class="nav-group">Foundations</span>
-      <a class="nav-link" id="foundationMenuBtn" href="#foundation" data-route="foundation"><svg aria-hidden="true"><use href="#i-foundation"/></svg>Foundation</a>
-      <a class="nav-link" id="footingMenuBtn" href="#footing" data-route="footing"><svg aria-hidden="true"><use href="#i-footing"/></svg>Footing size</a>
+      <a href="#home" id="navHome" data-route="home">Home</a>
+      <a class="nav-link" id="seismicMenuBtn" href="#seismic" data-route="seismic">Seismic</a>
+      <a class="nav-link" id="columnMenuBtn" href="#column" data-route="column">Column</a>
+      <a class="nav-link" id="slabMenuBtn" href="#slab" data-route="slab">Slab</a>
+      <a class="nav-link" id="footingMenuBtn" href="#footing" data-route="footing">Footing</a>
+      <a class="nav-link" id="foundationMenuBtn" href="#foundation" data-route="foundation">Foundation</a>
+      <a class="nav-link" id="windMenuBtn" href="#wind" data-route="wind">Wind Load</a>
     </nav>
-    <p class="nav-foot">For design aid only. Verify all results before use.</p>
   </div>
 </header>
 
@@ -84,99 +71,79 @@
 </svg>
 
 <main id="page-home" class="page-view">
-  <section class="open" id="home">
-    <div class="container open-top">
+  <section class="hero" id="home">
+    <div class="hero-in">
       <h1>Structural design calculators for Nepal and Indian codes</h1>
-      <div>
-        <p>Design for earthquake, wind, columns, slabs and foundations, check every clause, and save the calculation as a PDF.</p>
-        <div class="cta">
-          <a class="btn" href="#calculators">Choose a calculator</a>
-        </div>
+      <p>Work out seismic, column, slab, foundation and wind design in the browser, check it clause by clause, and save the result as a sheet for your design report.</p>
+      <div class="cta">
+        <a class="btn on-steel" href="#seismic" data-route="seismic">Calculate base shear</a>
+        <a class="btn on-steel line" href="#calculators">See all calculators</a>
       </div>
     </div>
-    <div class="stage">
-      <img src="src/assets/images/structural_frame_hero_1796045458216.jpg" alt="Five-storey concrete frame building with steel bracing, in a mountain valley" width="1376" height="768">
-      <div class="container">
-        <form class="quick" id="quick" onsubmit="return false">
-          <h2>Quick base shear, NBC 105:2025</h2>
-          <div class="field"><label for="qDistrict">District</label><select id="qDistrict"></select></div>
-          <div class="field"><label for="qMuni">Local unit</label><select id="qMuni"></select></div>
-          <div class="row2">
-            <div class="field"><label for="qSoil">Soil type</label><select id="qSoil"></select></div>
-            <div class="field"><label for="qH">Height (m)</label><input type="number" id="qH" step="0.001" min="0.5"></div>
-          </div>
-          <div class="quick-out" aria-live="polite">
-            <div><b id="qU">–</b>ULS coefficient</div>
-            <div><b id="qS">–</b>SLS coefficient</div>
-          </div>
-          <p id="qNote"></p>
-          <a class="btn" href="#seismic" data-route="seismic">Open full calculation</a>
-        </form>
-      </div>
-    </div>
+    <div class="hero-pic"><img src="src/assets/images/structural_frame_hero_1796045458216.jpg" alt="Five-storey concrete frame building with steel bracing, in a mountain valley" width="1376" height="768"></div>
   </section>
 
-  <section class="band" id="calculators">
+  <section class="band concrete" id="calculators">
     <div class="container">
       <h2 class="band-title">Six calculators, from load to footing</h2>
       <p class="band-sub">Results update as you type. Each calculator opens with example values you can replace with your own.</p>
       <div class="tools">
         <a class="tool" href="#seismic" data-route="seismic">
-          <div class="tool-pic"><svg aria-hidden="true"><use href="#d-seismic"/></svg></div>
+          <svg aria-hidden="true"><use href="#d-seismic"/></svg>
           <h3>Seismic base shear</h3>
           <p>Base shear coefficients, storey drift and displacement limits for any of 753 local units in Nepal.</p>
           <span>NBC 105:2025</span>
         </a>
-        <a class="tool" href="#wind" data-route="wind">
-          <div class="tool-pic"><svg aria-hidden="true"><use href="#d-wind"/></svg></div>
-          <h3>Wind load</h3>
-          <p>Design wind speed and pressure, storey forces and roof load cases up the height of the building.</p>
-          <span>IS 875 (Part 3):2015</span>
-        </a>
         <a class="tool" href="#column" data-route="column">
-          <div class="tool-pic"><svg aria-hidden="true"><use href="#d-column"/></svg></div>
+          <svg aria-hidden="true"><use href="#d-column"/></svg>
           <h3>Column</h3>
           <p>Dimensional limits, joint anchorage and steel ratio, with a floor-by-floor rebar schedule.</p>
           <span>NBC 105, IS 456, IS 13920</span>
         </a>
         <a class="tool" href="#slab" data-route="slab">
-          <div class="tool-pic"><svg aria-hidden="true"><use href="#d-slab"/></svg></div>
+          <svg aria-hidden="true"><use href="#d-slab"/></svg>
           <h3>Slab</h3>
           <p>One-way, two-way and cantilever residential slabs, checked for deflection, flexure and shear.</p>
           <span>IS 456, IS 875 (Part 2)</span>
         </a>
         <a class="tool" href="#foundation" data-route="foundation">
-          <div class="tool-pic"><svg aria-hidden="true"><use href="#d-foundation"/></svg></div>
+          <svg aria-hidden="true"><use href="#d-foundation"/></svg>
           <h3>Foundation</h3>
           <p>Isolated, combined, mat and pile foundations, from soil bearing to punching shear.</p>
           <span>IS 456:2000</span>
         </a>
         <a class="tool" href="#footing" data-route="footing">
-          <div class="tool-pic"><svg aria-hidden="true"><use href="#d-footing"/></svg></div>
+          <svg aria-hidden="true"><use href="#d-footing"/></svg>
           <h3>Footing size</h3>
           <p>Post and pier footings for roofs, decks and pergolas, sized from tributary area.</p>
           <span>US units</span>
+        </a>
+        <a class="tool" href="#wind" data-route="wind">
+          <svg aria-hidden="true"><use href="#d-wind"/></svg>
+          <h3>Wind load</h3>
+          <p>Design wind speed and pressure, storey forces and roof load cases up the height of the building.</p>
+          <span>IS 875 (Part 3):2015</span>
         </a>
       </div>
     </div>
   </section>
 
-  <section class="band deep">
+  <section class="band deep sheet">
     <div class="container split">
       <div>
-        <h2 class="band-title">Every calculation ends in a PDF report</h2>
-        <p class="band-sub">The sheet fills itself in from your inputs, ready to go into a design file.</p>
+        <h2 class="band-title">Every calculation ends in a report sheet</h2>
+        <p class="band-sub">The sheet fills itself in from your inputs, ready to go into a structural design report.</p>
         <ul class="points">
-          <li><b>Ready to print</b>A4 pages with your project name, date and page numbers. Images and plain text can be copied too.</li>
+          <li><b>Save it as a PDF</b>Or download an image, or copy the text straight into your document.</li>
           <li><b>Trace every number</b>The seismic, column, slab, foundation and wind summaries list the formula and code clause behind each value.</li>
           <li><b>Keep schedules together</b>Build column, slab panel and footing schedules for the whole building.</li>
         </ul>
       </div>
-      <div class="pages"><img src="assets/images/report-page-1.png" alt="First page of a seismic report PDF for a sample building in Kathmandu" loading="lazy" width="900" height="1273"><img src="assets/images/report-page-2.png" alt="Second page, with the base shear coefficients and drift limits" loading="lazy" width="900" height="1273"></div>
+      <img class="sheet-pic" src="assets/images/report-sheet.png" alt="Base shear report sheet for a sample building in Kathmandu" loading="lazy">
     </div>
   </section>
 
-  <section class="band ground">
+  <section class="band">
     <div class="container">
       <h2 class="band-title">Codes used</h2>
       <p class="band-sub">Check results against the printed code before using them in a design.</p>
@@ -192,18 +159,23 @@
 </main>
 
 <div id="page-seismic" class="page-view" hidden>
-  <header class="bar">
-    <div class="bar-in">
+  <section class="tool-head" id="seismic-top">
+    <div class="container tool-head-in">
       <div>
         <h1>Seismic base shear</h1>
-        <p>NBC 105:2025, Equivalent Static Method</p>
+        <p class="code">NBC 105:2025, Equivalent Static Method</p>
+        <p>Determine horizontal base shear coefficients, maximum inter-storey drift, and top displacement limits for ultimate and serviceability limit states using the Equivalent Static Method.</p>
       </div>
-      <div class="bar-actions">
-        <span class="pdf-status" role="status"></span>
-        <button class="btn" type="button" data-pdf="reportCard">Save PDF</button>
-      </div>
+      <svg aria-hidden="true"><use href="#d-seismic"/></svg>
+      <nav class="toc" aria-label="On this page">
+        <a href="#calculator">Inputs and results</a>
+        <a href="#drift-display">Drift and displacement</a>
+        <a href="#report-summary">Report summary</a>
+        <a href="#calc-sheet">Full summary</a>
+        <a href="#spectrum-section">Design spectrum</a>
+      </nav>
     </div>
-  </header>
+  </section>
 
   <section class="section" id="calculator">
     <div class="container">
@@ -300,9 +272,7 @@
           <div>Base Shear V<sub>SLS</sub> <b id="vS"></b></div>
         </div>
 
-        <p class="warn" id="warn"></p>
-          <div class="tabs" role="tablist" aria-label="Seismic base shear"><button type="button" role="tab" data-tab="results">Results</button><button type="button" role="tab" data-tab="report">Report</button><button type="button" role="tab" data-tab="steps">Calculation steps</button></div>
-          <section class="panel drift-panel" id="drift-display" data-panel="results" aria-labelledby="h-drift">
+        <section class="panel drift-panel" id="drift-display" aria-labelledby="h-drift">
           <div class="panel-head-row">
             <h2 id="h-drift">Maximum Storey Drift &amp; Displacement (NBC 105:2025)</h2>
             <span class="ref-tag">Cl. 5.5.1 &amp; Cl. 5.5.3</span>
@@ -331,21 +301,22 @@
           </div>
         </section>
 
+        <p class="warn" id="warn"></p>
 
-        <section class="panel report-panel" id="report-summary" data-panel="report" aria-labelledby="h-report">
+        <section class="panel report-panel" id="report-summary" aria-labelledby="h-report">
           <div class="panel-head-row">
             <div>
               <h2 id="h-report">Report Summary</h2>
-              <p class="hint">Concise key findings ready to save as a PDF or image and add to your structural calculation report.</p>
+              <p class="hint">Concise key findings ready to save as a PNG image and insert directly into your structural calculation report.</p>
             </div>
             <div class="actions report-actions">
               <button class="btn" type="button" data-pdf="reportCard">Save PDF</button>
-              <button class="btn ghost" id="saveReportImg" type="button">Save image</button>
+              <button class="btn ghost" id="saveReportImg" type="button">Save Report Image (PNG)</button>
               <button class="btn ghost" id="copyReportImg" type="button">Copy Image</button>
               <button class="btn ghost" id="copy" type="button">Copy Text</button>
             </div>
           </div>
-          <span class="toast" id="toast" role="status"></span><span class="pdf-status"></span>
+          <span class="toast" id="toast" role="status"></span><span class="pdf-status" role="status"></span>
 
           <article class="report-sheet" id="reportCard">
             <div class="doc-frame">
@@ -406,7 +377,7 @@
           </article>
         </section>
 
-        <section class="panel" id="calc-sheet" data-panel="steps">
+        <section class="panel" id="calc-sheet">
           <h2>Full summary</h2>
           <p class="hint" style="margin-bottom:12px">Complete parameter breakdown, formulas, calculated values, and NBC 105:2025 clause references.</p>
           <div class="tablewrap">
@@ -417,7 +388,7 @@
           </div>
         </section>
 
-        <section class="panel" id="spectrum-section" data-panel="results">
+        <section class="panel" id="spectrum-section">
           <h2>Design spectrum for the selected site</h2>
           <div class="chartbox" id="chart"></div>
           <div class="legend">
@@ -433,18 +404,23 @@
 </div>
 
 <div id="page-column" class="page-view" hidden>
-  <header class="bar">
-    <div class="bar-in">
+  <section class="tool-head" id="column-top">
+    <div class="container tool-head-in">
       <div>
-        <h1>Column limits, anchorage and rebar</h1>
-        <p>NBC 105:2025, IS 456:2000 and IS 13920:2016</p>
+        <h1>RC column limits, anchorage and rebar schedule</h1>
+        <p class="code">NBC 105:2025, IS 456:2000 and IS 13920:2016</p>
+        <p>Check column dimensional limits, joint anchorage and development lengths, longitudinal steel percentage, and build a floor-wise and column-wise reinforcement schedule with stirrups.</p>
       </div>
-      <div class="bar-actions">
-        <span class="pdf-status" role="status"></span>
-        <button class="btn" type="button" data-pdf="colReportCard">Save PDF</button>
-      </div>
+      <svg aria-hidden="true"><use href="#d-column"/></svg>
+      <nav class="toc" aria-label="On this page">
+        <a href="#col-calculator">Inputs and results</a>
+        <a href="#col-checks">Code checks</a>
+        <a href="#col-schedule">Reinforcement schedule</a>
+        <a href="#col-report-summary">Report summary</a>
+        <a href="#col-full-summary">Full summary</a>
+      </nav>
     </div>
-  </header>
+  </section>
 
   <section class="section" id="col-calculator">
     <div class="container">
@@ -637,9 +613,7 @@
             </div>
           </div>
 
-          <p class="warn" id="colWarn"></p>
-          <div class="tabs" role="tablist" aria-label="Column limits, anchorage and rebar"><button type="button" role="tab" data-tab="results">Code checks</button><button type="button" role="tab" data-tab="schedule">Reinforcement schedule</button><button type="button" role="tab" data-tab="report">Report</button><button type="button" role="tab" data-tab="steps">Calculation steps</button></div>
-          <section class="panel drift-panel" id="col-checks" data-panel="results" aria-labelledby="h-col-checks">
+          <section class="panel drift-panel" id="col-checks" aria-labelledby="h-col-checks">
             <div class="panel-head-row">
               <h2 id="h-col-checks">Code &amp; Anchorage Checks</h2>
               <span class="ref-tag" id="colChecksRef">NBC 105:2025 &amp; IS 456 / IS 13920</span>
@@ -688,7 +662,7 @@
             </div>
           </section>
 
-          <section class="panel drift-panel" id="col-schedule" data-panel="schedule" aria-labelledby="h-col-schedule">
+          <section class="panel drift-panel" id="col-schedule" aria-labelledby="h-col-schedule">
             <div class="panel-head-row">
               <div>
                 <h2 id="h-col-schedule">Floor-wise &amp; Column-wise Reinforcement Schedule (with Stirrups)</h2>
@@ -733,21 +707,22 @@
             </div>
           </section>
 
+          <p class="warn" id="colWarn"></p>
 
-          <section class="panel report-panel" id="col-report-summary" data-panel="report" aria-labelledby="h-col-report">
+          <section class="panel report-panel" id="col-report-summary" aria-labelledby="h-col-report">
             <div class="panel-head-row">
               <div>
                 <h2 id="h-col-report">Report Summary</h2>
-                <p class="hint">Column dimensional limit, anchorage check, and floor-wise reinforcement &amp; stirrup schedule ready to save as a PDF or image.</p>
+                <p class="hint">Column dimensional limit, anchorage check, and floor-wise reinforcement &amp; stirrup schedule ready to save as PNG.</p>
               </div>
               <div class="actions report-actions">
                 <button class="btn" type="button" data-pdf="colReportCard">Save PDF</button>
-              <button class="btn ghost" id="colSaveReportImg" type="button">Save image</button>
+              <button class="btn ghost" id="colSaveReportImg" type="button">Save Report Image (PNG)</button>
                 <button class="btn ghost" id="colCopyReportImg" type="button">Copy Image</button>
                 <button class="btn ghost" id="colCopyText" type="button">Copy Text</button>
               </div>
             </div>
-            <span class="toast" id="colToast" role="status"></span><span class="pdf-status"></span>
+            <span class="toast" id="colToast" role="status"></span><span class="pdf-status" role="status"></span>
 
             <article class="report-sheet" id="colReportCard">
               <div class="doc-frame">
@@ -782,7 +757,7 @@
             </article>
           </section>
 
-          <section class="panel" id="col-full-summary" data-panel="steps">
+          <section class="panel" id="col-full-summary">
             <h2>Full summary</h2>
             <p class="hint" style="margin-bottom:12px">Complete dimensional limits, NBC 105:2025 anchorage &amp; development length formulas, confining stirrup limits, and reinforcement checks.</p>
             <div class="tablewrap">
@@ -799,18 +774,25 @@
 </div>
 
 <div id="page-slab" class="page-view" hidden>
-  <header class="bar">
-    <div class="bar-in">
+  <section class="tool-head" id="slab-top">
+    <div class="container tool-head-in">
       <div>
-        <h1>Residential slab design</h1>
-        <p>IS 456:2000 and IS 875 (Part 2)</p>
+        <h1>Residential RC slab design</h1>
+        <p class="code">IS 456:2000 and IS 875 (Part 2)</p>
+        <p>Design one-way, two-way (Table 26 &amp; 27), and cantilever residential slabs per IS 456:2000 with span-to-depth deflection control (Fig. 4), Annex G reinforcement, corner torsion mesh, one-way shear, and a multi-panel building schedule.</p>
       </div>
-      <div class="bar-actions">
-        <span class="pdf-status" role="status"></span>
-        <button class="btn" type="button" data-pdf="slabReportCard">Save PDF</button>
-      </div>
+      <svg aria-hidden="true"><use href="#d-slab"/></svg>
+      <nav class="toc" aria-label="On this page">
+        <a href="#slab-calculator">Inputs and results</a>
+        <a href="#slab-checks">Code checks</a>
+        <a href="#slab-diagram-sec">Drawing</a>
+        <a href="#slab-rebar-sec">Reinforcement</a>
+        <a href="#slab-report-summary">Report summary</a>
+        <a href="#slab-full-summary">Full summary</a>
+        <a href="#slabSchedulePanel">Panel schedule</a>
+      </nav>
     </div>
-  </header>
+  </section>
 
   <section class="section" id="slab-calculator">
     <div class="container fdn-container">
@@ -988,7 +970,7 @@
               <button class="btn ghost btn-sm" id="slabUpdateBtn" type="button" hidden>Update Selected</button>
               <a class="btn ghost btn-sm" href="#slabSchedulePanel" style="text-decoration:none">Schedule (<span id="slabJumpCount">0</span>) ↓</a>
             </div>
-            <span class="toast" id="slabSideToast" role="status"></span><span class="pdf-status"></span>
+            <span class="toast" id="slabSideToast" role="status"></span>
           </section>
         </aside>
 
@@ -1011,9 +993,7 @@
             <div><span>Long-Span / Distribution Rebar (Y-Dir)</span> <b id="slabSubV2">–</b></div>
           </div>
 
-          <p class="warn" id="slabWarn"></p>
-          <div class="tabs" role="tablist" aria-label="Residential slab design"><button type="button" role="tab" data-tab="results">Results</button><button type="button" role="tab" data-tab="schedule">Panel schedule</button><button type="button" role="tab" data-tab="report">Report</button><button type="button" role="tab" data-tab="steps">Calculation steps</button></div>
-          <section class="panel drift-panel" id="slab-checks" data-panel="results" aria-labelledby="h-slab-checks">
+          <section class="panel drift-panel" id="slab-checks" aria-labelledby="h-slab-checks">
             <div class="panel-head-row">
               <h2 id="h-slab-checks">IS 456:2000 Serviceability, Shear &amp; Detailing Checks</h2>
               <span class="ref-tag">Cl. 23.2.1, Fig. 4, Table 19 &amp; Annex D</span>
@@ -1021,7 +1001,7 @@
             <div class="drift-grid" id="slabCheckGrid"></div>
           </section>
 
-          <section class="panel drift-panel" id="slab-diagram-sec" data-panel="results" aria-labelledby="h-slab-diag">
+          <section class="panel drift-panel" id="slab-diagram-sec" aria-labelledby="h-slab-diag">
             <div class="panel-head-row">
               <div>
                 <h2 id="h-slab-diag">Slab Plan &amp; Cross-Section Reinforcement Schematic</h2>
@@ -1033,7 +1013,7 @@
             </div>
           </section>
 
-          <section class="panel drift-panel" id="slab-rebar-sec" data-panel="results" aria-labelledby="h-slab-rebar">
+          <section class="panel drift-panel" id="slab-rebar-sec" aria-labelledby="h-slab-rebar">
             <div class="panel-head-row">
               <div>
                 <h2 id="h-slab-rebar">Flexural Strip Reinforcement Summary (Per Meter Width)</h2>
@@ -1057,21 +1037,22 @@
             </div>
           </section>
 
+          <p class="warn" id="slabWarn"></p>
 
-          <section class="panel report-panel" id="slab-report-summary" data-panel="report" aria-labelledby="h-slab-report">
+          <section class="panel report-panel" id="slab-report-summary" aria-labelledby="h-slab-report">
             <div class="panel-head-row">
               <div>
                 <h2 id="h-slab-report">Report Summary</h2>
-                <p class="hint">Residential slab calculation sheet ready to save as a PDF or image, or copy into your structural design report.</p>
+                <p class="hint">Residential slab calculation sheet formatted for saving as PNG or copying into your structural design report.</p>
               </div>
               <div class="actions report-actions">
                 <button class="btn" type="button" data-pdf="slabReportCard">Save PDF</button>
-              <button class="btn ghost" id="slabSaveReportImg" type="button">Save image</button>
+              <button class="btn ghost" id="slabSaveReportImg" type="button">Save Report Image (PNG)</button>
                 <button class="btn ghost" id="slabCopyReportImg" type="button">Copy Image</button>
                 <button class="btn ghost" id="slabCopyText" type="button">Copy Text</button>
               </div>
             </div>
-            <span class="toast" id="slabToast" role="status"></span><span class="pdf-status"></span>
+            <span class="toast" id="slabToast" role="status"></span><span class="pdf-status" role="status"></span>
 
             <article class="report-sheet" id="slabReportCard">
               <div class="doc-frame">
@@ -1102,7 +1083,7 @@
             </article>
           </section>
 
-          <section class="panel" id="slab-full-summary" data-panel="steps">
+          <section class="panel" id="slab-full-summary">
             <h2>Full summary</h2>
             <p class="hint" style="margin-bottom:12px">Step-by-step IS 456:2000 residential slab design breakdown and clause references.</p>
             <div class="tablewrap">
@@ -1112,7 +1093,10 @@
               </table>
             </div>
           </section>
-          <section class="panel excel-panel" id="slabSchedulePanel" data-panel="schedule" aria-labelledby="h-slab-sched">
+        </main>
+      </div>
+
+      <section class="panel excel-panel" id="slabSchedulePanel" style="margin-top:20px" aria-labelledby="h-slab-sched">
         <div class="panel-head-row">
           <div>
             <h2 id="h-slab-sched">Residential Building Slab Panel Schedule</h2>
@@ -1146,31 +1130,31 @@
           </table>
         </div>
       </section>
-        </main>
-      </div>
-
     </div>
   </section>
 </div>
 
 <div id="page-footing" class="page-view" hidden>
-  <header class="bar">
-    <div class="bar-in">
+  <section class="tool-head" id="footing-top">
+    <div class="container tool-head-in">
       <div>
-        <h1>Footing size</h1>
-        <p>Tributary area method, US units</p>
+        <h1>Footing size calculation</h1>
+        <p class="code">Tributary area method, US units</p>
+        <p>Footing calculation based on tributary area.</p>
       </div>
-      <div class="bar-actions">
-        <span class="pdf-status" role="status"></span>
-        <button class="btn" type="button" data-pdf="footReportCard">Save PDF</button>
-      </div>
+      <svg aria-hidden="true"><use href="#d-footing"/></svg>
+      <nav class="toc" aria-label="On this page">
+        <a href="#foot-calculator">Calculation table</a>
+        <a href="#foot-report-summary">Report summary</a>
+        <a href="#foot-saved-projects">Saved projects</a>
+        <a href="#foot-abbreviations">Terms and abbreviations</a>
+      </nav>
     </div>
-  </header>
+  </section>
 
   <section class="section" id="foot-calculator">
     <div class="container foot-container">
-      <div class="tabs" role="tablist" aria-label="Footing size"><button type="button" role="tab" data-tab="table">Calculation table</button><button type="button" role="tab" data-tab="report">Report</button><button type="button" role="tab" data-tab="saved">Saved projects</button><button type="button" role="tab" data-tab="terms">Terms</button></div>
-      <section class="panel excel-panel" id="foot-table-panel" data-panel="table" aria-labelledby="h-foot-table">
+      <section class="panel excel-panel" aria-labelledby="h-foot-table">
         <div class="panel-head-row">
           <div>
             <h2 id="h-foot-table">Footing Size Calculation Table</h2>
@@ -1258,19 +1242,19 @@
         <p class="warn" id="footWarn"></p>
       </section>
 
-      <section class="panel report-panel" id="foot-report-summary" data-panel="report" aria-labelledby="h-foot-report">
+      <section class="panel report-panel" id="foot-report-summary" aria-labelledby="h-foot-report">
         <div class="panel-head-row">
           <div>
             <h2 id="h-foot-report">Report Summary</h2>
           </div>
           <div class="actions report-actions">
             <button class="btn" type="button" data-pdf="footReportCard">Save PDF</button>
-              <button class="btn ghost" id="footSaveReportImg" type="button">Save image</button>
+              <button class="btn ghost" id="footSaveReportImg" type="button">Save Report Image (PNG)</button>
             <button class="btn ghost" id="footCopyReportImg" type="button">Copy Image</button>
             <button class="btn ghost" id="footCopyText" type="button">Copy Text</button>
           </div>
         </div>
-        <span class="toast" id="footToast" role="status"></span><span class="pdf-status"></span>
+        <span class="toast" id="footToast" role="status"></span><span class="pdf-status" role="status"></span>
 
         <article class="report-sheet" id="footReportCard">
           <div class="doc-frame">
@@ -1305,7 +1289,7 @@
         </article>
       </section>
 
-      <section class="panel" id="foot-saved-projects" data-panel="saved" style="margin-top:16px" aria-labelledby="h-foot-saved">
+      <section class="panel" id="foot-saved-projects" style="margin-top:16px" aria-labelledby="h-foot-saved">
         <div class="panel-head-row">
           <div>
             <h2 id="h-foot-saved">Saved Projects</h2>
@@ -1330,7 +1314,7 @@
         </div>
       </section>
 
-      <section class="panel" id="foot-abbreviations" data-panel="terms" style="margin-top:16px" aria-labelledby="h-foot-abbr">
+      <section class="panel" id="foot-abbreviations" style="margin-top:16px" aria-labelledby="h-foot-abbr">
         <div class="panel-head-row">
           <div>
             <h2 id="h-foot-abbr">Terms &amp; Abbreviations Used in Table</h2>
@@ -1387,18 +1371,25 @@
 </div>
 
 <div id="page-wind" class="page-view" hidden>
-  <header class="bar">
-    <div class="bar-in">
+  <section class="tool-head" id="wind-top">
+    <div class="container tool-head-in">
       <div>
-        <h1>Wind load</h1>
-        <p>IS 875 (Part 3):2015</p>
+        <h1>Wind load calculation</h1>
+        <p class="code">IS 875 (Part 3):2015</p>
+        <p>Calculate design wind speed V<sub>z</sub>, wind pressure p<sub>z</sub>, design wind pressure p<sub>d</sub>, height-wise lateral storey forces, wall/roof net pressure coefficients (C<sub>pe</sub> − C<sub>pi</sub>), and an exportable calculation report.</p>
       </div>
-      <div class="bar-actions">
-        <span class="pdf-status" role="status"></span>
-        <button class="btn" type="button" data-pdf="windReportCard">Save PDF</button>
-      </div>
+      <svg aria-hidden="true"><use href="#d-wind"/></svg>
+      <nav class="toc" aria-label="On this page">
+        <a href="#wind-calculator">Inputs and results</a>
+        <a href="#wind-checks">Factors</a>
+        <a href="#wind-levels">Storey forces</a>
+        <a href="#wind-pressures">Wall and roof pressures</a>
+        <a href="#wind-diagrams">Load case figures</a>
+        <a href="#wind-report-summary">Report summary</a>
+        <a href="#wind-reference-tables">Code tables</a>
+      </nav>
     </div>
-  </header>
+  </section>
 
   <section class="section" id="wind-calculator">
     <div class="container">
@@ -1539,9 +1530,7 @@
             <div>Total Base Wind Shear F<sub>Y</sub> (on Length L) <b id="windFyShow">–</b></div>
           </div>
 
-          <p class="warn" id="windWarn"></p>
-          <div class="tabs" role="tablist" aria-label="Wind load"><button type="button" role="tab" data-tab="results">Results</button><button type="button" role="tab" data-tab="figures">Load case figures</button><button type="button" role="tab" data-tab="report">Report</button><button type="button" role="tab" data-tab="steps">Calculation steps</button><button type="button" role="tab" data-tab="tables">Code tables</button></div>
-          <section class="panel drift-panel" id="wind-checks" data-panel="results" aria-labelledby="h-wind-checks">
+          <section class="panel drift-panel" id="wind-checks" aria-labelledby="h-wind-checks">
             <div class="panel-head-row">
               <h2 id="h-wind-checks">IS 875 (Part 3):2015 Modifying Factors &amp; Pressure Coefficients</h2>
               <span class="ref-tag">Cl. 6.3, 7.2 &amp; Table 5–6</span>
@@ -1580,7 +1569,7 @@
             </div>
           </section>
 
-          <section class="panel drift-panel" id="wind-levels" data-panel="results" aria-labelledby="h-wind-levels">
+          <section class="panel drift-panel" id="wind-levels" aria-labelledby="h-wind-levels">
             <div class="panel-head-row">
               <div>
                 <h2 id="h-wind-levels">Height-wise Wind Pressure &amp; Storey Force Calculation</h2>
@@ -1607,7 +1596,7 @@
             </div>
           </section>
 
-          <section class="panel drift-panel" id="wind-pressures" data-panel="results" aria-labelledby="h-wind-pressures">
+          <section class="panel drift-panel" id="wind-pressures" aria-labelledby="h-wind-pressures">
             <div class="panel-head-row">
               <div>
                 <h2 id="h-wind-pressures">Wall &amp; Roof Design Wind Pressures (C<sub>pe</sub> − C<sub>pi</sub>)</h2>
@@ -1632,7 +1621,7 @@
             </div>
           </section>
 
-          <section class="panel drift-panel" id="wind-diagrams" data-panel="figures" aria-labelledby="h-wind-diagrams">
+          <section class="panel drift-panel" id="wind-diagrams" aria-labelledby="h-wind-diagrams">
             <div class="panel-head-row">
               <div>
                 <h2 id="h-wind-diagrams">Windward &amp; Leeward Roof Figure — Load Cases RX+, RX− &amp; RY+, RY−</h2>
@@ -1675,21 +1664,22 @@
             </div>
           </section>
 
+          <p class="warn" id="windWarn"></p>
 
-          <section class="panel report-panel" id="wind-report-summary" data-panel="report" aria-labelledby="h-wind-report">
+          <section class="panel report-panel" id="wind-report-summary" aria-labelledby="h-wind-report">
             <div class="panel-head-row">
               <div>
                 <h2 id="h-wind-report">Report Summary</h2>
-                <p class="hint">IS 875 (Part 3):2015 wind load calculation sheet ready to save as a PDF or image, or copy to your design report.</p>
+                <p class="hint">IS 875 (Part 3):2015 wind load calculation sheet formatted for saving as PNG or copying to your design report.</p>
               </div>
               <div class="actions report-actions">
                 <button class="btn" type="button" data-pdf="windReportCard">Save PDF</button>
-              <button class="btn ghost" id="windSaveReportImg" type="button">Save image</button>
+              <button class="btn ghost" id="windSaveReportImg" type="button">Save Report Image (PNG)</button>
                 <button class="btn ghost" id="windCopyReportImg" type="button">Copy Image</button>
                 <button class="btn ghost" id="windCopyText" type="button">Copy Text</button>
               </div>
             </div>
-            <span class="toast" id="windToast" role="status"></span><span class="pdf-status"></span>
+            <span class="toast" id="windToast" role="status"></span><span class="pdf-status" role="status"></span>
 
             <article class="report-sheet" id="windReportCard">
               <div class="doc-frame">
@@ -1741,7 +1731,7 @@
             </article>
           </section>
 
-          <section class="panel" id="wind-full-summary" data-panel="steps">
+          <section class="panel" id="wind-full-summary">
             <h2>Full summary</h2>
             <p class="hint" style="margin-bottom:12px">Complete IS 875 (Part 3):2015 calculation steps, formulas, clause references, and derived wind forces.</p>
             <div class="tablewrap">
@@ -1752,7 +1742,7 @@
             </div>
           </section>
 
-          <section class="panel" id="wind-reference-tables" data-panel="tables" aria-labelledby="h-wind-ref">
+          <section class="panel" id="wind-reference-tables" aria-labelledby="h-wind-ref">
             <div class="panel-head-row">
               <div>
                 <h2 id="h-wind-ref">IS 875 (Part 3):2015 Code Reference Tables (k<sub>1</sub>, k<sub>2</sub> &amp; p<sub>d</sub>)</h2>
@@ -1826,18 +1816,25 @@
 </div>
 
 <div id="page-foundation" class="page-view" hidden>
-  <header class="bar">
-    <div class="bar-in">
+  <section class="tool-head" id="foundation-top">
+    <div class="container tool-head-in">
       <div>
         <h1>Foundation design</h1>
-        <p>IS 456:2000, Limit State Method</p>
+        <p class="code">IS 456:2000, Limit State Method</p>
+        <p>Design Isolated, Combined, Mat / Raft, and Pile Foundations per IS 456:2000 Limit State Method with bearing pressure, flexure (Annex G), one-way shear (Table 19), two-way punching shear (Cl. 31.6), development length, and exportable engineering sheets.</p>
       </div>
-      <div class="bar-actions">
-        <span class="pdf-status" role="status"></span>
-        <button class="btn" type="button" data-pdf="fdnReportCard">Save PDF</button>
-      </div>
+      <svg aria-hidden="true"><use href="#d-foundation"/></svg>
+      <nav class="toc" aria-label="On this page">
+        <a href="#fdn-calculator">Inputs and results</a>
+        <a href="#fdn-checks">Design checks</a>
+        <a href="#fdn-diagram-sec">Drawing</a>
+        <a href="#fdn-rebar-sec">Reinforcement</a>
+        <a href="#fdn-report-summary">Report summary</a>
+        <a href="#fdn-full-summary">Full summary</a>
+        <a href="#fdnIsoSchedulePanel">Footing schedule</a>
+      </nav>
     </div>
-  </header>
+  </section>
 
   <section class="section" id="fdn-calculator">
     <div class="container fdn-container">
@@ -1970,7 +1967,7 @@
               <button class="btn ghost btn-sm" id="fdnIsoResetBtn" type="button" title="Prepare inputs for a new column">New Entry</button>
               <a class="btn ghost btn-sm" href="#fdnIsoSchedulePanel" id="fdnIsoJumpBtn" style="text-decoration:none">Table (<span id="fdnIsoJumpCount">0</span>) ↓</a>
             </div>
-            <span class="toast" id="fdnSideToast" role="status"></span><span class="pdf-status"></span>
+            <span class="toast" id="fdnSideToast" role="status"></span>
           </section>
 
           <!-- 2. COMBINED FOOTING INPUTS -->
@@ -2195,9 +2192,7 @@
             <div><span id="fdnSubK2">Reinforcement Summary</span> <b id="fdnSubV2">–</b></div>
           </div>
 
-          <p class="warn" id="fdnWarn"></p>
-          <div class="tabs" role="tablist" aria-label="Foundation design"><button type="button" role="tab" data-tab="results">Results</button><button type="button" role="tab" data-tab="schedule">Footing schedule</button><button type="button" role="tab" data-tab="report">Report</button><button type="button" role="tab" data-tab="steps">Calculation steps</button></div>
-          <section class="panel drift-panel" id="fdn-checks" data-panel="results" aria-labelledby="h-fdn-checks">
+          <section class="panel drift-panel" id="fdn-checks" aria-labelledby="h-fdn-checks">
             <div class="panel-head-row">
               <h2 id="h-fdn-checks">IS 456:2000 Design Checks</h2>
               <span class="ref-tag" id="fdnChecksRef">IS 456:2000 Cl. 31.6, 34 &amp; 40</span>
@@ -2205,7 +2200,7 @@
             <div class="drift-grid" id="fdnCheckGrid"></div>
           </section>
 
-          <section class="panel drift-panel" id="fdn-diagram-sec" data-panel="results" aria-labelledby="h-fdn-diag">
+          <section class="panel drift-panel" id="fdn-diagram-sec" aria-labelledby="h-fdn-diag">
             <div class="panel-head-row">
               <div>
                 <h2 id="h-fdn-diag">Foundation Plan &amp; Section Reinforcement Schematic</h2>
@@ -2217,7 +2212,7 @@
             </div>
           </section>
 
-          <section class="panel drift-panel" id="fdn-rebar-sec" data-panel="results" aria-labelledby="h-fdn-rebar">
+          <section class="panel drift-panel" id="fdn-rebar-sec" aria-labelledby="h-fdn-rebar">
             <div class="panel-head-row">
               <div>
                 <h2 id="h-fdn-rebar">IS 456:2000 Reinforcement &amp; Shear Summary</h2>
@@ -2241,21 +2236,22 @@
             </div>
           </section>
 
+          <p class="warn" id="fdnWarn"></p>
 
-          <section class="panel report-panel" id="fdn-report-summary" data-panel="report" aria-labelledby="h-fdn-report">
+          <section class="panel report-panel" id="fdn-report-summary" aria-labelledby="h-fdn-report">
             <div class="panel-head-row">
               <div>
                 <h2 id="h-fdn-report">Report Summary</h2>
-                <p class="hint">IS 456:2000 foundation design calculation sheet ready to save as a PDF or image or copy into your structural report.</p>
+                <p class="hint">IS 456:2000 foundation design calculation sheet ready to save as PNG or copy into your structural report.</p>
               </div>
               <div class="actions report-actions">
                 <button class="btn" type="button" data-pdf="fdnReportCard">Save PDF</button>
-              <button class="btn ghost" id="fdnSaveReportImg" type="button">Save image</button>
+              <button class="btn ghost" id="fdnSaveReportImg" type="button">Save Report Image (PNG)</button>
                 <button class="btn ghost" id="fdnCopyReportImg" type="button">Copy Image</button>
                 <button class="btn ghost" id="fdnCopyText" type="button">Copy Text</button>
               </div>
             </div>
-            <span class="toast" id="fdnToast" role="status"></span><span class="pdf-status"></span>
+            <span class="toast" id="fdnToast" role="status"></span><span class="pdf-status" role="status"></span>
 
             <article class="report-sheet" id="fdnReportCard">
               <div class="doc-frame">
@@ -2286,7 +2282,7 @@
             </article>
           </section>
 
-          <section class="panel" id="fdn-full-summary" data-panel="steps">
+          <section class="panel" id="fdn-full-summary">
             <h2>Full summary</h2>
             <p class="hint" style="margin-bottom:12px">Step-by-step IS 456:2000 calculations, clause references, and design checks.</p>
             <div class="tablewrap">
@@ -2296,7 +2292,10 @@
               </table>
             </div>
           </section>
-          <section class="panel excel-panel" id="fdnIsoSchedulePanel" data-panel="schedule" aria-labelledby="h-fdn-iso-sched">
+        </main>
+      </div>
+
+      <section class="panel excel-panel" id="fdnIsoSchedulePanel" style="margin-top:20px" aria-labelledby="h-fdn-iso-sched">
         <div class="panel-head-row">
           <div>
             <h2 id="h-fdn-iso-sched">Isolated Footing Design Schedule — IS 456:2000</h2>
@@ -2313,7 +2312,7 @@
           <span class="fdn-leg-item"><span class="fdn-swatch lock"></span>Calculated Value (Locked / Read-Only)</span>
         </div>
         <div class="fdn-summary-strip" id="fdnIsoSummaryStrip" hidden></div>
-        <div class="iso-empty-msg" id="fdnIsoEmptyMsg">No columns added yet. Enter column details on the Results tab and click <b>+ Add Column to Table</b>, or click <b>+ Define New Footing</b> to define one directly here.</div>
+        <div class="iso-empty-msg" id="fdnIsoEmptyMsg">No columns added yet. Enter column details above and click <b>+ Add Column to Table</b>, or click <b>+ Define New Footing</b> to define one directly here.</div>
         <div class="excel-table-wrap" id="fdnIsoSchedWrap" hidden>
           <table class="excel-table iso-std-table">
             <thead>
@@ -2339,9 +2338,6 @@
           </table>
         </div>
       </section>
-        </main>
-      </div>
-
     </div>
   </section>
 </div>
@@ -2353,7 +2349,6 @@
   </div>
 </footer>
 
-<script src="js/shell.js"></script>
 <script src="js/pdf.js"></script>
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>

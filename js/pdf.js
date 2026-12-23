@@ -8,7 +8,7 @@
   const PAD = 5;                // mm between the page frame and its content
   const PORTRAIT_W = (210 - 2 * (MARGIN + PAD)) / PX;
   const LANDSCAPE_W = (297 - 2 * (MARGIN + PAD)) / PX;
-  const FRAME = [31, 75, 184];
+  const FRAME = [15, 86, 105];
 
   const names = {
     reportCard: "NBC105_Seismic_Report",
