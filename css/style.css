@@ -602,7 +602,7 @@ select:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible,su
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-/* Building bar and saved buildings */
+/* Projects: bar, start form, project page and list */
 .bld-bar{position:sticky;top:64px;z-index:20;background:var(--surface);border-bottom:1px solid var(--line-strong)}
 .bld-bar-in{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding-block:8px}
 .bld-bar label{font-weight:600}
@@ -636,3 +636,23 @@ html:has(.bld-bar:not([hidden])){scroll-padding-top:142px}
 .bld-msg:empty{display:none}
 .bld-foot{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
 .bld-foot .hint{flex:1 1 320px}
+.start label,.bld-new label{display:block;font-weight:600;margin-bottom:6px}
+.start label{font-size:16px}
+.start{margin-bottom:14px;max-width:500px}
+.start-row{display:flex;flex-wrap:wrap;gap:10px}
+.start-row input{flex:1 1 200px;width:auto}
+.start-row .btn{flex:none}
+.start input,.start .btn{min-height:48px;font-size:16px}
+.start input{background:#fff;color:#14232b;border-color:#fff}
+.start input::placeholder{color:#5d6b72}
+.start input:focus-visible{outline-color:#fff}
+.start .btn{background:#ff8f73;color:#14232b;padding-inline:22px}
+.start .btn:hover{background:#ffa78f}
+.cta .btn{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.cta a.btn{display:block;line-height:46px}
+.bld-actions a.btn{text-decoration:none;text-align:center}
+.bld-new{padding-bottom:18px}
+.project-head .container{padding-block:30px 26px}
+.project-head h1{overflow-wrap:anywhere}
+.project-checks{padding-top:28px}
+.tool .done{color:var(--fg);font-weight:600}

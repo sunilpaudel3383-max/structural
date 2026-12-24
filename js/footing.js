@@ -718,7 +718,7 @@
     const tbody = $("footSavedList");
     if(!tbody) return;
     if(!savedProjects.length){
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted)">No saved projects yet. Enter project details above and click "Save Project".</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted)">Nothing saved yet. Fill in the table above, then save it.</td></tr>`;
       return;
     }
 
@@ -741,7 +741,7 @@
         + `<td class="num"><b>${fComma(totalP, 0)}</b></td>`
         + `<td class="num">${fComma(g.qAllow, 0)} psf / ${f(g.frostIn, 0)} in</td>`
         + `<td>${esc(proj.savedAt || "")}</td>`
-        + `<td class="xl-act-cell"><button type="button" class="ft-del-btn" data-del-proj="${idx}" title="Delete saved project">×</button></td>`
+        + `<td class="xl-act-cell"><button type="button" class="ft-del-btn" data-del-proj="${idx}" title="Delete saved table">×</button></td>`
         + `</tr>`;
     }).join("");
 
@@ -771,7 +771,7 @@
         if(removed && activeSavedId === removed.id) activeSavedId = null;
         persistSavedProjects();
         renderSavedProjects();
-        showFootToast("Removed saved project.");
+        showFootToast("Removed saved table.");
       });
     });
   }
@@ -845,7 +845,7 @@
     persistSavedProjects();
     renderTable();
     renderSavedProjects();
-    showFootToast(`Saved "${title}" to Saved Projects.`);
+    showFootToast(`Saved the footing table "${title}".`);
   }
 
   function fitText(ctx, text, maxWidth){

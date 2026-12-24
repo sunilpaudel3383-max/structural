@@ -78,9 +78,12 @@ const f=(x,n=4)=>Number(x).toFixed(n);
 const dName=d=>d.replace("_E"," East").replace("_W"," West");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
+// Returns false when no project is open yet: js/buildings.js then asks for one and goes on to the page
 function setActivePage(route, targetHash){
-  const activeRoute = (route === "column" || route === "beam" || route === "slab" || route === "footing" || route === "wind" || route === "foundation" || route === "seismic") ? route : "home";
+  const activeRoute = (route === "column" || route === "beam" || route === "slab" || route === "footing" || route === "wind" || route === "foundation" || route === "seismic" || route === "project") ? route : "home";
+  if(activeRoute !== "home" && window.Projects && !window.Projects.ready(activeRoute, targetHash)) return false;
   const homePage = $("page-home");
+  const projectPage = $("page-project");
   const seismicPage = $("page-seismic");
   const columnPage = $("page-column");
   const beamPage = $("page-beam");
@@ -89,6 +92,7 @@ function setActivePage(route, targetHash){
   const windPage = $("page-wind");
   const foundationPage = $("page-foundation");
   if(homePage) homePage.hidden = activeRoute !== "home";
+  if(projectPage) projectPage.hidden = activeRoute !== "project";
   if(seismicPage) seismicPage.hidden = activeRoute !== "seismic";
   if(columnPage) columnPage.hidden = activeRoute !== "column";
   if(beamPage) beamPage.hidden = activeRoute !== "beam";
@@ -126,6 +130,13 @@ function setActivePage(route, targetHash){
       window.scrollTo({top:0, behavior:"smooth"});
     }
   }
+  return true;
+}
+
+function openPage(route){
+  if(!setActivePage(route, "#"+route)) return;
+  history.replaceState(null, "", "#"+route);
+  window.scrollTo({top:0, behavior:"instant"});
 }
 
 function setupMenu(){
@@ -133,15 +144,11 @@ function setupMenu(){
     link.addEventListener("click",e=>{
       const route = link.getAttribute("data-route");
       const href = link.getAttribute("href") || "";
-      if(route){
-        setActivePage(route, href);
-        if(href === "#home" || href === "#seismic" || href === "#column" || href === "#beam" || href === "#slab" || href === "#footing" || href === "#wind" || href === "#foundation"){
-          e.preventDefault();
-          history.replaceState(null, "", href);
-          window.scrollTo({top:0, behavior:"instant"});
-        }
-      }
-      if(document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      if(route && href === "#"+route){
+        e.preventDefault();
+        openPage(route);
+      } else if(route) setActivePage(route, href);
+      if(!document.querySelector("dialog[open]") && document.activeElement instanceof HTMLElement) document.activeElement.blur();
     });
   });
 
@@ -149,7 +156,7 @@ function setupMenu(){
     const h = window.location.hash || "";
     const target = /^#[\w-]+$/.test(h) ? document.getElementById(h.slice(1)) : null;
     const owner = target && target.closest(".page-view");
-    const route = owner ? owner.id.replace("page-", "") : (h === "#column" || h.startsWith("#col-"))
+    const route = owner ? owner.id.replace("page-", "") : h === "#project" ? "project" : (h === "#column" || h.startsWith("#col-"))
       ? "column"
       : h === "#beam" ? "beam" : ((h === "#slab" || h.startsWith("#slab-"))
         ? "slab"
