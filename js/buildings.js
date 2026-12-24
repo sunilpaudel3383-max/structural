@@ -116,20 +116,36 @@
     if(!current) return;
     $("startContinue").textContent = `Continue ${current.name}`;
     const dirty = isDirty();
+    $("bldSave").disabled = !dirty && Boolean(current.savedAt);
     setStatus(dirty ? "Unsaved changes" : savedText(), !dirty && !current.savedAt);
     if(route === "project") renderProject();
+  }
+
+  // Main results of a calculator, as they stand on its own page
+  function results(key){
+    const pairs = key === "footing"
+      ? [["Footings", String(document.querySelectorAll("#footTableBody tr[data-idx]").length), ""],
+         ["Size check", document.querySelector('#footTableBody [data-tot="status"]')]]
+      : [...document.querySelectorAll(`#page-${key} .resbox > div`)].map(part => [part.querySelector(".k").textContent, part.querySelector(".v")]);
+    return pairs.map(([label, value]) => {
+      const item = el("span", "", label);
+      const isNode = value instanceof Element;
+      const cls = isNode ? [["ok", "ok"], ["xl-ok", "ok"], ["fail", "fail"], ["xl-fail", "fail"]].find(([name]) => value.classList.contains(name)) : null;
+      item.append(el("b", cls ? cls[1] : "", isNode ? value.textContent : value));
+      return item;
+    });
   }
 
   function renderProject(){
     const done = filledIn(collect());
     $("projTitle").textContent = current.name;
-    $("projSummary").textContent = `${done.length} of ${CHECKS.length} checks filled in. The others still hold example values.`;
+    $("projSummary").textContent = `${done.length} of ${CHECKS.length} checks filled in. Open a check to enter your own values.`;
     if(done.length === CHECKS.length) $("projSummary").textContent = "All checks are filled in.";
     CHECKS.forEach(([key]) => {
-      const mark = $("projChecks").querySelector(`[data-route="${key}"] span`);
+      const row = $("projChecks").querySelector(`[data-route="${key}"]`);
       const isDone = done.includes(key);
-      mark.textContent = isDone ? "Filled in" : "Example values";
-      mark.classList.toggle("done", isDone);
+      row.querySelector(".check-res").replaceChildren(...(isDone ? results(key) : [el("span", "", "Not started")]));
+      row.querySelector(".check-go").textContent = isDone ? "Open" : "Start";
     });
   }
 
@@ -406,9 +422,16 @@
 
   // The project page shows the same calculators as the front page
   $("projChecks").replaceChildren(...[...document.querySelectorAll("#calculators .tool")].map(tile => {
-    const copy = tile.cloneNode(true);
-    copy.addEventListener("click", e => { e.preventDefault(); openPage(copy.dataset.route); });
-    return copy;
+    const row = el("a", "check-row");
+    row.href = tile.getAttribute("href");
+    row.dataset.route = tile.dataset.route;
+    const text = el("div");
+    text.append(el("h2", "", tile.querySelector("h3").textContent), el("p", "", tile.querySelector("span").textContent));
+    const photo = tile.querySelector("img").cloneNode();
+    photo.alt = "";
+    row.append(photo, text, el("div", "check-res"), el("span", "check-go"));
+    row.addEventListener("click", e => { e.preventDefault(); openPage(row.dataset.route); });
+    return row;
   }));
 
   let last = null;
