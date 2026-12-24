@@ -24,6 +24,7 @@ Without the server, open `index.html` in a browser. Everything works except stor
 - `js/app.js`: seismic calculation, page navigation
 - `js/column.js`, `js/beam.js`, `js/slab.js`, `js/footing.js`, `js/foundation.js`, `js/wind.js`: the other calculators
 - `js/buildings.js`: projects. A project is named first, then every check is done inside it. Saving keeps the inputs of all seven calculators together, and opening loads them again. Projects are stored in the browser (`localStorage`), and can be downloaded and added back as files
+- `js/forms.js`: names the failing checks under the main result, and keeps the result on screen on phones
 - `js/pdf.js`: saves any report sheet as an A4 PDF, using jsPDF (MIT) and Arimo (SIL Open Font License) from `assets/pdf/`
 - `server.js`: local web server and storage
 - `assets/`: fonts (IBM Plex Sans, SIL Open Font License) and images
