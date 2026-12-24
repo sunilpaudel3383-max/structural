@@ -1,4 +1,4 @@
-/* Saves the inputs of all six calculators as one named building, and loads them again. */
+/* Saves the inputs of all seven calculators as one named building, and loads them again. */
 (function(){
   const $ = id => document.getElementById(id);
   const STORE_KEY = "structural_tools_buildings_v1";
@@ -8,6 +8,7 @@
   const CHECKS = [
     ["seismic", "Seismic", window.SeismicCalc],
     ["column", "Column", window.ColumnCalc],
+    ["beam", "Beam", window.BeamCalc],
     ["slab", "Slab", window.SlabCalc],
     ["footing", "Footing", window.FootingCalc],
     ["foundation", "Foundation", window.FoundationCalc],

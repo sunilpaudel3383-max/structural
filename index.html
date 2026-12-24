@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Structural Tools</title>
-<meta name="description" content="Structural design calculators for NBC 105, IS 456, IS 13920 and IS 875: seismic base shear, columns, slabs, foundations, footings and wind loads.">
+<meta name="description" content="Structural design calculators for NBC 105, IS 456, IS 13920 and IS 875: seismic base shear, columns, beams, slabs, foundations, footings and wind loads.">
 <meta name="theme-color" content="#0a2f3a">
 <link rel="icon" href="assets/images/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
@@ -17,6 +17,7 @@
       <a href="#home" id="navHome" data-route="home">Home</a>
       <a class="nav-link" id="seismicMenuBtn" href="#seismic" data-route="seismic">Seismic</a>
       <a class="nav-link" id="columnMenuBtn" href="#column" data-route="column">Column</a>
+      <a class="nav-link" id="beamMenuBtn" href="#beam" data-route="beam">Beam</a>
       <a class="nav-link" id="slabMenuBtn" href="#slab" data-route="slab">Slab</a>
       <a class="nav-link" id="footingMenuBtn" href="#footing" data-route="footing">Footing</a>
       <a class="nav-link" id="foundationMenuBtn" href="#foundation" data-route="foundation">Foundation</a>
@@ -43,7 +44,7 @@
   <section class="hero" id="home">
     <div class="hero-in">
       <h1>Structural design calculators for Nepal and Indian codes</h1>
-      <p>Check the columns, slabs, foundations, earthquake load and wind load of a building in one place, clause by clause, and save each result as a sheet for your design report.</p>
+      <p>Check the columns, beams, slabs, foundations, earthquake load and wind load of a building in one place, clause by clause, and save each result as a sheet for your design report.</p>
       <div class="cta">
         <a class="btn on-steel" href="#calculators">Choose a calculator</a>
         <a class="btn on-steel line" href="#report-sheets">See the report sheets</a>
@@ -62,6 +63,12 @@
           <h3>Column</h3>
           <p>Dimensional limits, joint anchorage and steel ratio, with a floor-by-floor rebar schedule.</p>
           <span>NBC 105, IS 456, IS 13920</span>
+        </a>
+        <a class="tool" href="#beam" data-route="beam">
+          <img src="assets/images/photos/beam.jpg" alt="Concrete beams carrying the floors of a building under construction" width="900" height="600" loading="lazy">
+          <h3>Beam</h3>
+          <p>Preliminary beam size checked against the dimensional limits, with effective span and hoop spacing.</p>
+          <span>NBC 105:2020</span>
         </a>
         <a class="tool" href="#slab" data-route="slab">
           <img src="assets/images/photos/slab.jpg" alt="Reinforcing bars laid in both directions before the concrete is poured" width="900" height="600" loading="lazy">
@@ -104,7 +111,7 @@
         <p class="band-sub">The sheet fills itself in from your inputs, ready to go into a structural design report.</p>
         <ul class="points">
           <li><b>Save it as a PDF</b>Or download an image, or copy the text straight into your document.</li>
-          <li><b>Trace every number</b>The seismic, column, slab, foundation and wind summaries list the formula and code clause behind each value.</li>
+          <li><b>Trace every number</b>The seismic, column, beam, slab, foundation and wind summaries list the formula and code clause behind each value.</li>
           <li><b>Keep schedules together</b>Build column, slab panel and footing schedules for the whole building.</li>
         </ul>
       </div>
@@ -118,6 +125,7 @@
       <p class="band-sub">Check results against the printed code before using them in a design.</p>
       <table class="codes"><tbody>
         <tr><th scope="row">NBC 105:2025</th><td>Seismic design of buildings in Nepal: base shear, drift, column limits and joint anchorage</td><td><a href="#seismic" data-route="seismic">Seismic</a><a href="#column" data-route="column">Column</a></td></tr>
+        <tr><th scope="row">NBC 105:2020</th><td>Beam dimensional limits and hoop spacing</td><td><a href="#beam" data-route="beam">Beam</a></td></tr>
         <tr><th scope="row">IS 456:2000</th><td>Plain and reinforced concrete: flexure, shear, development length and detailing</td><td><a href="#column" data-route="column">Column</a><a href="#slab" data-route="slab">Slab</a><a href="#foundation" data-route="foundation">Foundation</a></td></tr>
         <tr><th scope="row">IS 13920:2016</th><td>Ductile detailing of concrete columns</td><td><a href="#column" data-route="column">Column</a></td></tr>
         <tr><th scope="row">IS 875 (Part 2)</th><td>Imposed loads on residential floors</td><td><a href="#slab" data-route="slab">Slab</a></td></tr>
@@ -733,6 +741,216 @@
               <table>
                 <thead><tr><th>Parameter</th><th>Formula / Basis</th><th style="text-align:right">Value</th><th>Reference</th></tr></thead>
                 <tbody id="colSheet"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="page-beam" class="page-view" hidden>
+  <section class="tool-head" id="beam-top">
+    <div class="container tool-head-in">
+      <div>
+        <h1>Preliminary design of beams</h1>
+        <p class="code">NBC 105:2020, Clause 4.1.1 and Figure 4-3</p>
+        <p>Check a trial beam size against the dimensional limits, and get the effective span and the hoop spacing limits.</p>
+      </div>
+      <img src="assets/images/photos/beam.jpg" alt="Concrete beams carrying the floors of a building under construction" width="900" height="600" loading="lazy">
+      <nav class="toc" aria-label="On this page">
+        <a href="#beam-calculator">Inputs and results</a>
+        <a href="#beam-checks">Code checks</a>
+        <a href="#beam-hoops">Hoop spacing</a>
+        <a href="#beam-report-summary">Report summary</a>
+        <a href="#beam-full-summary">Full summary</a>
+      </nav>
+    </div>
+  </section>
+
+  <section class="section" id="beam-calculator">
+    <div class="container">
+      <div class="grid">
+        <aside>
+          <section class="panel" aria-labelledby="h-beam-size">
+            <h2 id="h-beam-size">Beam size and span</h2>
+            <div class="field">
+              <label for="beamProjectTitle">Project / beam label (for report)</label>
+              <input type="text" id="beamProjectTitle" placeholder="e.g. Proposed 4-Storey Residential Building">
+            </div>
+            <div class="field">
+              <label for="beamUnit">Dimension unit</label>
+              <select id="beamUnit" autocomplete="off">
+                <option value="in" selected>Feet and inches</option>
+                <option value="mm">Millimeters (mm)</option>
+              </select>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="beamWidth" id="beamWidthLbl">Beam width b (in)</label>
+                <input type="number" id="beamWidth" step="any" min="0" value="9">
+              </div>
+              <div class="field">
+                <label for="beamDepth" id="beamDepthLbl">Beam depth D (in)</label>
+                <input type="number" id="beamDepth" step="any" min="0" value="14">
+              </div>
+            </div>
+            <div class="row2" id="beamSpanInRow">
+              <div class="field">
+                <label for="beamSpanFt">Clear span (ft)</label>
+                <input type="number" id="beamSpanFt" step="any" min="0" value="11">
+              </div>
+              <div class="field">
+                <label for="beamSpanIn">and inches (in)</label>
+                <input type="number" id="beamSpanIn" step="any" min="0" value="9">
+              </div>
+            </div>
+            <div class="field" id="beamSpanMmField" hidden>
+              <label for="beamSpanMm">Clear span (mm)</label>
+              <input type="number" id="beamSpanMm" step="any" min="0" value="3581.4">
+            </div>
+            <div class="field">
+              <label for="beamSupport" id="beamSupportLbl">Width of supporting member (in)</label>
+              <input type="number" id="beamSupport" step="any" min="0" value="14">
+              <p class="hint">Column width measured across the beam. Leave blank to skip this check.</p>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="h-beam-bars">
+            <h2 id="h-beam-bars">Cover and bars</h2>
+            <div class="field">
+              <label for="beamCover">Clear cover to hoop (mm)</label>
+              <input type="number" id="beamCover" step="any" min="0" value="25">
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="beamBar">Main bar d<sub>b</sub> (mm)</label>
+                <input type="number" id="beamBar" step="any" min="0" value="16">
+              </div>
+              <div class="field">
+                <label for="beamHoop">Hoop dia. (mm)</label>
+                <input type="number" id="beamHoop" step="any" min="0" value="8">
+              </div>
+            </div>
+          </section>
+        </aside>
+
+        <main class="results" aria-live="polite">
+          <div class="resbox">
+            <div>
+              <div class="k">Beam size</div>
+              <div class="v u" id="beamSizeShow">–</div>
+              <div class="f" id="beamSizeSub">–</div>
+            </div>
+            <div>
+              <div class="k">Dimensional limits</div>
+              <div class="v s" id="beamStatus">–</div>
+              <div class="f" id="beamStatusSub">–</div>
+            </div>
+          </div>
+          <p class="warn" id="beamWarn"></p>
+
+          <section class="panel drift-panel" id="beam-checks" aria-labelledby="h-beam-checks">
+            <div class="panel-head-row">
+              <h2 id="h-beam-checks">Code checks</h2>
+              <span class="ref-tag">NBC 105:2020 Clause 4.1.1</span>
+            </div>
+            <div class="drift-grid">
+              <div class="metric-cell">
+                <div class="mc-label">Width-to-depth ratio (b / D)</div>
+                <div class="mc-val" id="beamChkRatio">–</div>
+                <div class="mc-sub" id="beamChkRatioSub"></div>
+              </div>
+              <div class="metric-cell">
+                <div class="mc-label">Minimum width</div>
+                <div class="mc-val" id="beamChkWidth">–</div>
+                <div class="mc-sub" id="beamChkWidthSub"></div>
+              </div>
+              <div class="metric-cell">
+                <div class="mc-label">Depth within 1/4 of clear span</div>
+                <div class="mc-val" id="beamChkDepth">–</div>
+                <div class="mc-sub" id="beamChkDepthSub"></div>
+              </div>
+              <div class="metric-cell">
+                <div class="mc-label">Width within supporting member</div>
+                <div class="mc-val" id="beamChkSupport">–</div>
+                <div class="mc-sub" id="beamChkSupportSub"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel drift-panel" id="beam-hoops" aria-labelledby="h-beam-hoops">
+            <div class="panel-head-row">
+              <h2 id="h-beam-hoops">Span and hoop spacing</h2>
+              <span class="ref-tag">NBC 105:2020 Figure 4-3</span>
+            </div>
+            <div class="drift-grid">
+              <div class="metric-cell">
+                <div class="mc-label">Effective span</div>
+                <div class="mc-val" id="beamEffSpan">–</div>
+                <div class="mc-sub">Clear span + b/2 + b/2</div>
+              </div>
+              <div class="metric-cell">
+                <div class="mc-label">Effective depth d</div>
+                <div class="mc-val" id="beamEffDepth">–</div>
+                <div class="mc-sub">D − cover − hoop − half the main bar</div>
+              </div>
+              <div class="metric-cell">
+                <div class="mc-label">Hoop spacing in end zones</div>
+                <div class="mc-val" id="beamEndSpacing">–</div>
+                <div class="mc-sub" id="beamEndSpacingSub"></div>
+              </div>
+              <div class="metric-cell">
+                <div class="mc-label">Hoop spacing elsewhere</div>
+                <div class="mc-val" id="beamMidSpacing">–</div>
+                <div class="mc-sub">Half the effective depth, d/2</div>
+              </div>
+              <div class="metric-cell">
+                <div class="mc-label">End zone length from column face</div>
+                <div class="mc-val" id="beamEndZone">–</div>
+                <div class="mc-sub">2d at each end of the beam</div>
+              </div>
+              <div class="metric-cell">
+                <div class="mc-label">First hoop and through bars</div>
+                <div class="mc-val">≤ 50 mm</div>
+                <div class="mc-sub">From the column face, with at least 2 bars top and bottom for the full length</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel report-panel" id="beam-report-summary" aria-labelledby="h-beam-report">
+            <div class="panel-head-row">
+              <div>
+                <h2 id="h-beam-report">Report Summary</h2>
+              </div>
+              <div class="actions report-actions">
+                <button class="btn" type="button" data-pdf="beamReportCard">Save PDF</button>
+                <button class="btn ghost" id="beamSaveReportImg" type="button">Save Report Image (PNG)</button>
+                <button class="btn ghost" id="beamCopyReportImg" type="button">Copy Image</button>
+                <button class="btn ghost" id="beamCopyText" type="button">Copy Text</button>
+              </div>
+            </div>
+            <span class="toast" id="beamToast" role="status"></span><span class="pdf-status" role="status"></span>
+
+            <article class="report-sheet" id="beamReportCard">
+              <div class="doc-frame">
+                <div class="doc-header">
+                  <div class="doc-title">Preliminary Design of Beam</div>
+                  <div class="doc-subtitle">NBC 105:2020</div>
+                  <div class="doc-project" id="beamRepProject" hidden></div>
+                </div>
+                <div class="doc-rows" id="beamRepRows"></div>
+              </div>
+            </article>
+          </section>
+
+          <section class="panel" id="beam-full-summary">
+            <h2>Full summary</h2>
+            <div class="tablewrap">
+              <table>
+                <thead><tr><th>Parameter</th><th>Formula / Basis</th><th style="text-align:right">Value</th><th>Reference</th></tr></thead>
+                <tbody id="beamSheet"></tbody>
               </table>
             </div>
           </section>
@@ -2341,6 +2559,7 @@
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
 <script src="js/column.js"></script>
+<script src="js/beam.js"></script>
 <script src="js/slab.js"></script>
 <script src="js/footing.js"></script>
 <script src="js/wind.js"></script>

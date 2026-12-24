@@ -1,6 +1,6 @@
 # Structural Tools
 
-A static website (HTML, CSS, JavaScript, no build step) with calculators for seismic base shear, columns, slabs, footings, foundations and wind load. The seismic calculator calculates the horizontal base shear coefficient by the Equivalent Static Method. It is based on the "Base Shear Coefficient calculation" Excel sheet and NBC 105:2025 (Seismic Design of Buildings in Nepal).
+A static website (HTML, CSS, JavaScript, no build step) with calculators for seismic base shear, columns, beams, slabs, footings, foundations and wind load. The seismic calculator calculates the horizontal base shear coefficient by the Equivalent Static Method. It is based on the "Base Shear Coefficient calculation" Excel sheet and NBC 105:2025 (Seismic Design of Buildings in Nepal).
 
 ## Outputs
 Z, I, T, Ch(T), C(T), Cs(T), Cd(T1) for ULS and SLS, height exponent k, allowable drift and displacement, base shear V (if W is given) and a design spectrum plot.
@@ -22,8 +22,8 @@ Without the server, open `index.html` in a browser. Everything works except stor
 - `css/style.css`: styles (light and dark theme)
 - `js/data.js`: Annex C zone factors for all 753 local units
 - `js/app.js`: seismic calculation, page navigation
-- `js/column.js`, `js/slab.js`, `js/footing.js`, `js/foundation.js`, `js/wind.js`: the other calculators
-- `js/buildings.js`: saves the inputs of all six calculators as one named building, and loads them again. Buildings are stored in the browser (`localStorage`), and can be downloaded and added back as files
+- `js/column.js`, `js/beam.js`, `js/slab.js`, `js/footing.js`, `js/foundation.js`, `js/wind.js`: the other calculators
+- `js/buildings.js`: saves the inputs of all seven calculators as one named building, and loads them again. Buildings are stored in the browser (`localStorage`), and can be downloaded and added back as files
 - `js/pdf.js`: saves any report sheet as an A4 PDF, using jsPDF (MIT) and Arimo (SIL Open Font License) from `assets/pdf/`
 - `server.js`: local web server and storage
 - `assets/`: fonts (IBM Plex Sans, SIL Open Font License) and images

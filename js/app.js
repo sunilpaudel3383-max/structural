@@ -79,10 +79,11 @@ const dName=d=>d.replace("_E"," East").replace("_W"," West");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 function setActivePage(route, targetHash){
-  const activeRoute = (route === "column" || route === "slab" || route === "footing" || route === "wind" || route === "foundation" || route === "seismic") ? route : "home";
+  const activeRoute = (route === "column" || route === "beam" || route === "slab" || route === "footing" || route === "wind" || route === "foundation" || route === "seismic") ? route : "home";
   const homePage = $("page-home");
   const seismicPage = $("page-seismic");
   const columnPage = $("page-column");
+  const beamPage = $("page-beam");
   const slabPage = $("page-slab");
   const footingPage = $("page-footing");
   const windPage = $("page-wind");
@@ -90,6 +91,7 @@ function setActivePage(route, targetHash){
   if(homePage) homePage.hidden = activeRoute !== "home";
   if(seismicPage) seismicPage.hidden = activeRoute !== "seismic";
   if(columnPage) columnPage.hidden = activeRoute !== "column";
+  if(beamPage) beamPage.hidden = activeRoute !== "beam";
   if(slabPage) slabPage.hidden = activeRoute !== "slab";
   if(footingPage) footingPage.hidden = activeRoute !== "footing";
   if(windPage) windPage.hidden = activeRoute !== "wind";
@@ -97,6 +99,7 @@ function setActivePage(route, targetHash){
 
   const seismicBtn = $("seismicMenuBtn");
   const columnBtn = $("columnMenuBtn");
+  const beamBtn = $("beamMenuBtn");
   const slabBtn = $("slabMenuBtn");
   const footingBtn = $("footingMenuBtn");
   const windBtn = $("windMenuBtn");
@@ -104,6 +107,7 @@ function setActivePage(route, targetHash){
   const homeBtn = $("navHome");
   if(seismicBtn) seismicBtn.classList.toggle("active", activeRoute === "seismic");
   if(columnBtn) columnBtn.classList.toggle("active", activeRoute === "column");
+  if(beamBtn) beamBtn.classList.toggle("active", activeRoute === "beam");
   if(slabBtn) slabBtn.classList.toggle("active", activeRoute === "slab");
   if(footingBtn) footingBtn.classList.toggle("active", activeRoute === "footing");
   if(windBtn) windBtn.classList.toggle("active", activeRoute === "wind");
@@ -131,7 +135,7 @@ function setupMenu(){
       const href = link.getAttribute("href") || "";
       if(route){
         setActivePage(route, href);
-        if(href === "#home" || href === "#seismic" || href === "#column" || href === "#slab" || href === "#footing" || href === "#wind" || href === "#foundation"){
+        if(href === "#home" || href === "#seismic" || href === "#column" || href === "#beam" || href === "#slab" || href === "#footing" || href === "#wind" || href === "#foundation"){
           e.preventDefault();
           history.replaceState(null, "", href);
           window.scrollTo({top:0, behavior:"instant"});
@@ -147,7 +151,7 @@ function setupMenu(){
     const owner = target && target.closest(".page-view");
     const route = owner ? owner.id.replace("page-", "") : (h === "#column" || h.startsWith("#col-"))
       ? "column"
-      : ((h === "#slab" || h.startsWith("#slab-"))
+      : h === "#beam" ? "beam" : ((h === "#slab" || h.startsWith("#slab-"))
         ? "slab"
         : ((h === "#footing" || h.startsWith("#foot-"))
           ? "footing"
