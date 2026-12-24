@@ -13,6 +13,7 @@
   const names = {
     reportCard: "NBC105_Seismic_Report",
     colReportCard: "Column_Design_Report",
+    beamReportCard: "Beam_Design_Report",
     slabReportCard: "Slab_Design_Report",
     footReportCard: "Footing_Size_Report",
     fdnReportCard: "Foundation_Design_Report",

@@ -78,6 +78,17 @@ img{max-width:100%}
 .tool p{margin:0 0 16px;color:var(--muted);font-size:15.5px;line-height:1.5}
 .tool span{margin-top:auto;font:500 14px/1.4 var(--body);color:var(--accent)}
 .tool:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+/* A last calculator alone on its row fills it, with the photo beside the text */
+@media(min-width:961px){.tools{--cols:3}}
+@media(min-width:601px) and (max-width:960px){.tools{--cols:2}}
+@media(min-width:601px){
+  .tool:last-child:nth-child(6n+1){grid-column:1/-1;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:1fr auto auto auto 1fr;padding:0}
+  .tool:last-child:nth-child(6n+1) > *{grid-column:2/-1;margin-inline:28px}
+  .tool:last-child:nth-child(6n+1) > img{grid-area:1/1/-1/2;width:100%;margin:0}
+  .tool:last-child:nth-child(6n+1) > h3{grid-row:2}
+  .tool:last-child:nth-child(6n+1) > p{grid-row:3}
+  .tool:last-child:nth-child(6n+1) > span{grid-row:4}
+}
 @media(max-width:960px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){
   .tools{grid-template-columns:minmax(0,1fr)}
