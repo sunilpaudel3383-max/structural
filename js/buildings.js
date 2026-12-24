@@ -1,4 +1,6 @@
-/* Saves the inputs of all seven calculators as one named building, and loads them again. */
+/* Projects: a project is named first, then every check is done inside it.
+   A project holds the inputs of all seven calculators. Earlier versions called it a building,
+   and the storage keys and file format keep that name so that saved work still opens. */
 (function(){
   const $ = id => document.getElementById(id);
   const STORE_KEY = "structural_tools_buildings_v1";
@@ -19,6 +21,15 @@
   let clean = {};        // inputs as last saved, loaded or started
   let examples = {};     // inputs every calculator opens with
   let route = "home";
+  let wanted = null;     // page to go to once a project is open
+
+  const BLOCKED = "Not saved. This browser is blocking storage or its storage is full.";
+
+  // Report label of each calculator, which holds the project's name
+  const LABELS = {
+    seismic: "projectTitle", column: "colProjectTitle", beam: "beamProjectTitle", slab: "slabProjectTitle",
+    footing: "footProjectTitle", foundation: "fdnProjectTitle", wind: "windProjectTitle"
+  };
 
   /* ---------- Calculators ---------- */
   const collect = () => Object.fromEntries(CHECKS.map(([key, , calc]) => [key, calc.getState()]));
@@ -34,6 +45,24 @@
 
   const nameNow = () => $("bldName").value.trim();
   const isDirty = () => !same(collect(), clean) || (current !== null && nameNow() !== current.name);
+
+  function relabel(from, to){
+    Object.values(LABELS).forEach(id => {
+      if($(id).value !== from) return;
+      $(id).value = to;
+      $(id).dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  }
+
+  // Checks whose inputs differ from the examples, apart from the report label
+  function filledIn(data){
+    const bare = (key, st) => {
+      const copy = JSON.parse(JSON.stringify(st));
+      (copy.fields || copy)[LABELS[key]] = "";
+      return copy;
+    };
+    return CHECKS.map(([key]) => key).filter(key => !same(bare(key, data[key]), bare(key, examples[key])));
+  }
 
   /* ---------- Storage ---------- */
   // Throws if the stored list can't be read, so that a save never replaces it
@@ -64,7 +93,7 @@
 
   const newId = () => `b${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
-  /* ---------- Bar ---------- */
+  /* ---------- Bar, front page and project page ---------- */
   function when(iso){
     const d = new Date(iso);
     return Number.isNaN(d.getTime()) ? "" : d.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
@@ -75,15 +104,33 @@
     $("bldStatus").classList.toggle("fail", fail);
   }
 
+  const savedText = () => current.savedAt ? `Saved ${when(current.savedAt)}` : BLOCKED;
+
   function refresh(){
     const count = listOrEmpty().length;
-    $("bldBar").hidden = route === "home" && count === 0;
-    $("bldList").textContent = count ? `Saved buildings (${count})` : "Saved buildings";
-    $("bldSave").textContent = current ? "Save changes" : "Save building";
-    $("bldCopy").hidden = !current;
-    $("bldNew").hidden = !current;
-    if(current) setStatus(isDirty() ? "Unsaved changes" : `Saved ${when(current.savedAt)}`);
-    else setStatus("");
+    $("bldBar").hidden = route === "home" || !current;
+    $("bldList").textContent = count ? `Projects (${count})` : "Projects";
+    $("startList").hidden = !count;
+    $("startList").textContent = `Saved projects (${count})`;
+    $("startContinue").hidden = !current;
+    if(!current) return;
+    $("startContinue").textContent = `Continue ${current.name}`;
+    const dirty = isDirty();
+    setStatus(dirty ? "Unsaved changes" : savedText(), !dirty && !current.savedAt);
+    if(route === "project") renderProject();
+  }
+
+  function renderProject(){
+    const done = filledIn(collect());
+    $("projTitle").textContent = current.name;
+    $("projSummary").textContent = `${done.length} of ${CHECKS.length} checks filled in. The others still hold example values.`;
+    if(done.length === CHECKS.length) $("projSummary").textContent = "All checks are filled in.";
+    CHECKS.forEach(([key]) => {
+      const mark = $("projChecks").querySelector(`[data-route="${key}"] span`);
+      const isDone = done.includes(key);
+      mark.textContent = isDone ? "Filled in" : "Example values";
+      mark.classList.toggle("done", isDone);
+    });
   }
 
   /* ---------- Questions ---------- */
@@ -105,9 +152,8 @@
 
   // True when it is fine to replace what is on screen
   async function mayLeave(){
-    if(!isDirty()) return true;
-    const what = current ? `"${current.name}" has unsaved changes.` : "The inputs on screen are not saved as a building.";
-    const answer = await ask(`${what} Save them first?`, [["save", "Save"], ["drop", "Don't save"], ["", "Cancel"]]);
+    if(!current || !isDirty()) return true;
+    const answer = await ask(`"${current.name}" has unsaved changes. Save them first?`, [["save", "Save"], ["drop", "Don't save"], ["", "Cancel"]]);
     if(answer === "save") return save();
     return answer === "drop";
   }
@@ -118,26 +164,22 @@
     if(!name){
       if($("bldDialog").open) $("bldDialog").close();
       $("bldName").focus();
-      setStatus("Enter a building name first.", true);
+      setStatus("Enter a project name first.", true);
       return false;
     }
     if(asCopy && name === current.name) name = `${name} (copy)`;
     try{
       const list = readAll();
-      const id = current && !asCopy ? current.id : newId();
+      const id = asCopy ? newId() : current.id;
       const at = list.findIndex(b => b.id === id);
       if(at >= 0 && list[at].savedAt !== current.savedAt){
         const answer = await ask(`"${list[at].name}" was changed in another tab. Replace that version with this one?`,
           [["replace", "Replace"], ["", "Cancel"]]);
         if(answer !== "replace") return false;
       }
+      if(name !== current.name) relabel(current.name, name);
       const data = collect();
-      const record = {
-        id, name, savedAt: new Date().toISOString(),
-        page: route === "home" ? (current?.page || "seismic") : route,
-        checked: CHECKS.filter(([key]) => !same(data[key], examples[key])).map(([key]) => key),
-        data
-      };
+      const record = { id, name, savedAt: new Date().toISOString(), checked: filledIn(data), data };
       writeAll([record, ...readAll().filter(b => b.id !== id)]);
       current = record;
       clean = data;
@@ -146,7 +188,7 @@
       refresh();
       return true;
     }catch{
-      setStatus("Not saved. This browser is blocking storage or its storage is full.", true);
+      setStatus(BLOCKED, true);
       return false;
     }
   }
@@ -165,22 +207,40 @@
     const record = listOrEmpty().find(b => b.id === id);
     if(!record) return renderList();
     show(record);
-    $("bldDialog").close();
-    if(route === "home"){
-      const page = CHECKS.some(([key]) => key === record.page) ? record.page : "seismic";
-      document.querySelector(`#topNav a[data-route="${page}"]`).click();
-    }
+    enter();
   }
 
-  async function startNew(){
+  // Goes on to the page that was asked for before a project was open
+  function enter(){
+    const page = wanted || "project";
+    if($("bldDialog").open) $("bldDialog").close();
+    openPage(page);
+  }
+
+  async function start(input){
+    const name = input.value.trim();
+    if(!name){
+      input.focus();
+      return;
+    }
+    const twin = listOrEmpty().find(b => b.name.toLowerCase() === name.toLowerCase());
+    if(twin){
+      const answer = await ask(`You already have a project named "${twin.name}".`,
+        [["open", "Open it"], ["new", "Start another"], ["", "Cancel"]]);
+      if(answer === "open"){
+        input.value = "";
+        return open(twin.id);
+      }
+      if(answer !== "new") return;
+    }
     if(!await mayLeave()) return;
+    input.value = "";
     apply(null);
-    current = null;
-    clean = collect();
-    $("bldName").value = "";
-    remember(null);
-    refresh();
-    $("bldName").focus();
+    relabel("", name);
+    // Without storage the checks still work, and the bar says that the project is not saved
+    show({ id: newId(), name, savedAt: "", checked: [], data: collect() });
+    await save();
+    enter();
   }
 
   async function remove(id){
@@ -191,12 +251,12 @@
     try{
       writeAll(readAll().filter(b => b.id !== id));
     }catch{
-      return setMsg("Could not delete the building.", true);
+      return setMsg("Could not delete the project.", true);
     }
     if(current && current.id === id){
-      // The inputs stay on screen, as a building that is not saved
       current = null;
       remember(null);
+      openPage("home");
     }
     refresh();
     renderList();
@@ -210,7 +270,7 @@
     const blob = new Blob([JSON.stringify({ kind: FILE_KIND, version: 1, ...rest }, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `${record.name.replace(/[^\p{L}\p{N}._ -]+/gu, "_").trim() || "building"}.json`;
+    a.download = `${record.name.replace(/[^\p{L}\p{N}._ -]+/gu, "_").trim() || "project"}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
@@ -224,20 +284,19 @@
     }
     const isObject = v => v !== null && typeof v === "object" && !Array.isArray(v);
     if(!isObject(b) || b.kind !== FILE_KIND || !isObject(b.data)){
-      return setMsg(`"${file.name}" is not a building file from this site.`, true);
+      return setMsg(`"${file.name}" is not a project file from this site.`, true);
     }
     const record = {
       id: newId(),
-      name: String(b.name || "Building").slice(0, 100),
+      name: String(b.name || "Project").slice(0, 100),
       savedAt: Number.isNaN(Date.parse(b.savedAt)) ? new Date().toISOString() : b.savedAt,
-      page: String(b.page || "seismic"),
       checked: Array.isArray(b.checked) ? b.checked : [],
       data: b.data
     };
     try{
       writeAll([record, ...readAll()]);
     }catch{
-      return setMsg("Not added. This browser is blocking storage or its storage is full.", true);
+      return setMsg(BLOCKED, true);
     }
     refresh();
     renderList();
@@ -263,10 +322,10 @@
     try{
       list = readAll();
     }catch{
-      setMsg("The saved buildings can't be read in this browser.", true);
+      setMsg("The saved projects can't be read in this browser.", true);
     }
     if(!list.length){
-      $("bldRows").replaceChildren(el("p", "hint", "No saved buildings yet. Enter a name in the Building box, then select Save building."));
+      $("bldRows").replaceChildren(el("p", "hint", "No saved projects yet."));
       return;
     }
     $("bldRows").replaceChildren(...list.map(b => {
@@ -291,11 +350,29 @@
     }));
   }
 
+  function showList(){
+    renderList();
+    $("bldDialog").showModal();
+  }
+
+  // Asked by setActivePage before it leaves the front page
+  function ready(page){
+    if(current) return true;
+    if(!$("bldDialog").open) showList();
+    wanted = page;
+    setMsg("Name a project or open a saved one. Every check is done inside a project.");
+    $("bldNewName").focus();
+    return false;
+  }
+
   /* ---------- Start ---------- */
   $("bldSave").addEventListener("click", () => save());
   $("bldCopy").addEventListener("click", () => save(true));
-  $("bldNew").addEventListener("click", startNew);
-  $("bldList").addEventListener("click", () => { renderList(); $("bldDialog").showModal(); });
+  $("bldList").addEventListener("click", showList);
+  $("startList").addEventListener("click", showList);
+  $("startForm").addEventListener("submit", e => { e.preventDefault(); start($("startName")); });
+  $("bldNewForm").addEventListener("submit", e => { e.preventDefault(); start($("bldNewName")); });
+  $("bldDialog").addEventListener("close", () => { wanted = null; });
   $("bldClose").addEventListener("click", () => $("bldDialog").close());
   $("bldImport").addEventListener("click", () => $("bldFile").click());
   $("bldFile").addEventListener("change", async e => {
@@ -327,9 +404,24 @@
   });
   clean = collect();
 
+  // The project page shows the same calculators as the front page
+  $("projChecks").replaceChildren(...[...document.querySelectorAll("#calculators .tool")].map(tile => {
+    const copy = tile.cloneNode(true);
+    copy.addEventListener("click", e => { e.preventDefault(); openPage(copy.dataset.route); });
+    return copy;
+  }));
+
   let last = null;
   try{ last = localStorage.getItem(CURRENT_KEY); }catch{ /* storage blocked */ }
   const record = last && listOrEmpty().find(b => b.id === last);
   if(record) show(record);
   else refresh();
+
+  window.Projects = { ready };
+  // A link straight to a calculator, before any project is open
+  if(!current && route !== "home"){
+    const page = route;
+    setActivePage("home");
+    ready(page);
+  }
 })();
