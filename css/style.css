@@ -283,7 +283,24 @@ aside .row2{display:block}
 .wind-fig-card{background:#ffffff;color:#0f172a;border:1px solid var(--line-strong);border-radius:4px;padding:10px 12px;overflow-x:auto}
 .wind-fig-cap{font:700 13px/1.3 var(--body);color:#0f172a;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .wind-fig-sub{font:500 11.5px var(--body);color:#475569}
-.wind-fig-card svg{display:block;width:100%;height:auto;min-width:340px}
+.wind-fig-card svg{display:block;width:100%;height:auto;min-width:0}
+.wind-fig-grid.one{grid-template-columns:1fr}
+.wind-fig-grid.one svg{max-width:640px;margin-inline:auto}
+.wind-plan{margin-top:14px}
+.wind-plan svg{max-width:720px;margin-inline:auto}
+.wind-plan .wind-fig-sub{margin:6px 0 0}
+.wind-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 12px}
+.wind-tabs button{font:500 14px/1.3 var(--body);color:var(--fg);background:var(--surface);border:1px solid var(--field-line);border-radius:4px;padding:9px 14px;cursor:pointer}
+.wind-tabs button:hover{border-color:var(--accent);color:var(--accent)}
+.wind-tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.wind-fig-title,.wind-sub{font:600 15.5px/1.3 var(--body);margin:0 0 10px}
+.wind-sub{margin:22px 0 6px}
+.wind-cp td{line-height:1.65}
+.wind-notes{margin-top:12px}
+.wind-notes:empty{display:none}
+.cpe{color:var(--accent);font-weight:600}
+.cpi{color:var(--oxide);font-weight:600}
+.dim{color:var(--muted);font-size:13px}
 
 /* Foundation IS 456 Diagram Card, Input vs Locked Colors & Standard Schedule */
 .fdn-subhead{font:600 15.5px/1.3 var(--body);color:var(--fg);margin:18px 0 12px;padding-top:16px;border-top:1px solid var(--line)}

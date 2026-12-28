@@ -22,6 +22,7 @@ Without the server, open `index.html` in a browser. Everything works except stor
 - `css/style.css`: styles (light and dark theme)
 - `js/data.js`: Annex C zone factors for all 753 local units
 - `js/app.js`: seismic calculation, page navigation
+- `js/wind-code.js`: IS 875 (Part 3) coefficient tables and wind calculation, checked against the IITK-GSDMA handbook examples by `npm test`
 - `js/column.js`, `js/beam.js`, `js/slab.js`, `js/footing.js`, `js/foundation.js`, `js/wind.js`: the other calculators
 - `js/buildings.js`: projects. A project is named first, then every check is done inside it. Saving keeps the inputs of all seven calculators together, and opening loads them again. Projects are stored in the browser (`localStorage`), and can be downloaded and added back as files
 - `js/forms.js`: names the failing checks under the main result, and keeps the result on screen on phones
