@@ -1583,8 +1583,8 @@
         <a href="#wind-calculator">Inputs and results</a>
         <a href="#wind-checks">Factors</a>
         <a href="#wind-levels">Storey forces</a>
+        <a href="#wind-diagrams">Pressure figures</a>
         <a href="#wind-pressures">Wall and roof pressures</a>
-        <a href="#wind-diagrams">Load case figures</a>
         <a href="#wind-report-summary">Report summary</a>
         <a href="#wind-reference-tables">Code tables</a>
       </nav>
@@ -1644,8 +1644,23 @@
           </section>
 
           <section class="panel" aria-labelledby="h-wind-geom">
-            <h2 id="h-wind-geom">Building shape and pressure factors</h2>
-            <div class="row2">
+            <h2 id="h-wind-geom">Building and roof</h2>
+              <div class="field">
+                <label for="windRoofType"><span>Roof type</span><small>Cl. 7.3.3</small></label>
+                <select id="windRoofType">
+                  <option value="flat" selected>Flat</option>
+                  <option value="gable">Pitched (gable)</option>
+                  <option value="hip">Hipped</option>
+                  <option value="mono">Monoslope (lean-to)</option>
+                  <option value="curved">Curved (arched) on walls</option>
+                  <option value="curvedGround">Curved from ground level</option>
+                  <option value="multi">Multi-span pitched</option>
+                  <option value="saw">Saw-tooth</option>
+                  <option value="canopyMono">Open canopy, single slope</option>
+                  <option value="canopyDuo">Open canopy, double slope</option>
+                  <option value="canopyTrough">Open canopy, troughed (V)</option>
+                </select>
+              </div>
               <div class="field line">
                 <label for="windL"><span>Length L along X</span></label>
                 <div class="ctl"><input type="number" id="windL" step="0.5" min="1" value="20"><span class="unit">m</span></div>
@@ -1654,113 +1669,180 @@
                 <label for="windW"><span>Width W along Y</span></label>
                 <div class="ctl"><input type="number" id="windW" step="0.5" min="1" value="15"><span class="unit">m</span></div>
               </div>
-            </div>
-            <div class="row2">
               <div class="field line">
-                <label for="windH"><span>Eave / Roof height H</span></label>
+                <label for="windH"><span id="windHLbl">Roof height h</span></label>
                 <div class="ctl"><input type="number" id="windH" step="0.5" min="1" value="15"><span class="unit">m</span></div>
               </div>
               <div class="field line">
                 <label for="windStoryH"><span>Typical storey height</span></label>
                 <div class="ctl"><input type="number" id="windStoryH" step="0.1" min="1.5" value="3.0"><span class="unit">m</span></div>
               </div>
-            </div>
-            <div class="row2">
-              <div class="field line">
-                <label for="windRoofSlope"><span>Roof pitch angle &alpha;</span></label>
-                <div class="ctl"><input type="number" id="windRoofSlope" step="1" min="0" max="60" value="0"><span class="unit">°</span></div>
-              </div>
               <div class="field">
-                <label for="windPermeability"><span>Wall openings C<sub>pi</sub></span><small>Cl. 7.3.2.2</small></label>
-                <select id="windPermeability">
-                  <option value="0.2" selected>Low (&lt; 5%): ±0.2</option>
-                  <option value="0.5">Medium (5–20%): ±0.5</option>
-                  <option value="0.7">High (&gt; 20%): ±0.7</option>
+                <label for="windRidge"><span id="windRidgeLbl">Ridge runs along</span></label>
+                <select id="windRidge">
+                  <option value="L" selected>Length L (X)</option>
+                  <option value="W">Width W (Y)</option>
                 </select>
               </div>
-            </div>
-            <div class="row2">
+              <div class="field line">
+                <label for="windRoofSlope"><span>Roof angle &alpha;</span> <small id="windSlopeRange"></small></label>
+                <div class="ctl"><input type="number" id="windRoofSlope" step="1" min="0" value="0"><span class="unit">°</span></div>
+              </div>
+              <div class="field line">
+                <label for="windRise"><span>Rise of the curve</span></label>
+                <div class="ctl"><input type="number" id="windRise" step="0.1" min="0.1" value="3"><span class="unit">m</span></div>
+              </div>
+              <div class="field line">
+                <label for="windSpans"><span>Number of spans</span></label>
+                <div class="ctl"><input type="number" id="windSpans" step="1" min="2" value="3"></div>
+              </div>
+              <div class="field line">
+                <label for="windSteep"><span>Angle of the steep face</span></label>
+                <div class="ctl"><input type="number" id="windSteep" step="5" min="30" value="60"><span class="unit">°</span></div>
+              </div>
+              <div class="field line">
+                <label for="windOverhang"><span>Roof overhang</span></label>
+                <div class="ctl"><input type="number" id="windOverhang" step="0.1" min="0" value="0"><span class="unit">m</span></div>
+              </div>
+              <div class="field line">
+                <label for="windBlockage"><span>Blockage under roof &phi;</span> <small>0 clear, 1 blocked</small></label>
+                <div class="ctl"><input type="number" id="windBlockage" step="0.1" min="0" value="0"></div>
+              </div>
+              <div class="field line">
+                <label for="windFascia"><span>Fascia depth</span></label>
+                <div class="ctl"><input type="number" id="windFascia" step="0.1" min="0" value="0"><span class="unit">m</span></div>
+              </div>
+          </section>
+
+          <section class="panel" aria-labelledby="h-wind-factors">
+            <h2 id="h-wind-factors">Openings and pressure factors</h2>
+              <div class="field">
+                <label for="windPermeability"><span>Wall openings, internal C<sub>pi</sub></span><small>Cl. 7.3.2</small></label>
+                <select id="windPermeability">
+                  <option value="0.2" selected>Up to 5% of wall area: ±0.2</option>
+                  <option value="0.5">5 to 20%: ±0.5</option>
+                  <option value="0.7">More than 20%: ±0.7</option>
+                  <option value="openL">One L side open (Fig. 3)</option>
+                  <option value="openW">One W side open (Fig. 3)</option>
+                </select>
+              </div>
+              <div class="field line">
+                <label for="windTrib"><span>Area carried by the member</span> <small>For roof and wall K<sub>a</sub></small></label>
+                <div class="ctl"><input type="number" id="windTrib" step="1" min="0.1" value="10"><span class="unit">m²</span></div>
+              </div>
+              <div class="field">
+                <label for="windKaMode"><span>K<sub>a</sub> for storey forces</span><small>Table 4</small></label>
+                <select id="windKaMode">
+                  <option value="auto" selected>From the area of each face</option>
+                  <option value="1.0">1.00 (area up to 10 m²)</option>
+                  <option value="0.9">0.90 (area of 25 m²)</option>
+                  <option value="0.8">0.80 (area of 100 m² or more)</option>
+                </select>
+              </div>
               <div class="field">
                 <label for="windKd"><span>Directionality K<sub>d</sub></span><small>Cl. 7.2.1</small></label>
                 <select id="windKd">
-                  <option value="0.9" selected>0.90 (Rect. building)</option>
-                  <option value="1.0">1.00 (Circular / Cyclone)</option>
+                  <option value="0.9" selected>0.90 (buildings)</option>
+                  <option value="1.0">1.00 (circular, or cyclonic region)</option>
                 </select>
               </div>
               <div class="field">
                 <label for="windKc"><span>Combination K<sub>c</sub></span><small>Cl. 7.3.3.13</small></label>
                 <select id="windKc">
-                  <option value="1.0" selected>1.00 (General / Separate)</option>
-                  <option value="0.9">0.90 (Combined roof + wall)</option>
+                  <option value="1.0" selected>1.00 (roof or walls alone)</option>
+                  <option value="0.9">0.90 (frame carrying roof and walls)</option>
                 </select>
               </div>
-            </div>
-            <div class="field">
-              <label for="windKaMode"><span>Area averaging factor K<sub>a</sub></span><small>Cl. 7.2.2, Table 4</small></label>
-              <select id="windKaMode">
-                <option value="auto" selected>Auto from facade area (Table 4: 0.80–1.00)</option>
-                <option value="1.0">1.00 (Local cladding / member A ≤ 10 m²)</option>
-                <option value="0.9">0.90 (Intermediate panel A = 25 m²)</option>
-                <option value="0.8">0.80 (Main structural frame A ≥ 100 m²)</option>
-              </select>
-            </div>
+              <div class="field">
+                <label for="windMethod"><span>Storey forces from</span><small>Fig. 4 from h/w = 6</small></label>
+                <select id="windMethod">
+                  <option value="table5" selected>Wall pressures (Table 5)</option>
+                  <option value="fig4">Overall force coefficient (Fig. 4)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="windCfDrag"><span>Surface along the wind</span><small>Friction, Cl. 7.4.1</small></label>
+                <select id="windCfDrag">
+                  <option value="0.02" selected>Corrugated: 0.02</option>
+                  <option value="0.01">Smooth: 0.01</option>
+                  <option value="0.04">Ribbed: 0.04</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="windLowRise"><span>20% less on frames below 10 m</span><small>Cl. 6.3 Note</small></label>
+                <select id="windLowRise">
+                  <option value="no" selected>Not used</option>
+                  <option value="yes">Used for frame and stability loads</option>
+                </select>
+              </div>
           </section>
         </aside>
 
         <main class="results" aria-live="polite">
           <div class="resbox">
             <div>
-              <div class="k">Design Wind Speed at Roof · V<sub>z</sub>(H)</div>
+              <div class="k">Design wind speed V<sub>z</sub></div>
               <div class="v u" id="windVzShow">–</div>
               <div class="f" id="windVzSub">Cl. 6.3: Vb · k1 · k2 · k3 · k4</div>
             </div>
             <div>
-              <div class="k">Design Wind Pressure at Roof · p<sub>d</sub>(H)</div>
+              <div class="k">Design wind pressure p<sub>d</sub></div>
               <div class="v s" id="windPdShow">–</div>
               <div class="f" id="windPdSub">Cl. 7.2: Kd · Ka · Kc · pz (≥ 0.70·pz)</div>
             </div>
           </div>
 
           <div class="vbox">
-            <div>Total Base Wind Shear F<sub>X</sub> (on Width W) <b id="windFxShow">–</b></div>
-            <div>Total Base Wind Shear F<sub>Y</sub> (on Length L) <b id="windFyShow">–</b></div>
+            <div>Horizontal force F<sub>X</sub>, on the W face <b id="windFxShow">–</b></div>
+            <div>Horizontal force F<sub>Y</sub>, on the L face <b id="windFyShow">–</b></div>
           </div>
+          <div id="windNotes" class="wind-notes"></div>
 
           <section class="panel drift-panel" id="wind-checks" aria-labelledby="h-wind-checks">
             <div class="panel-head-row">
-              <h2 id="h-wind-checks">IS 875 (Part 3):2015 Modifying Factors &amp; Pressure Coefficients</h2>
-              <span class="ref-tag">Cl. 6.3, 7.2 &amp; Table 5–6</span>
+              <h2 id="h-wind-checks">Factors and pressure coefficients</h2>
+              <span class="ref-tag">Cl. 6.3, 7.2 and 7.3</span>
             </div>
             <div class="drift-grid">
               <div class="metric-cell">
-                <div class="mc-label">Design Factors (k<sub>1</sub> / k<sub>2</sub>(H) / k<sub>3</sub> / k<sub>4</sub>)</div>
+                <div class="mc-label">k<sub>1</sub> / k<sub>2</sub> / k<sub>3</sub> / k<sub>4</sub></div>
                 <div class="mc-val u" id="windKShow">–</div>
                 <div class="mc-sub" id="windKSub">Tables 1 &amp; 2</div>
               </div>
               <div class="metric-cell">
-                <div class="mc-label">Wind Pressure at Roof p<sub>z</sub> = 0.6·V<sub>z</sub>²</div>
+                <div class="mc-label">Wind pressure p<sub>z</sub> = 0.6·V<sub>z</sub>²</div>
                 <div class="mc-val s" id="windPzShow">–</div>
                 <div class="mc-sub" id="windPzSub">Cl. 7.2</div>
               </div>
               <div class="metric-cell">
-                <div class="mc-label">Wall C<sub>pe</sub> — Wind along X (WW / LW)</div>
+                <div class="mc-label">External wall C<sub>pe</sub>, wind along X (windward / leeward)</div>
                 <div class="mc-val" id="windCpeXShow">–</div>
                 <div class="mc-sub" id="windCpeXSub">Table 5</div>
               </div>
               <div class="metric-cell">
-                <div class="mc-label">Wall C<sub>pe</sub> — Wind along Y (WW / LW)</div>
+                <div class="mc-label">External wall C<sub>pe</sub>, wind along Y (windward / leeward)</div>
                 <div class="mc-val" id="windCpeYShow">–</div>
                 <div class="mc-sub" id="windCpeYSub">Table 5</div>
               </div>
               <div class="metric-cell">
-                <div class="mc-label">Roof C<sub>pe</sub> (Windward / Leeward)</div>
+                <div class="mc-label">External roof C<sub>pe</sub> (lowest / highest)</div>
                 <div class="mc-val" id="windRoofCpeShow">–</div>
                 <div class="mc-sub" id="windRoofCpeSub">Table 6</div>
               </div>
               <div class="metric-cell">
-                <div class="mc-label">Critical Net Cladding Pressure (p<sub>net</sub>)</div>
+                <div class="mc-label">Internal C<sub>pi</sub></div>
+                <div class="mc-val" id="windCpiShow">–</div>
+                <div class="mc-sub" id="windCpiSub"></div>
+              </div>
+              <div class="metric-cell">
+                <div class="mc-label">Largest net pressure in / suction out</div>
                 <div class="mc-val" id="windNetPShow">–</div>
                 <div class="mc-sub" id="windNetPSub">(Cpe − Cpi) × pd</div>
+              </div>
+              <div class="metric-cell">
+                <div class="mc-label">Largest uplift on the whole roof</div>
+                <div class="mc-val" id="windUpliftShow">–</div>
+                <div class="mc-sub" id="windUpliftSub"></div>
               </div>
             </div>
           </section>
@@ -1768,8 +1850,8 @@
           <section class="panel drift-panel" id="wind-levels" aria-labelledby="h-wind-levels">
             <div class="panel-head-row">
               <div>
-                <h2 id="h-wind-levels">Height-wise Wind Pressure &amp; Storey Force Calculation</h2>
-                <p class="hint">Storey-by-storey elevation z, terrain factor k<sub>2</sub>, V<sub>z</sub>, p<sub>z</sub>, p<sub>d</sub>, and lateral wind forces F<sub>X</sub> &amp; F<sub>Y</sub>.</p>
+                <h2 id="h-wind-levels">Storey forces</h2>
+                <p class="hint">Wind force at each level, plus what the roof and friction add. Internal pressure cancels out in these totals.</p>
               </div>
             </div>
             <div class="tablewrap">
@@ -1792,70 +1874,44 @@
             </div>
           </section>
 
-          <section class="panel drift-panel" id="wind-pressures" aria-labelledby="h-wind-pressures">
-            <div class="panel-head-row">
-              <div>
-                <h2 id="h-wind-pressures">Wall &amp; Roof Design Wind Pressures (C<sub>pe</sub> − C<sub>pi</sub>)</h2>
-                <p class="hint">Net surface pressure coefficients and governing inward (+) / suction (−) pressures at roof design pressure p<sub>d</sub>.</p>
-              </div>
-            </div>
-            <div class="tablewrap">
-              <table id="windPressureTable">
-                <thead>
-                  <tr>
-                    <th>Building Surface</th>
-                    <th class="num">C<sub>pe</sub> (Max / Min)</th>
-                    <th class="num">C<sub>pi</sub></th>
-                    <th class="num">Net +C<sub>p</sub></th>
-                    <th class="num">Net −C<sub>p</sub></th>
-                    <th class="num">p<sub>max</sub> (+) kN/m²</th>
-                    <th class="num">p<sub>max</sub> (−) kN/m²</th>
-                  </tr>
-                </thead>
-                <tbody id="windPressureBody"></tbody>
-              </table>
+          <section class="panel drift-panel" id="wind-diagrams" aria-labelledby="h-wind-diagrams">
+            <h2 id="h-wind-diagrams">External and internal pressure on the building</h2>
+            <p class="hint"><span class="cpe">C<sub>pe</sub></span> is drawn outside each surface and <span class="cpi">C<sub>pi</sub></span> inside it. An arrow towards a surface is pressure (+), away from it is suction (−).</p>
+            <div class="wind-tabs" id="windFigTabs" role="group" aria-label="Wind direction"></div>
+            <h3 class="wind-fig-title" id="windFigTitle"></h3>
+            <div class="wind-fig-grid" id="windFigs"></div>
+            <div class="wind-fig-card wind-plan">
+              <div class="wind-fig-cap"><span id="windPlanCap">Roof plan and zones</span></div>
+              <svg id="windPlan" viewBox="0 0 560 270" role="img"></svg>
+              <p class="wind-fig-sub" id="windPlanNote"></p>
             </div>
           </section>
 
-          <section class="panel drift-panel" id="wind-diagrams" aria-labelledby="h-wind-diagrams">
-            <div class="panel-head-row">
-              <div>
-                <h2 id="h-wind-diagrams">Windward &amp; Leeward Roof Figure — Load Cases RX+, RX− &amp; RY+, RY−</h2>
-                <p class="hint">IS 875 (Part 3):2015 Table 6 Key Plan (zones E, F, G, H with y = min(h, 0.15w)) and elevation pressure distribution for C<sub>pe</sub> ± C<sub>pi</sub>.</p>
+          <section class="panel drift-panel" id="wind-pressures" aria-labelledby="h-wind-pressures">
+            <h2 id="h-wind-pressures">Wall and roof pressures</h2>
+            <p class="hint">Net pressure = (C<sub>pe</sub> − C<sub>pi</sub>) × p<sub>d</sub>. Each surface is checked with every internal pressure. Plus is towards the surface, minus is away from it.</p>
+            <div id="windWallPart">
+              <h3 class="wind-sub">Walls</h3>
+              <div class="tablewrap">
+                <table class="wind-cp" id="windPressureTable">
+                  <thead><tr><th>Surface</th><th class="num">External C<sub>pe</sub></th><th class="num">Internal C<sub>pi</sub></th><th class="num">Net C<sub>pe</sub> − C<sub>pi</sub></th><th class="num">Pressure (kN/m²)</th></tr></thead>
+                  <tbody id="windPressureBody"></tbody>
+                </table>
               </div>
             </div>
-
-            <div class="wind-fig-grid">
-              <div class="wind-fig-card">
-                <div class="wind-fig-cap">
-                  <span>i) Wind Normal to Ridge (&theta; = 0° · RX+ &amp; RX−)</span>
-                  <span class="wind-fig-sub" id="windFigMeta0"></span>
-                </div>
-                <svg id="windDiagTheta0" viewBox="0 0 560 400" role="img" aria-label="Windward and Leeward roof diagram for wind normal to ridge"></svg>
-              </div>
-              <div class="wind-fig-card">
-                <div class="wind-fig-cap">
-                  <span>ii) Wind Parallel to Ridge (&theta; = 90° · RY+ &amp; RY−)</span>
-                  <span class="wind-fig-sub" id="windFigMeta90"></span>
-                </div>
-                <svg id="windDiagTheta90" viewBox="0 0 560 400" role="img" aria-label="Windward and Leeward roof diagram for wind parallel to ridge"></svg>
-              </div>
-            </div>
-
-            <div class="tablewrap" style="margin-top:14px">
-              <table id="windRoofCaseTable">
-                <thead>
-                  <tr>
-                    <th>Wind Direction &amp; Load Case</th>
-                    <th>Roof Side / Zone</th>
-                    <th class="num">C<sub>pe</sub></th>
-                    <th class="num">C<sub>pi</sub></th>
-                    <th class="num">Net C<sub>p</sub></th>
-                    <th class="num">Pressure (N/m²)</th>
-                    <th class="num">Pressure (kN/m²)</th>
-                  </tr>
-                </thead>
+            <h3 class="wind-sub">Roof</h3>
+            <div class="tablewrap">
+              <table class="wind-cp" id="windRoofCaseTable">
+                <thead><tr><th>Roof zone</th><th class="num">External C<sub>pe</sub></th><th class="num">Internal C<sub>pi</sub></th><th class="num">Net C<sub>pe</sub> − C<sub>pi</sub></th><th class="num">Pressure (kN/m²)</th></tr></thead>
                 <tbody id="windRoofCaseBody"></tbody>
+              </table>
+            </div>
+            <h3 class="wind-sub">Edges and corners</h3>
+            <p class="hint">Local values, for cladding and its fixings only. K<sub>d</sub> and K<sub>a</sub> are 1.0 here (Cl. 7.2 Note 2).</p>
+            <div class="tablewrap">
+              <table id="windLocalTable">
+                <thead><tr><th>Place</th><th class="num">Width (m)</th><th class="num">Local C<sub>pe</sub></th><th class="num">C<sub>pi</sub></th><th class="num">Net</th><th class="num">Pressure (kN/m²)</th></tr></thead>
+                <tbody id="windLocalBody"></tbody>
               </table>
             </div>
           </section>
@@ -1885,14 +1941,14 @@
               <div class="doc-frame">
                 <div class="doc-header">
                   <div class="doc-title">Wind Load Calculation Sheet</div>
-                  <div class="doc-subtitle">IS 875 (Part 3):2015 — Design Wind Speed, Pressure &amp; Lateral Force</div>
+                  <div class="doc-subtitle">IS 875 (Part 3):2015</div>
                   <div class="doc-project" id="windRepProject" hidden></div>
                 </div>
 
                 <div class="doc-rows" id="windRepRows"></div>
 
                 <div class="doc-formula-block" style="margin-top:16px">
-                  <div class="doc-sec-heading">Height-wise Design Wind Pressure &amp; Lateral Storey Force</div>
+                  <div class="doc-sec-heading">Storey forces</div>
                   <table class="table41 sched-rep-table">
                     <thead>
                       <tr>
@@ -1910,21 +1966,25 @@
                   </table>
                 </div>
 
-                <div class="doc-formula-block" style="margin-top:16px">
-                  <div class="doc-sec-heading">Roof Wind Load Cases — Windward &amp; Leeward (RX+, RX−, RY+, RY−)</div>
+                <div class="doc-formula-block" style="margin-top:16px" id="windRepWalls">
+                  <div class="doc-sec-heading">Walls: external and internal pressure</div>
                   <table class="table41 sched-rep-table">
-                    <thead>
-                      <tr>
-                        <th>Load Case</th>
-                        <th>Roof Side / Zone</th>
-                        <th>C<sub>pe</sub></th>
-                        <th>C<sub>pi</sub></th>
-                        <th>Net C<sub>p</sub></th>
-                        <th>Pressure (N/m²)</th>
-                        <th>Pressure (kN/m²)</th>
-                      </tr>
-                    </thead>
+                    <thead><tr><th>Wind</th><th>Surface</th><th>C<sub>pe</sub></th><th>C<sub>pi</sub></th><th>Net C<sub>p</sub></th><th>Pressure (kN/m²)</th></tr></thead>
+                    <tbody id="windRepWallBody"></tbody>
+                  </table>
+                </div>
+                <div class="doc-formula-block" style="margin-top:16px">
+                  <div class="doc-sec-heading">Roof: external and internal pressure</div>
+                  <table class="table41 sched-rep-table">
+                    <thead><tr><th>Wind</th><th>Zone</th><th>C<sub>pe</sub></th><th>C<sub>pi</sub></th><th>Net C<sub>p</sub></th><th>Pressure (kN/m²)</th></tr></thead>
                     <tbody id="windRepRoofCaseBody"></tbody>
+                  </table>
+                </div>
+                <div class="doc-formula-block" style="margin-top:16px">
+                  <div class="doc-sec-heading">Edges: local pressure for cladding and fixings</div>
+                  <table class="table41 sched-rep-table">
+                    <thead><tr><th>Place</th><th>Width (m)</th><th>Local C<sub>pe</sub></th><th>C<sub>pi</sub></th><th>Net C<sub>p</sub></th><th>kN/m²</th></tr></thead>
+                    <tbody id="windRepLocalBody"></tbody>
                   </table>
                 </div>
               </div>
@@ -2007,7 +2067,7 @@
             <p class="hint" style="margin-bottom:14px">Note: For intermediate values of height z in a given terrain category, linear interpolation is applied automatically.</p>
 
             <div class="doc-sec-heading">Clause 7.2 — Design Wind Pressure Basis</div>
-            <p class="hint" style="line-height:1.5">p<sub>z</sub> = 0.6 · V<sub>z</sub>² (N/m²) &nbsp;|&nbsp; p<sub>d</sub> = K<sub>d</sub> · K<sub>a</sub> · K<sub>c</sub> · p<sub>z</sub> &nbsp;(&ge; 0.70 · p<sub>z</sub>). Note: K<sub>d</sub> = 1.0 when considering local pressure coefficients.</p>
+            <p class="hint" style="line-height:1.5">p<sub>z</sub> = 0.6 · V<sub>z</sub>² (N/m²) &nbsp;|&nbsp; p<sub>d</sub> = K<sub>d</sub> · K<sub>a</sub> · K<sub>c</sub> · p<sub>z</sub> &nbsp;(&ge; 0.70 · p<sub>z</sub>). K<sub>d</sub> = 1.0 when considering local pressure coefficients.</p>
           </section>
         </main>
       </div>
@@ -2579,6 +2639,7 @@
 <script src="js/beam.js"></script>
 <script src="js/slab.js"></script>
 <script src="js/footing.js"></script>
+<script src="js/wind-code.js"></script>
 <script src="js/wind.js"></script>
 <script src="js/foundation.js"></script>
 <script src="js/buildings.js"></script>
