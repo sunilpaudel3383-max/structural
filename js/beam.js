@@ -136,9 +136,7 @@
   function showUnits(){
     const inches = $("beamUnit").value === "in";
     const u = inches ? "in" : "mm";
-    $("beamWidthLbl").textContent = `Beam width b (${u})`;
-    $("beamDepthLbl").textContent = `Beam depth D (${u})`;
-    $("beamSupportLbl").textContent = `Width of supporting member (${u})`;
+    ["beamWidthUnit", "beamDepthUnit", "beamSupportUnit"].forEach(id => { $(id).textContent = u; });
     $("beamSpanInRow").hidden = !inches;
     $("beamSpanMmField").hidden = inches;
   }

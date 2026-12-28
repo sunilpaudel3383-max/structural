@@ -471,10 +471,8 @@
     $("colCodeDesc").textContent = meta.desc;
     $("colChecksRef").textContent = meta.title;
     $("colWidthField").hidden = isCirc;
-    $("colWidthLbl").textContent = p.unit === "in" ? "Column width b (in)" : "Column width b (mm)";
-    $("colDepthLbl").textContent = isCirc
-      ? (p.unit === "in" ? "Column diameter D (in)" : "Column diameter D (mm)")
-      : (p.unit === "in" ? "Column depth D (in)" : "Column depth D (mm)");
+    $("colDepthLbl").textContent = isCirc ? "Column diameter D" : "Column depth D";
+    ["colWidthUnit", "colDepthUnit"].forEach(id => { $(id).textContent = p.unit === "in" ? "in" : "mm"; });
 
     p.rebar.forEach(rb => {
       const el = $(`rbArea${rb.dia}`);
