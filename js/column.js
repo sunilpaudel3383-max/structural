@@ -7,7 +7,9 @@
 
   let codeMode = "both"; // "both" | "nbc" | "is"
   let lastCol = null;
-  let lastSuggestions = [];
+  let moreRebar = false, moreStirrups = false; // whether the longer lists of suggestions are open
+  let schedUndo = null; // schedule as it was before the last removal, as JSON
+  let openBars = new Set(); // bar sizes on show, also while their number is 0
 
   const CODE_META = {
     both: {
@@ -287,64 +289,30 @@
     }).join("");
   }
 
-  function renderScheduleDropdowns(){
-    const colSel = $("schedTargetCol");
-    const flSel = $("schedTargetFloor");
-    if(!colSel || !flSel) return;
+  const slotName = (fi, ci) => `${schedule.cols[ci]}, ${schedule.floors[fi]}`;
 
-    colSel.innerHTML = schedule.cols.map((c, i) => `<option value="${i}">${esc(c)}</option>`).join("");
-    flSel.innerHTML = schedule.floors.map((fl, i) => `<option value="${i}">${esc(fl)}</option>`).join("");
-
-    if(schedule.selectedCol >= schedule.cols.length) schedule.selectedCol = Math.max(0, schedule.cols.length - 1);
-    if(schedule.selectedFloor >= schedule.floors.length) schedule.selectedFloor = Math.max(0, schedule.floors.length - 1);
-
-    colSel.value = String(schedule.selectedCol);
-    flSel.value = String(schedule.selectedFloor);
+  function showSchedMsg(msg, undo = null){
+    $("schedMsg").textContent = msg;
+    $("schedUndoBtn").hidden = !undo;
+    schedUndo = undo;
   }
 
-  function renderScheduleTables(){
-    const headHtml = `<tr><th>Floor Level</th>${schedule.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr>`;
-    const bodyHtml = schedule.floors.map((fl, fi) => {
-      const tds = schedule.cols.map((c, ci) => {
-        const cell = schedule.cells[cellKey(fi, ci)];
-        const isSel = fi === schedule.selectedFloor && ci === schedule.selectedCol;
-        if(!cell){
-          return `<td class="sched-cell${isSel?" active":""}" data-fi="${fi}" data-ci="${ci}"><div class="sched-c-area">Click to select &amp; assign</div></td>`;
-        }
-        return `<td class="sched-cell${isSel?" active":""}" data-fi="${fi}" data-ci="${ci}">`
-          + `<div class="sched-c-size">${esc(cell.sizeText)}</div>`
-          + `<div class="sched-c-rebar">${esc(cell.rebarText)}</div>`
-          + `<div class="sched-c-area">${f(cell.asProv,1)} mm² (${f(cell.pPct,2)}%)</div>`
-          + `<div class="sched-c-stirrup">Stirrups: ${esc(cell.stirrupText)}</div>`
-          + `</td>`;
-      }).join("");
-      return `<tr><td class="sched-floor">${esc(fl)}</td>${tds}</tr>`;
-    }).join("");
-
-    $("colSchedHead").innerHTML = headHtml;
-    $("colSchedBody").innerHTML = bodyHtml;
-
-    // Bind click on interactive schedule cells
-    $("colSchedBody").querySelectorAll(".sched-cell").forEach(td => {
-      td.addEventListener("click", () => {
-        const fi = +td.getAttribute("data-fi");
-        const ci = +td.getAttribute("data-ci");
-        schedule.selectedFloor = fi;
-        schedule.selectedCol = ci;
-        renderScheduleDropdowns();
-        const cell = schedule.cells[cellKey(fi, ci)];
-        if(cell){
-          loadCellIntoInputs(cell);
-          showColToast(`Loaded ${schedule.cols[ci]} (${schedule.floors[fi]}) into editor.`);
-        } else {
-          renderScheduleTables();
-          showColToast(`Selected ${schedule.cols[ci]} · ${schedule.floors[fi]}. Click "Assign Rebar & Stirrups to Slot" to populate.`);
-        }
-      });
+  // Shows which box is chosen, without rebuilding the table, so a name being typed keeps its focus
+  function renderScheduleSelection(){
+    const { selectedFloor: fi, selectedCol: ci } = schedule;
+    $("schedSelName").textContent = slotName(fi, ci);
+    $("schedLoadBtn").disabled = !schedule.cells[cellKey(fi, ci)];
+    $("colSchedBody").querySelectorAll(".sched-cell").forEach(btn => {
+      const bf = +btn.dataset.fi, bc = +btn.dataset.ci;
+      const on = bf === fi && bc === ci;
+      btn.setAttribute("aria-pressed", String(on));
+      btn.closest("td").classList.toggle("active", on);
+      btn.querySelector(".sr-only").textContent = `${slotName(bf, bc)}: `;
     });
+  }
 
-    // Report Summary schedule table (clean print format)
-    $("colRepSchedHead").innerHTML = headHtml;
+  function renderScheduleReport(){
+    $("colRepSchedHead").innerHTML = `<tr><th>Floor Level</th>${schedule.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr>`;
     $("colRepSchedBody").innerHTML = schedule.floors.map((fl, fi) => {
       const tds = schedule.cols.map((c, ci) => {
         const cell = schedule.cells[cellKey(fi, ci)];
@@ -359,6 +327,132 @@
     }).join("");
   }
 
+  function nameField(kind, i, name){
+    const only = (kind === "col" ? schedule.cols : schedule.floors).length <= 1;
+    const what = kind === "col" ? "Column" : "Floor";
+    return `<div class="sched-name"><input type="text" data-kind="${kind}" data-i="${i}" value="${esc(name)}" maxlength="40" autocomplete="off" aria-label="${what} ${i + 1} name" title="Click to rename">`
+      + `<button type="button" class="x-btn" data-del="${kind}" data-i="${i}" aria-label="Remove ${what.toLowerCase()} ${i + 1}" title="Remove ${what.toLowerCase()}"${only ? " hidden" : ""}>×</button></div>`;
+  }
+
+  function renderScheduleTables(){
+    schedule.selectedCol = Math.max(0, Math.min(schedule.selectedCol, schedule.cols.length - 1));
+    schedule.selectedFloor = Math.max(0, Math.min(schedule.selectedFloor, schedule.floors.length - 1));
+
+    $("colSchedTable").style.minWidth = `${150 + schedule.cols.length * 190}px`;
+    $("colSchedHead").innerHTML = `<tr><th class="sched-floor" scope="col">Floor</th>${schedule.cols.map((c, i) => `<th scope="col">${nameField("col", i, c)}</th>`).join("")}</tr>`;
+    $("colSchedBody").innerHTML = schedule.floors.map((fl, fi) =>
+      `<tr><th class="sched-floor" scope="row">${nameField("floor", fi, fl)}</th>${schedule.cols.map((c, ci) => {
+        const cell = schedule.cells[cellKey(fi, ci)];
+        return `<td><button type="button" class="sched-cell" data-fi="${fi}" data-ci="${ci}"><span class="sr-only"></span>`
+          + (cell
+            ? `<span class="sched-c-size">${esc(cell.sizeText)}</span>`
+              + `<span class="sched-c-rebar">${esc(cell.rebarText)}</span>`
+              + `<span class="sched-c-area">${f(cell.asProv,0)} mm² (${f(cell.pPct,2)}%)</span>`
+              + `<span class="sched-c-stirrup">Ø${esc(cell.tieDia)} at ${esc(cell.stirrupEnd)} / ${esc(cell.stirrupMid)} mm<br>${esc(configName(cell.stirrupConfig))}</span>`
+            : `<span class="sched-c-area">Empty</span>`)
+          + `</button></td>`;
+      }).join("")}</tr>`
+    ).join("");
+
+    renderScheduleSelection();
+    renderScheduleReport();
+  }
+
+  // Name of an arrangement as the list shows it, such as "2-legged with cross ties" for "2L + Ties"
+  function configName(value){
+    const opt = [...$("colStirrupConfig").options].find(o => o.value === value);
+    return opt ? opt.textContent : value;
+  }
+
+  function renameInSchedule(input){
+    const list = input.dataset.kind === "col" ? schedule.cols : schedule.floors;
+    const i = +input.dataset.i;
+    const name = input.value.trim();
+    const old = list[i];
+    if(name === old || !name){
+      input.value = old;
+      return;
+    }
+    if(list.some((other, j) => j !== i && other.toLowerCase() === name.toLowerCase())){
+      input.value = old;
+      showSchedMsg(`"${name}" is already used, so "${old}" was kept.`);
+      return;
+    }
+    list[i] = name;
+    input.value = name;
+    renderScheduleSelection();
+    renderScheduleReport();
+    showSchedMsg(`Renamed "${old}" to "${name}".`);
+  }
+
+  // Next name in the same style as the last one: C2 gives C3, "1F – 2F" gives "2F – 3F"
+  function nextName(kind){
+    const list = kind === "col" ? schedule.cols : schedule.floors;
+    const last = list[list.length - 1] || "";
+    const used = name => list.some(other => other.toLowerCase() === name.toLowerCase());
+    const range = kind === "floor" && last.match(/^(.*\S)\s*[–-]\s*(\d+)F$/i);
+    const number = last.match(/^(.*?)(\d+)(\D*)$/);
+    const make = range ? n => `${+range[2] + n - 1}F – ${+range[2] + n}F`
+      : number ? n => `${number[1]}${+number[2] + n}${number[3]}`
+      : n => `${kind === "col" ? "C" : "Floor "}${list.length + n}`;
+    let n = 1;
+    while(used(make(n))) n++;
+    return make(n);
+  }
+
+  function addToSchedule(kind){
+    const list = kind === "col" ? schedule.cols : schedule.floors;
+    const name = nextName(kind);
+    list.push(name);
+    schedule[kind === "col" ? "selectedCol" : "selectedFloor"] = list.length - 1;
+    renderScheduleTables();
+    showSchedMsg(`Added "${name}". Type to give it another name.`);
+    const input = $("colSchedTable").querySelector(`input[data-kind="${kind}"][data-i="${list.length - 1}"]`);
+    input.focus();
+    input.select();
+  }
+
+  function removeFromSchedule(kind, at){
+    const list = kind === "col" ? schedule.cols : schedule.floors;
+    if(list.length <= 1) return;
+    const before = JSON.stringify(schedule);
+    const cells = {};
+    Object.entries(schedule.cells).forEach(([key, cell]) => {
+      const pos = key.split(":").map(Number);
+      const k = kind === "col" ? 1 : 0;
+      if(pos[k] === at) return;
+      if(pos[k] > at) pos[k]--;
+      cells[cellKey(pos[0], pos[1])] = cell;
+    });
+    const [name] = list.splice(at, 1);
+    schedule.cells = cells;
+    const sel = kind === "col" ? "selectedCol" : "selectedFloor";
+    if(schedule[sel] > at) schedule[sel]--;
+    renderScheduleTables();
+    showSchedMsg(`Removed "${name}".`, before);
+    $("schedUndoBtn").focus();
+  }
+
+  function setBarCounts(counts){
+    openBars = new Set();
+    REBAR_DIAS.forEach(d => {
+      const qty = Math.max(0, Math.floor(+(counts[d] || 0)));
+      $(`barQty${d}`).value = String(qty);
+      if(qty > 0) openBars.add(d);
+    });
+    if(!openBars.size) openBars.add(16);
+    renderBarRows();
+  }
+
+  function renderBarRows(){
+    REBAR_DIAS.forEach(d => {
+      document.querySelector(`[data-bar="${d}"]`).hidden = !openBars.has(d);
+    });
+    const left = REBAR_DIAS.filter(d => !openBars.has(d));
+    $("colBarAdd").innerHTML = `<option value="">+ Add a bar size</option>` + left.map(d => `<option value="${d}">${d} mm</option>`).join("");
+    $("colBarAdd").hidden = !left.length;
+  }
+
   function loadCellIntoInputs(cell){
     $("colShape").value = cell.shape || "rectangular";
     $("colDimUnit").value = cell.unit;
@@ -368,10 +462,7 @@
     $("colStirrupConfig").value = cell.stirrupConfig;
     $("colStirrupEnd").value = cell.stirrupEnd;
     $("colStirrupMid").value = cell.stirrupMid;
-    REBAR_DIAS.forEach(d => {
-      const inp = document.querySelector(`.rebar-qty[data-dia="${d}"]`);
-      if(inp) inp.value = String(cell.rebarCounts[d] || 0);
-    });
+    setBarCounts(cell.rebarCounts || {});
     updateCol();
   }
 
@@ -383,7 +474,7 @@
       p.shape, p.unit, p.wRaw, p.dRaw, p.rebarCounts, p.tieDia, p.stirrupConfig, p.stirrupEnd, p.stirrupMid
     );
     renderScheduleTables();
-    showColToast(`Assigned current section, rebar & stirrups to ${schedule.cols[ci]} (${schedule.floors[fi]}).`);
+    showSchedMsg(`Saved your inputs to ${slotName(fi, ci)}.`);
   }
 
   function renderColReport(p, r){
@@ -476,7 +567,7 @@
 
     p.rebar.forEach(rb => {
       const el = $(`rbArea${rb.dia}`);
-      if(el) el.textContent = f(rb.totalArea, 2);
+      if(el) el.textContent = f(rb.totalArea, 0);
     });
 
     if(!(p.bMm > 0) || !(p.DMm > 0) || !(p.fck > 0) || !(p.fy > 0)){
@@ -488,16 +579,23 @@
     const r = computeCol(p);
     lastCol = { p, r };
 
-    const targetPct = r.AgProv > 0 ? (r.targetAs / r.AgProv) * 100 : 0;
-    if($("colTargetAsMeta")){
-      $("colTargetAsMeta").textContent = r.hasEtabsReq
-        ? `Target A_s: ${f(r.targetAs, 0)} mm² (${f(targetPct, 2)}% · ETABS ${r.AsReqEtabs >= r.AsMin ? "governs" : "< 0.8% min"})`
-        : `Target A_s: ${f(r.AsMin, 0)} mm² (0.80% min)`;
-    }
+    $("colAsProvShow").textContent = `${f(r.AsProv, 0)} mm² (${f(r.pProv, 2)}%)`;
+    const need = r.hasEtabsReq && r.AsReqEtabs >= r.AsMin ? "ETABS" : "0.8% minimum";
+    const [barsOk, barsMsg] = r.totalBars < r.minBarsReq
+        ? [false, `${r.totalBars} bars. This column needs at least ${r.minBarsReq}.`]
+      : r.AsProv < r.targetAs - 1e-6
+        ? [false, `${r.totalBars} bars. Too little steel: needs ${f(Math.ceil(r.targetAs), 0)} mm² (${need}).`]
+      : r.pProv > 4
+        ? [false, `${r.totalBars} bars. Too much steel: at most ${f(Math.floor(r.AsMax), 0)} mm² (4%).`]
+        : [true, `${r.totalBars} bars. Enough steel: needs ${f(Math.ceil(r.targetAs), 0)} mm² (${need}).`];
+    $("colTargetAsMeta").textContent = barsMsg;
+    $("colTargetAsMeta").className = barsOk ? "ok" : "fail";
 
-    $("colAsProvShow").textContent = r.hasEtabsReq
-      ? `${f(r.AsProv, 2)} mm² (${f(r.pProv, 2)}%) · ${r.etabsPass ? "≥ ETABS OK" : "< ETABS FAIL"}`
-      : `${f(r.AsProv, 2)} mm² (${f(r.pProv, 2)}% · ${r.totalBars} bars)`;
+    const limit = (id, text, ok) => { $(id).textContent = text; $(id).className = ok ? "" : "fail"; };
+    limit("colTieLimit", `At least ${r.minTieDia} mm`, p.tieDia >= r.minTieDia);
+    limit("colEndLimit", `At most ${Math.floor(r.maxConfSpacing)} mm, for ${f(r.confZoneLen, 0)} mm at top and bottom`, p.stirrupEnd <= r.maxConfSpacing);
+    limit("colMidLimit", `At most ${Math.floor(r.maxMidSpacing)} mm`, p.stirrupMid <= r.maxMidSpacing);
+
     $("colSizeShow").textContent = isCirc
       ? (p.unit === "in" ? `Ø${p.dRaw}" Circ.` : `Ø${f(p.DMm, 0)} mm Circ.`)
       : (p.unit === "in" ? `${p.wRaw}" × ${p.dRaw}"` : `${f(p.bMm, 0)} × ${f(p.DMm, 0)} mm`);
@@ -568,19 +666,14 @@
 
     renderRebarSuggestions(p, r);
     renderPossibleStirrups(p, r);
-    renderScheduleTables();
     renderColReport(p, r);
     renderColSheet(p, r);
   }
 
   function applyRebarArrangement(opt){
     if(!opt || !opt.counts) return;
-    REBAR_DIAS.forEach(d => {
-      const inp = document.querySelector(`.rebar-qty[data-dia="${d}"]`);
-      if(inp) inp.value = String(opt.counts[d] || 0);
-    });
+    setBarCounts(opt.counts);
     updateCol();
-    showColToast(`Applied ${opt.label} (${f(opt.as, 1)} mm², ${f(opt.pct, 2)}%).`);
   }
 
   function generateRebarArrangements(p, r){
@@ -768,37 +861,39 @@
       .slice(0, 6);
   }
 
+  const FEW = 3; // suggestions on show before "Show more"
+
+  function moreButton(id, count, open){
+    $(id).hidden = count <= FEW;
+    $(id).textContent = open ? "Show fewer" : `Show ${count - FEW} more`;
+    $(id).setAttribute("aria-expanded", String(open));
+  }
+
   function renderRebarSuggestions(p, r){
-    const metaEl = $("colRebarSuggestMeta");
     const listEl = $("colRebarSuggestList");
-    const autoBtn = $("colAutoRebarBtn");
-    if(!metaEl || !listEl) return;
+    if(!listEl) return;
 
     const targetPct = r.AgProv > 0 ? (r.targetAs / r.AgProv) * 100 : 0;
     if(r.targetAs > r.AsMax + 1e-6){
-      lastSuggestions = [];
-      if(autoBtn) autoBtn.disabled = true;
-      metaEl.textContent = `Exceeds 4.0% max (${f(r.AsMax, 0)} mm²)`;
+      $("colRebarMore").hidden = true;
+      listEl.dataset.html = "";
       listEl.innerHTML = `<div class="ps-warn-msg">Target A<sub>s</sub> (${f(r.targetAs, 0)} mm² = ${f(targetPct, 2)}%) exceeds the 4.0% maximum code limit (${f(r.AsMax, 0)} mm²). Increase column dimensions or concrete grade f<sub>ck</sub>.</div>`;
       return;
     }
 
     const opts = generateRebarArrangements(p, r);
-    lastSuggestions = opts;
-    if(autoBtn) autoBtn.disabled = opts.length === 0;
 
     if(opts.length === 0){
-      metaEl.textContent = `Req ≥ ${f(r.targetAs, 0)} mm²`;
+      $("colRebarMore").hidden = true;
+      listEl.dataset.html = "";
       listEl.innerHTML = `<div class="ps-warn-msg">No constructible bar layout fits within the core perimeter with ≥ 40 mm clear spacing and ≤ 4.0% steel. Increase column size or use a larger section.</div>`;
       return;
     }
 
-    metaEl.textContent = `${r.hasEtabsReq ? "ETABS" : "Min 0.8%"} ≥ ${f(r.targetAs, 0)} mm² (${f(targetPct, 2)}%)`;
-
-    listEl.innerHTML = opts.map((o, idx) => {
+    const html = opts.map((o, idx) => {
       const isAct = REBAR_DIAS.every(d => (p.rebarCounts[d] || 0) === (o.counts[d] || 0));
-      const bestTag = idx === 0 ? "Best fit · " : "";
-      return `<button type="button" class="ps-opt rb-opt${isAct ? " active" : ""}" data-rb-idx="${idx}">`
+      const bestTag = idx === 0 ? "Closest fit · " : "";
+      return `<button type="button" class="ps-opt rb-opt${isAct ? " active" : ""}" data-rb-idx="${idx}" aria-pressed="${isAct}"${idx >= FEW && !moreRebar ? " hidden" : ""}>`
         + `<span class="ps-opt-stack">`
         + `<span class="ps-opt-main">${esc(o.label)}</span>`
         + `<span class="ps-opt-hint">${esc(bestTag + o.layoutHint)}</span>`
@@ -806,6 +901,12 @@
         + `<span class="ps-opt-sub">${f(o.as, 0)} mm² (${f(o.pct, 2)}%)</span>`
         + `</button>`;
     }).join("");
+
+    moreButton("colRebarMore", opts.length, moreRebar);
+    // Leaving a field updates the page once more. Buttons that have not changed must stay, or the click on one is lost
+    if(listEl.dataset.html === html) return;
+    listEl.dataset.html = html;
+    listEl.innerHTML = html;
 
     listEl.querySelectorAll(".rb-opt").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -816,9 +917,8 @@
   }
 
   function renderPossibleStirrups(p, r){
-    const metaEl = $("colPossibleStirrupsMeta");
     const listEl = $("colPossibleStirrups");
-    if(!metaEl || !listEl) return;
+    if(!listEl) return;
 
     const isCirc = p.shape === "circular";
     const tieDia = r.minTieDia;
@@ -826,57 +926,61 @@
     const recEnd = Math.max(50, Math.min(100, Math.floor(r.maxConfSpacing / 25) * 25 || 75));
     const recMid = Math.max(recEnd, Math.min(300, Math.floor(r.maxMidSpacing / 25) * 25 || 150));
 
-    metaEl.textContent = `${r.totalBars} bars · Min Ø${tieDia} · End ≤ ${f(r.maxConfSpacing, 0)} mm`;
-
     let opts = [];
     if(isCirc){
       opts = [
-        { config: "Circular Hoops", title: "Circular Closed Hoops", tie: tieDia, end: recEnd, mid: recMid },
-        { config: "Helical / Spiral", title: "Helical / Spiral Ties", tie: tieDia, end: Math.min(75, recEnd), mid: Math.min(75, recEnd) },
-        { config: "Circular + Ties", title: "Circular + Cross Ties", tie: tieDia, end: recEnd, mid: recMid },
-        { config: "Circular Hoops", title: `Circular Closed Hoops (Ø${altDia})`, tie: altDia, end: recEnd, mid: recMid }
+        { config: "Circular Hoops", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "Helical / Spiral", tie: tieDia, end: Math.min(75, recEnd), mid: Math.min(75, recEnd) },
+        { config: "Circular + Ties", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "Circular Hoops", tie: altDia, end: recEnd, mid: recMid }
       ];
     } else if(r.totalBars <= 4){
       opts = [
-        { config: "2L", title: "2-Legged Closed Stirrups (4 bars)", tie: tieDia, end: recEnd, mid: recMid },
-        { config: "2L", title: `2-Legged Closed (Ø${altDia})`, tie: altDia, end: recEnd, mid: recMid }
+        { config: "2L", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "2L", tie: altDia, end: recEnd, mid: recMid }
       ];
     } else if(r.totalBars <= 6){
       opts = [
-        { config: "3L", title: "3-Legged (2L + 1 Cross Tie)", tie: tieDia, end: recEnd, mid: recMid },
-        { config: "2L + Ties", title: "2-Legged + Internal Cross Ties", tie: tieDia, end: recEnd, mid: recMid },
-        { config: "4L", title: "4-Legged Closed Stirrups", tie: tieDia, end: recEnd, mid: recMid }
+        { config: "3L", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "2L + Ties", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "4L", tie: tieDia, end: recEnd, mid: recMid }
       ];
     } else if(r.totalBars <= 8){
       opts = [
-        { config: "2L + Diamond", title: "2-Legged + Diamond Tie (8 bars)", tie: tieDia, end: recEnd, mid: recMid },
-        { config: "4L", title: "4-Legged Closed Stirrups", tie: tieDia, end: recEnd, mid: recMid },
-        { config: "2L + Ties", title: "2-Legged + Internal Cross Ties", tie: tieDia, end: recEnd, mid: recMid },
-        { config: "2L + Diamond", title: `2-Legged + Diamond (Ø${altDia})`, tie: altDia, end: recEnd, mid: recMid }
+        { config: "2L + Diamond", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "4L", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "2L + Ties", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "2L + Diamond", tie: altDia, end: recEnd, mid: recMid }
       ];
     } else if(r.totalBars <= 12){
       opts = [
-        { config: "4L", title: "4-Legged Closed Stirrups (8–12 bars)", tie: tieDia, end: recEnd, mid: recMid },
-        { config: "4L + Ties", title: "4-Legged + Cross Ties", tie: tieDia, end: recEnd, mid: recMid },
-        { config: "2L + Ties", title: "2-Legged + Internal Cross Ties", tie: tieDia, end: recEnd, mid: recMid },
-        { config: "2L + Octagonal", title: "2-Legged + Octagonal / Dual Ties", tie: tieDia, end: recEnd, mid: recMid }
+        { config: "4L", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "4L + Ties", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "2L + Ties", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "2L + Octagonal", tie: tieDia, end: recEnd, mid: recMid }
       ];
     } else {
       opts = [
-        { config: "6L", title: "6-Legged Overlapping Closed (16+ bars)", tie: tieDia, end: recEnd, mid: recMid },
-        { config: "4L + Ties", title: "4-Legged + Internal Cross Ties", tie: tieDia, end: recEnd, mid: recMid },
-        { config: "2L + Octagonal", title: "2-Legged + Octagonal / Dual Ties", tie: tieDia, end: recEnd, mid: recMid },
-        { config: "2L + Ties", title: "2-Legged + Internal Cross Ties", tie: altDia, end: recEnd, mid: recMid }
+        { config: "6L", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "4L + Ties", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "2L + Octagonal", tie: tieDia, end: recEnd, mid: recMid },
+        { config: "2L + Ties", tie: altDia, end: recEnd, mid: recMid }
       ];
     }
 
-    listEl.innerHTML = opts.map((o, idx) => {
+    const html = opts.map((o, idx) => {
       const isAct = p.stirrupConfig === o.config && p.tieDia === o.tie && p.stirrupEnd === o.end && p.stirrupMid === o.mid;
-      return `<button type="button" class="ps-opt${isAct ? " active" : ""}" data-ps-idx="${idx}">`
-        + `<span class="ps-opt-main">${esc(o.title)}</span>`
-        + `<span class="ps-opt-sub">Ø${o.tie} @ ${o.end}/${o.mid} mm</span>`
+      return `<button type="button" class="ps-opt${isAct ? " active" : ""}" data-ps-idx="${idx}" aria-pressed="${isAct}"${idx >= FEW && !moreStirrups ? " hidden" : ""}>`
+        + `<span class="ps-opt-main">${esc(configName(o.config))}</span>`
+        + `<span class="ps-opt-sub">Ø${o.tie} at ${o.end} / ${o.mid} mm</span>`
         + `</button>`;
     }).join("");
+
+    moreButton("colStirrupMore", opts.length, moreStirrups);
+    // Leaving a field updates the page once more. Buttons that have not changed must stay, or the click on one is lost
+    if(listEl.dataset.html === html) return;
+    listEl.dataset.html = html;
+    listEl.innerHTML = html;
 
     listEl.querySelectorAll(".ps-opt").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -887,7 +991,6 @@
         if($("colStirrupEnd")) $("colStirrupEnd").value = o.end;
         if($("colStirrupMid")) $("colStirrupMid").value = o.mid;
         updateCol();
-        showColToast(`Applied ${o.config}: Ø${o.tie} @ ${o.end}/${o.mid} mm c/c.`);
       });
     });
   }
@@ -1174,7 +1277,7 @@
     if(!$("page-column")) return;
 
     seedDefaultSchedule();
-    renderScheduleDropdowns();
+    renderScheduleTables();
 
     // Code mode segmented buttons
     document.querySelectorAll(".seg-btn[data-code]").forEach(btn => {
@@ -1227,94 +1330,68 @@
       inp.addEventListener("input", updateCol);
       inp.addEventListener("change", updateCol);
     });
-    $("colAutoRebarBtn")?.addEventListener("click", () => {
-      if(lastSuggestions.length > 0){
-        applyRebarArrangement(lastSuggestions[0]);
+    // Bar rows: − and + buttons, adding and removing a size
+    $("colBarList").addEventListener("click", e => {
+      const btn = e.target.closest("button");
+      if(!btn) return;
+      const row = btn.closest("[data-bar]");
+      const d = +row.dataset.bar;
+      const input = $(`barQty${d}`);
+      if(btn.dataset.step){
+        input.value = String(Math.max(0, Math.floor(+input.value || 0) + +btn.dataset.step));
       } else {
-        showColToast("No valid rebar arrangement fits the current target As and section dimensions.");
+        input.value = "0";
+        openBars.delete(d);
+        renderBarRows();
+        $("colBarAdd").focus();
+      }
+      updateCol();
+    });
+    $("colBarAdd").addEventListener("change", () => {
+      const d = +$("colBarAdd").value;
+      if(!d) return;
+      openBars.add(d);
+      renderBarRows();
+      $(`barQty${d}`).focus();
+    });
+    $("colRebarMore").addEventListener("click", () => { moreRebar = !moreRebar; updateCol(); });
+    $("colStirrupMore").addEventListener("click", () => { moreStirrups = !moreStirrups; updateCol(); });
+    setBarCounts(readColParams().rebarCounts);
+
+    // Schedule: choosing a box, renaming, adding and removing
+    const table = $("colSchedTable");
+    table.addEventListener("click", e => {
+      const del = e.target.closest("[data-del]");
+      const cell = e.target.closest(".sched-cell");
+      if(del) removeFromSchedule(del.dataset.del, +del.dataset.i);
+      if(cell){
+        schedule.selectedFloor = +cell.dataset.fi;
+        schedule.selectedCol = +cell.dataset.ci;
+        renderScheduleSelection();
+        showSchedMsg("");
       }
     });
-
-    // Schedule controls
-    $("schedTargetCol").addEventListener("change", () => {
-      schedule.selectedCol = +$("schedTargetCol").value;
-      renderScheduleTables();
+    table.addEventListener("change", e => {
+      if(e.target.matches(".sched-name input")) renameInSchedule(e.target);
     });
-    $("schedTargetFloor").addEventListener("change", () => {
-      schedule.selectedFloor = +$("schedTargetFloor").value;
-      renderScheduleTables();
+    table.addEventListener("keydown", e => {
+      if(e.key === "Enter" && e.target.matches(".sched-name input")) e.target.blur();
     });
     $("schedAssignBtn").addEventListener("click", assignCurrentToSelectedSlot);
-
-    $("schedAddColBtn").addEventListener("click", () => {
-      const raw = ($("schedNewColName").value || "").trim();
-      const name = raw || `C${schedule.cols.length + 1}`;
-      schedule.cols.push(name);
-      schedule.selectedCol = schedule.cols.length - 1;
-      $("schedNewColName").value = "";
-      renderScheduleDropdowns();
-      renderScheduleTables();
-      showColToast(`Added column ${name} to schedule.`);
+    $("schedLoadBtn").addEventListener("click", () => {
+      const { selectedFloor: fi, selectedCol: ci } = schedule;
+      const cell = schedule.cells[cellKey(fi, ci)];
+      if(!cell) return;
+      loadCellIntoInputs(cell);
+      showSchedMsg(`Opened ${slotName(fi, ci)} in the inputs.`);
     });
-
-    $("schedAddFloorBtn").addEventListener("click", () => {
-      const raw = ($("schedNewFloorName").value || "").trim();
-      const idx = schedule.floors.length;
-      const name = raw || `${idx}F – ${idx + 1}F`;
-      schedule.floors.push(name);
-      schedule.selectedFloor = schedule.floors.length - 1;
-      $("schedNewFloorName").value = "";
-      renderScheduleDropdowns();
+    $("schedAddColBtn").addEventListener("click", () => addToSchedule("col"));
+    $("schedAddFloorBtn").addEventListener("click", () => addToSchedule("floor"));
+    $("schedUndoBtn").addEventListener("click", () => {
+      if(!schedUndo) return;
+      Object.assign(schedule, JSON.parse(schedUndo));
       renderScheduleTables();
-      showColToast(`Added floor "${name}" to schedule.`);
-    });
-
-    $("schedDelColBtn").addEventListener("click", () => {
-      if(schedule.cols.length <= 1){
-        showColToast("At least one column is required in the schedule.");
-        return;
-      }
-      const delCi = schedule.selectedCol;
-      const delName = schedule.cols[delCi];
-      const nextCells = {};
-      schedule.floors.forEach((_, fi) => {
-        let newCi = 0;
-        schedule.cols.forEach((__, ci) => {
-          if(ci === delCi) return;
-          if(schedule.cells[cellKey(fi, ci)]) nextCells[cellKey(fi, newCi)] = schedule.cells[cellKey(fi, ci)];
-          newCi++;
-        });
-      });
-      schedule.cols.splice(delCi, 1);
-      schedule.cells = nextCells;
-      schedule.selectedCol = Math.min(delCi, schedule.cols.length - 1);
-      renderScheduleDropdowns();
-      renderScheduleTables();
-      showColToast(`Removed column ${delName}.`);
-    });
-
-    $("schedDelFloorBtn").addEventListener("click", () => {
-      if(schedule.floors.length <= 1){
-        showColToast("At least one floor level is required in the schedule.");
-        return;
-      }
-      const delFi = schedule.selectedFloor;
-      const delName = schedule.floors[delFi];
-      const nextCells = {};
-      let newFi = 0;
-      schedule.floors.forEach((_, fi) => {
-        if(fi === delFi) return;
-        schedule.cols.forEach((__, ci) => {
-          if(schedule.cells[cellKey(fi, ci)]) nextCells[cellKey(newFi, ci)] = schedule.cells[cellKey(fi, ci)];
-        });
-        newFi++;
-      });
-      schedule.floors.splice(delFi, 1);
-      schedule.cells = nextCells;
-      schedule.selectedFloor = Math.min(delFi, schedule.floors.length - 1);
-      renderScheduleDropdowns();
-      renderScheduleTables();
-      showColToast(`Removed floor "${delName}".`);
+      showSchedMsg("Put back.");
     });
 
     $("colSaveReportImg").addEventListener("click", downloadColReport);
@@ -1368,10 +1445,7 @@
       if($(id) && st[id] !== undefined && st[id] !== null) $(id).value = String(st[id]);
     });
     if(st.rebarCounts && typeof st.rebarCounts === "object"){
-      REBAR_DIAS.forEach(d => {
-        const inp = document.querySelector(`.rebar-qty[data-dia="${d}"]`);
-        if(inp) inp.value = String(Math.max(0, Math.floor(+(st.rebarCounts[d] || 0))));
-      });
+      setBarCounts(st.rebarCounts);
     }
     if(st.schedule && Array.isArray(st.schedule.cols) && Array.isArray(st.schedule.floors)){
       schedule.cols = st.schedule.cols.map(String);
@@ -1379,7 +1453,8 @@
       schedule.selectedCol = Math.min(Number(st.schedule.selectedCol) || 0, Math.max(0, schedule.cols.length - 1));
       schedule.selectedFloor = Math.min(Number(st.schedule.selectedFloor) || 0, Math.max(0, schedule.floors.length - 1));
       schedule.cells = (st.schedule.cells && typeof st.schedule.cells === "object") ? { ...st.schedule.cells } : {};
-      renderScheduleDropdowns();
+      renderScheduleTables();
+      showSchedMsg("");
     }
     updateCol();
   }
@@ -1391,7 +1466,7 @@
     schedule.selectedFloor = 0;
     schedule.cells = {};
     seedDefaultSchedule();
-    renderScheduleDropdowns();
+    renderScheduleTables();
     setState({
       codeMode: "both",
       colProjectTitle: "",
