@@ -472,10 +472,6 @@
                 <label for="colCover"><span>Clear cover</span></label>
                 <div class="ctl"><input type="number" id="colCover" step="5" min="20" max="75" value="40"><span class="unit">mm</span></div>
               </div>
-              <div class="field line">
-                <label for="colTieDia"><span>Stirrup or tie diameter</span></label>
-                <div class="ctl"><input type="number" id="colTieDia" step="2" min="6" max="16" value="8"><span class="unit">mm</span></div>
-              </div>
             </div>
             <div class="field">
               <label for="colJointType"><span>Beam-column joint</span><small>NBC 105:2025</small></label>
@@ -498,95 +494,170 @@
 
           <section class="panel" aria-labelledby="h-col-rebar">
             <h2 id="h-col-rebar">Bars and stirrups</h2>
-            <div class="etabs-req-box">
-              <div class="row2" style="align-items:end">
-                <div class="field line">
-                  <label for="colReqAs"><span>Steel required by ETABS A<sub>s,req</sub></span><small>Optional</small></label>
-                  <div class="ctl"><input type="number" id="colReqAs" min="0" step="50" placeholder="e.g. 3200"></div>
-                </div>
-                <div class="field line">
-                  <label for="colReqAsUnit"><span>Given as</span></label>
-                  <div class="ctl"><select id="colReqAsUnit">
-                    <option value="mm2" selected>Area (mm²)</option>
-                    <option value="%">% of area</option>
-                  </select></div>
-                </div>
-              </div>
-              <div class="etabs-req-actions">
-                <span class="etabs-req-target" id="colTargetAsMeta">Target A<sub>s</sub>: min 0.8% of A<sub>g</sub></span>
-                <button class="btn ghost btn-sm" id="colAutoRebarBtn" type="button">Auto-Fill Best</button>
+            <h3 class="sub-h">Main bars</h3>
+            <div class="field line">
+              <label for="colReqAs"><span>Steel required by ETABS</span><small>Leave empty to use the 0.8% minimum</small></label>
+              <div class="ctl joined">
+                <input type="number" id="colReqAs" min="0" step="any" placeholder="None">
+                <select id="colReqAsUnit" aria-label="Unit of the required steel">
+                  <option value="mm2" selected>mm²</option>
+                  <option value="%">%</option>
+                </select>
               </div>
             </div>
 
-            <div class="possible-stirrups-box" id="colRebarSuggestBox" style="margin-top:0;margin-bottom:12px">
-              <div class="ps-head">
-                <span class="ps-title">Suggested rebar arrangements</span>
-                <span class="ps-meta" id="colRebarSuggestMeta"></span>
+            <div class="bar-list" id="colBarList">
+              <div class="bar-head"><span>Bar size</span><span>Number of bars</span><span>Area</span></div>
+              <div class="bar-row" data-bar="40">
+                <label for="barQty40">40 mm</label>
+                <div class="step">
+                  <button type="button" data-step="-1" aria-label="One 40 mm bar fewer">−</button>
+                  <input type="number" class="rebar-qty" id="barQty40" data-dia="40" min="0" step="1" value="0">
+                  <button type="button" data-step="1" aria-label="One 40 mm bar more">+</button>
+                </div>
+                <span class="bar-area"><span id="rbArea40">0</span> mm²</span>
+                <button type="button" class="x-btn" data-bar-del="40" aria-label="Remove 40 mm bars" title="Remove">×</button>
               </div>
+              <div class="bar-row" data-bar="36">
+                <label for="barQty36">36 mm</label>
+                <div class="step">
+                  <button type="button" data-step="-1" aria-label="One 36 mm bar fewer">−</button>
+                  <input type="number" class="rebar-qty" id="barQty36" data-dia="36" min="0" step="1" value="0">
+                  <button type="button" data-step="1" aria-label="One 36 mm bar more">+</button>
+                </div>
+                <span class="bar-area"><span id="rbArea36">0</span> mm²</span>
+                <button type="button" class="x-btn" data-bar-del="36" aria-label="Remove 36 mm bars" title="Remove">×</button>
+              </div>
+              <div class="bar-row" data-bar="32">
+                <label for="barQty32">32 mm</label>
+                <div class="step">
+                  <button type="button" data-step="-1" aria-label="One 32 mm bar fewer">−</button>
+                  <input type="number" class="rebar-qty" id="barQty32" data-dia="32" min="0" step="1" value="0">
+                  <button type="button" data-step="1" aria-label="One 32 mm bar more">+</button>
+                </div>
+                <span class="bar-area"><span id="rbArea32">0</span> mm²</span>
+                <button type="button" class="x-btn" data-bar-del="32" aria-label="Remove 32 mm bars" title="Remove">×</button>
+              </div>
+              <div class="bar-row" data-bar="28">
+                <label for="barQty28">28 mm</label>
+                <div class="step">
+                  <button type="button" data-step="-1" aria-label="One 28 mm bar fewer">−</button>
+                  <input type="number" class="rebar-qty" id="barQty28" data-dia="28" min="0" step="1" value="0">
+                  <button type="button" data-step="1" aria-label="One 28 mm bar more">+</button>
+                </div>
+                <span class="bar-area"><span id="rbArea28">0</span> mm²</span>
+                <button type="button" class="x-btn" data-bar-del="28" aria-label="Remove 28 mm bars" title="Remove">×</button>
+              </div>
+              <div class="bar-row" data-bar="25">
+                <label for="barQty25">25 mm</label>
+                <div class="step">
+                  <button type="button" data-step="-1" aria-label="One 25 mm bar fewer">−</button>
+                  <input type="number" class="rebar-qty" id="barQty25" data-dia="25" min="0" step="1" value="0">
+                  <button type="button" data-step="1" aria-label="One 25 mm bar more">+</button>
+                </div>
+                <span class="bar-area"><span id="rbArea25">0</span> mm²</span>
+                <button type="button" class="x-btn" data-bar-del="25" aria-label="Remove 25 mm bars" title="Remove">×</button>
+              </div>
+              <div class="bar-row" data-bar="20">
+                <label for="barQty20">20 mm</label>
+                <div class="step">
+                  <button type="button" data-step="-1" aria-label="One 20 mm bar fewer">−</button>
+                  <input type="number" class="rebar-qty" id="barQty20" data-dia="20" min="0" step="1" value="8">
+                  <button type="button" data-step="1" aria-label="One 20 mm bar more">+</button>
+                </div>
+                <span class="bar-area"><span id="rbArea20">0</span> mm²</span>
+                <button type="button" class="x-btn" data-bar-del="20" aria-label="Remove 20 mm bars" title="Remove">×</button>
+              </div>
+              <div class="bar-row" data-bar="16">
+                <label for="barQty16">16 mm</label>
+                <div class="step">
+                  <button type="button" data-step="-1" aria-label="One 16 mm bar fewer">−</button>
+                  <input type="number" class="rebar-qty" id="barQty16" data-dia="16" min="0" step="1" value="4">
+                  <button type="button" data-step="1" aria-label="One 16 mm bar more">+</button>
+                </div>
+                <span class="bar-area"><span id="rbArea16">0</span> mm²</span>
+                <button type="button" class="x-btn" data-bar-del="16" aria-label="Remove 16 mm bars" title="Remove">×</button>
+              </div>
+              <div class="bar-row" data-bar="12">
+                <label for="barQty12">12 mm</label>
+                <div class="step">
+                  <button type="button" data-step="-1" aria-label="One 12 mm bar fewer">−</button>
+                  <input type="number" class="rebar-qty" id="barQty12" data-dia="12" min="0" step="1" value="4">
+                  <button type="button" data-step="1" aria-label="One 12 mm bar more">+</button>
+                </div>
+                <span class="bar-area"><span id="rbArea12">0</span> mm²</span>
+                <button type="button" class="x-btn" data-bar-del="12" aria-label="Remove 12 mm bars" title="Remove">×</button>
+              </div>
+              <div class="bar-row" data-bar="10">
+                <label for="barQty10">10 mm</label>
+                <div class="step">
+                  <button type="button" data-step="-1" aria-label="One 10 mm bar fewer">−</button>
+                  <input type="number" class="rebar-qty" id="barQty10" data-dia="10" min="0" step="1" value="0">
+                  <button type="button" data-step="1" aria-label="One 10 mm bar more">+</button>
+                </div>
+                <span class="bar-area"><span id="rbArea10">0</span> mm²</span>
+                <button type="button" class="x-btn" data-bar-del="10" aria-label="Remove 10 mm bars" title="Remove">×</button>
+              </div>
+              <div class="bar-row" data-bar="8">
+                <label for="barQty8">8 mm</label>
+                <div class="step">
+                  <button type="button" data-step="-1" aria-label="One 8 mm bar fewer">−</button>
+                  <input type="number" class="rebar-qty" id="barQty8" data-dia="8" min="0" step="1" value="0">
+                  <button type="button" data-step="1" aria-label="One 8 mm bar more">+</button>
+                </div>
+                <span class="bar-area"><span id="rbArea8">0</span> mm²</span>
+                <button type="button" class="x-btn" data-bar-del="8" aria-label="Remove 8 mm bars" title="Remove">×</button>
+              </div>
+            </div>
+            <select class="bar-add" id="colBarAdd" aria-label="Add a bar size"></select>
+            <div class="bar-total" id="colBarTotal">
+              <div><span>Total steel</span><b id="colAsProvShow">–</b></div>
+              <p id="colTargetAsMeta"></p>
+            </div>
+
+            <div class="pick" id="colRebarSuggestBox">
+              <div class="pick-h" id="colRebarSuggestMeta">Bar sets that fit this column</div>
               <div class="ps-list" id="colRebarSuggestList"></div>
+              <button type="button" class="link-btn" id="colRebarMore" aria-expanded="false" hidden></button>
             </div>
 
-            <div class="rebar-table-wrap">
-              <table class="rebar-input-table">
-                <thead>
-                  <tr><th>Bar dia.</th><th>Numbers</th><th>Single area</th><th style="text-align:right">Total area</th></tr>
-                </thead>
-                <tbody>
-                  <tr><td>40 mm</td><td><input type="number" class="rebar-qty" data-dia="40" min="0" step="1" value="0"></td><td>1256.64 mm²</td><td class="rebar-sub" id="rbArea40">0.00</td></tr>
-                  <tr><td>36 mm</td><td><input type="number" class="rebar-qty" data-dia="36" min="0" step="1" value="0"></td><td>1017.88 mm²</td><td class="rebar-sub" id="rbArea36">0.00</td></tr>
-                  <tr><td>32 mm</td><td><input type="number" class="rebar-qty" data-dia="32" min="0" step="1" value="0"></td><td>804.25 mm²</td><td class="rebar-sub" id="rbArea32">0.00</td></tr>
-                  <tr><td>28 mm</td><td><input type="number" class="rebar-qty" data-dia="28" min="0" step="1" value="0"></td><td>615.75 mm²</td><td class="rebar-sub" id="rbArea28">0.00</td></tr>
-                  <tr><td>25 mm</td><td><input type="number" class="rebar-qty" data-dia="25" min="0" step="1" value="0"></td><td>490.87 mm²</td><td class="rebar-sub" id="rbArea25">0.00</td></tr>
-                  <tr><td>20 mm</td><td><input type="number" class="rebar-qty" data-dia="20" min="0" step="1" value="8"></td><td>314.16 mm²</td><td class="rebar-sub" id="rbArea20">2513.27</td></tr>
-                  <tr><td>16 mm</td><td><input type="number" class="rebar-qty" data-dia="16" min="0" step="1" value="4"></td><td>201.06 mm²</td><td class="rebar-sub" id="rbArea16">804.25</td></tr>
-                  <tr><td>12 mm</td><td><input type="number" class="rebar-qty" data-dia="12" min="0" step="1" value="4"></td><td>113.10 mm²</td><td class="rebar-sub" id="rbArea12">452.39</td></tr>
-                  <tr><td>10 mm</td><td><input type="number" class="rebar-qty" data-dia="10" min="0" step="1" value="0"></td><td>78.54 mm²</td><td class="rebar-sub" id="rbArea10">0.00</td></tr>
-                  <tr><td>8 mm</td><td><input type="number" class="rebar-qty" data-dia="8" min="0" step="1" value="0"></td><td>50.27 mm²</td><td class="rebar-sub" id="rbArea8">0.00</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="zbox" style="margin-top:10px">
-              <span>Total A<sub>s,provided</sub></span>
-              <b id="colAsProvShow">–</b>
-            </div>
-
+            <h3 class="sub-h rule">Stirrups</h3>
             <div class="field">
-              <label for="colStirrupConfig"><span>Stirrup / tie arrangement</span></label>
+              <label for="colStirrupConfig"><span>Arrangement</span></label>
               <select id="colStirrupConfig">
                 <optgroup label="Rectangular / Square Column">
-                  <option value="2L + Ties">2-Legged + Internal Cross Ties</option>
-                  <option value="4L">4-Legged Closed Stirrups</option>
-                  <option value="2L + Diamond">2-Legged + Diamond Tie</option>
-                  <option value="3L">3-Legged (2L + 1 Cross Tie)</option>
-                  <option value="4L + Ties">4-Legged + Internal Cross Ties</option>
-                  <option value="6L">6-Legged Overlapping Closed Stirrups</option>
-                  <option value="2L + Octagonal">2-Legged + Octagonal / Dual Ties</option>
-                  <option value="2L">2-Legged Outer Closed Stirrups</option>
+                  <option value="2L + Ties">2-legged with cross ties</option>
+                  <option value="4L">4-legged</option>
+                  <option value="2L + Diamond">2-legged with diamond tie</option>
+                  <option value="3L">3-legged (one cross tie)</option>
+                  <option value="4L + Ties">4-legged with cross ties</option>
+                  <option value="6L">6-legged, overlapping</option>
+                  <option value="2L + Octagonal">2-legged with octagonal tie</option>
+                  <option value="2L">2-legged, outer stirrup only</option>
                 </optgroup>
                 <optgroup label="Circular Column">
-                  <option value="Circular Hoops">Circular Closed Hoops</option>
-                  <option value="Helical / Spiral">Continuous Helical / Spiral Ties</option>
-                  <option value="Circular + Ties">Circular Hoops + Internal Cross Ties</option>
+                  <option value="Circular Hoops">Circular hoops</option>
+                  <option value="Helical / Spiral">Continuous spiral</option>
+                  <option value="Circular + Ties">Circular hoops with cross ties</option>
                 </optgroup>
               </select>
             </div>
-            <div class="row2">
-              <div class="field line">
-                <label for="colStirrupEnd"><span>Spacing in end zones</span></label>
-                <div class="ctl"><input type="number" id="colStirrupEnd" step="10" min="50" max="300" value="100"><span class="unit">mm</span></div>
-              </div>
-              <div class="field line">
-                <label for="colStirrupMid"><span>Spacing in middle zone</span></label>
-                <div class="ctl"><input type="number" id="colStirrupMid" step="10" min="50" max="350" value="150"><span class="unit">mm</span></div>
-              </div>
+            <div class="field line">
+              <label for="colTieDia"><span>Stirrup diameter</span><small id="colTieLimit"></small></label>
+              <div class="ctl"><input type="number" id="colTieDia" step="2" min="6" max="16" value="8"><span class="unit">mm</span></div>
             </div>
-
-            <div class="possible-stirrups-box" id="colPossibleStirrupsBox">
-              <div class="ps-head">
-                <span class="ps-title">Possible stirrups</span>
-                <span class="ps-meta" id="colPossibleStirrupsMeta"></span>
-              </div>
+            <div class="field line">
+              <label for="colStirrupEnd"><span>Spacing near the beams</span><small id="colEndLimit"></small></label>
+              <div class="ctl"><input type="number" id="colStirrupEnd" step="5" min="50" max="300" value="100"><span class="unit">mm</span></div>
+            </div>
+            <div class="field line">
+              <label for="colStirrupMid"><span>Spacing at mid-height</span><small id="colMidLimit"></small></label>
+              <div class="ctl"><input type="number" id="colStirrupMid" step="5" min="50" max="350" value="150"><span class="unit">mm</span></div>
+            </div>
+            <div class="pick" id="colPossibleStirrupsBox">
+              <div class="pick-h">Stirrups that suit these bars</div>
               <div class="ps-list" id="colPossibleStirrups"></div>
+              <button type="button" class="link-btn" id="colStirrupMore" aria-expanded="false" hidden></button>
             </div>
           </section>
         </aside>
@@ -657,45 +728,29 @@
           <section class="panel drift-panel" id="col-schedule" aria-labelledby="h-col-schedule">
             <div class="panel-head-row">
               <div>
-                <h2 id="h-col-schedule">Floor-wise &amp; Column-wise Reinforcement Schedule (with Stirrups)</h2>
-                <p class="hint">Pick a column and floor, then save the size, bars and stirrups you have entered. Click a cell to load it back.</p>
+                <h2 id="h-col-schedule">Column schedule by floor</h2>
+                <p class="hint">Type over a column or floor name to change it. Click a box to choose it, then save the size, bars and stirrups you entered into it.</p>
               </div>
             </div>
 
-            <div class="sched-toolbar">
-              <div class="sched-selects">
-                <div class="field">
-                  <label for="schedTargetCol">Target Column</label>
-                  <select id="schedTargetCol"></select>
-                </div>
-                <div class="field">
-                  <label for="schedTargetFloor">Target Floor Level</label>
-                  <select id="schedTargetFloor"></select>
-                </div>
-              </div>
+            <div class="sched-bar">
+              <div class="sched-sel">Chosen box <b id="schedSelName">–</b></div>
               <div class="actions" style="margin-top:0">
-                <button class="btn" id="schedAssignBtn" type="button">Save to this column and floor</button>
-                <button class="btn ghost" id="schedAddColBtn" type="button">+ Add Column</button>
-                <button class="btn ghost" id="schedAddFloorBtn" type="button">+ Add Floor</button>
+                <button class="btn" id="schedAssignBtn" type="button">Save my inputs here</button>
+                <button class="btn ghost" id="schedLoadBtn" type="button">Open in the inputs</button>
               </div>
             </div>
-
-            <div class="sched-manage-row">
-              <div class="sched-inline-edit">
-                <input type="text" id="schedNewColName" placeholder="New column name (e.g. C3)">
-                <input type="text" id="schedNewFloorName" placeholder="New floor name (e.g. 3rd Floor)">
-              </div>
-              <div class="actions" style="margin-top:0">
-                <button class="btn ghost btn-sm" id="schedDelColBtn" type="button">Remove Column</button>
-                <button class="btn ghost btn-sm" id="schedDelFloorBtn" type="button">Remove Floor</button>
-              </div>
-            </div>
+            <div class="sched-msg" role="status"><span id="schedMsg"></span> <button type="button" class="link-btn" id="schedUndoBtn" hidden>Undo</button></div>
 
             <div class="tablewrap sched-wrap">
               <table class="sched-table" id="colSchedTable">
                 <thead id="colSchedHead"></thead>
                 <tbody id="colSchedBody"></tbody>
               </table>
+            </div>
+            <div class="actions">
+              <button class="btn ghost" id="schedAddColBtn" type="button">+ Add column</button>
+              <button class="btn ghost" id="schedAddFloorBtn" type="button">+ Add floor</button>
             </div>
           </section>
 
